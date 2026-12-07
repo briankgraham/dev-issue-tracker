@@ -27,9 +27,9 @@ Every API error is JSON with one shape:
 | `GET /api/health` | Can the app reach the database? |
 | `GET /api/users` | Users for the dropdown |
 | `GET /api/projects`, `GET /api/projects/:key` | Read projects |
-| `POST /api/projects` | Create from `key`, `name` |
+| `POST /api/projects` | Create from `key`, `name` (up to 100 characters) |
 | `GET /api/projects/:key/issues`, `.../issues/:number` | Read issues |
-| `POST /api/projects/:key/issues` | Create from `title`, `description`, `priority` |
+| `POST /api/projects/:key/issues` | Create from `title` (up to 200 characters), `description` (up to 20,000), `priority` |
 | `PATCH /api/projects/:key/issues/:number` | Change `title`, `description`, `priority`, `status`, `assignee_id`; needs `lock_version` |
 | `GET /api/projects/:key/issues/:number/comments` | Comments, oldest first |
 | `POST /api/projects/:key/issues/:number/comments` | Comment with `body` (up to 10,000 characters) |
@@ -67,7 +67,7 @@ Needs Docker, [mise](https://mise.jdx.dev) (Ruby) and [nvm](https://github.com/n
 ```sh
 docker compose up -d --wait            # Postgres on localhost:5433
 
-mise trust && mise install             # first time only
+mise trust && mise install             # first time only (see note below)
 cd api && mise exec -- bin/setup --skip-server
 mise exec -- bin/rails db:seed         # sample users, projects, issues
 MOCK_AUTH=true mise exec -- bin/rails server   # API on :3000
@@ -76,6 +76,8 @@ MOCK_AUTH=true mise exec -- bin/rails server   # API on :3000
 nvm install && cd web && npm install
 npm run dev                            # open http://localhost:5173
 ```
+
+On macOS with older Command Line Tools (clang 14), the prebuilt Ruby fails to build native gems. Compile it instead: `MISE_RUBY_COMPILE=1 mise install`.
 
 ## Demo: concurrent creates
 

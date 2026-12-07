@@ -16,7 +16,7 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
   const [editing, setEditing] = useState(false)
   const { data, error } = useQuery({
     queryKey: ['projects', key, 'issues', number],
-    queryFn: () => api<{ issue: Issue }>(`/projects/${key}/issues/${number}`),
+    queryFn: () => api<{ issue: Issue }>(`/projects/${encodeURIComponent(key)}/issues/${encodeURIComponent(number)}`),
   })
 
   // A failed refetch must not replace the page: that would discard an open edit.

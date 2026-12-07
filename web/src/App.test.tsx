@@ -21,6 +21,7 @@ function renderAt(path: string) {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  return client
 }
 
 function stubApi() {
@@ -49,6 +50,46 @@ test('sends the chosen user and shows validation errors from the API', async () 
   expect(screen.getByDisplayValue('Steps')).toBeDefined()
   const post = fetch.mock.calls.find(([, init]) => init.method === 'POST')!
   expect(post[1].headers).toMatchObject({ 'X-User-Id': '7' })
+})
+
+test.each([
+  { page: '/projects/WEB', open: undefined, field: 'Description' },
+  { page: '/projects/WEB/issues/1', open: 'Edit', field: 'Title' },
+])('a failed refetch on $page keeps what was typed', async ({ page, open, field }) => {
+  let down = false
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member' }] })
+      if (down) return json({ error: { message: 'Something went wrong' } }, 500)
+      if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
+      if (url.endsWith('/comments')) return json({ comments: [] })
+      if (url.endsWith('/issues')) return json({ issues: [] })
+      return json({ issue: { id: 1, number: 1, title: 'Bug', description: '', assignee: null, lock_version: 0 } })
+    }),
+  )
+  const client = renderAt(page)
+  if (open) fireEvent.click(await screen.findByRole('button', { name: open }))
+  fireEvent.change(await screen.findByLabelText(field), { target: { value: 'Half typed' } })
+
+  down = true
+  await client.invalidateQueries()
+
+  expect((await screen.findAllByText('Something went wrong')).length).toBeGreaterThan(0)
+  expect(screen.getByDisplayValue('Half typed')).toBeDefined()
+})
+
+test.each(['/projects/%3F', '/projects/WEB/issues/%3F'])('%s asks for that record, not a list', async (page) => {
+  const fetch = vi.fn(async (url: string) =>
+    url === '/api/users'
+      ? json({ users: [{ id: 7, name: 'Mia', role: 'member' }] })
+      : json({ error: { message: 'Resource not found' } }, 404),
+  )
+  vi.stubGlobal('fetch', fetch)
+  renderAt(page)
+
+  expect(await screen.findByText('Resource not found')).toBeDefined()
+  expect(fetch.mock.calls.map(([url]) => url).at(-1)).toMatch(/%3F$/)
 })
 
 test('explains when the API cannot be reached', async () => {

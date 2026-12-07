@@ -6,22 +6,25 @@ import ErrorMessage from './ErrorMessage'
 
 export default function ProjectPage() {
   const { key = '' } = useParams()
+  // From the URL, so encoded: a "?" in it must not change which endpoint is called.
+  const path = `/projects/${encodeURIComponent(key)}`
   const project = useQuery({
     queryKey: ['projects', key],
-    queryFn: () => api<{ project: Project }>(`/projects/${key}`),
+    queryFn: () => api<{ project: Project }>(path),
   })
   const issues = useQuery({
     queryKey: ['projects', key, 'issues'],
-    queryFn: () => api<{ issues: Issue[] }>(`/projects/${key}/issues`),
+    queryFn: () => api<{ issues: Issue[] }>(`${path}/issues`),
     enabled: project.isSuccess,
   })
 
-  if (project.error) return <ErrorMessage error={project.error} />
-  if (!project.data) return <p>Loading…</p>
+  // A failed refetch must not replace the page: that would discard a half-typed issue.
+  if (!project.data) return project.error ? <ErrorMessage error={project.error} /> : <p>Loading…</p>
 
   return (
     <>
       <h1>{project.data.project.name}</h1>
+      <ErrorMessage error={project.error} />
       <ErrorMessage error={issues.error} />
       {issues.data?.issues.length === 0 && <p>No issues yet.</p>}
       {!!issues.data?.issues.length && (

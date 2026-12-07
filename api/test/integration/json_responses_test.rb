@@ -8,6 +8,17 @@ class JsonResponsesTest < ActionDispatch::IntegrationTest
     assert_equal({ "status" => "ok" }, response.parsed_body)
   end
 
+  test "health check is a 503 when the database does not answer" do
+    connection = ActiveRecord::Base.lease_connection
+    connection.define_singleton_method(:select_value) { |*| raise ActiveRecord::ConnectionNotEstablished }
+
+    get "/api/health"
+
+    assert_json_error 503, "database_unavailable"
+  ensure
+    connection.singleton_class.remove_method(:select_value)
+  end
+
   test "unknown route returns a JSON 404, even if the client asks for HTML" do
     get "/api/nope", headers: { "Accept" => "text/html" }
 

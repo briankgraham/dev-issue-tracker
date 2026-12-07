@@ -1,5 +1,8 @@
 class Project < ApplicationRecord
-  KEY_FORMAT = /\A[A-Z][A-Z0-9]{1,9}\z/
+  # Route constraints may not contain anchors, so the unanchored form is separate.
+  KEY_FORMAT_IN_URL = /[A-Z][A-Z0-9]{1,9}/
+  KEY_FORMAT = /\A#{KEY_FORMAT_IN_URL}\z/
+  MAX_NAME_LENGTH = 100
 
   has_many :issues
 
@@ -9,9 +12,11 @@ class Project < ApplicationRecord
   # Keys appear in URLs and issue names (WEB-12), so they never change.
   attr_readonly :key
 
-  validates :key, presence: true, uniqueness: true,
+  validates :key, presence: true,
                   format: { with: KEY_FORMAT, message: "must be 2-10 capital letters or digits, starting with a letter", allow_blank: true }
-  validates :name, presence: true
+  # Queries the database, so only for a well-formed key.
+  validates :key, uniqueness: true, if: -> { key&.match?(KEY_FORMAT) }
+  validates :name, presence: true, length: { maximum: MAX_NAME_LENGTH }
 
   # Takes the next issue number for a project. Must run inside the transaction
   # that inserts the issue: the UPDATE locks the project row until commit, so

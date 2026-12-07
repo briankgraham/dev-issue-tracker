@@ -1,6 +1,7 @@
 class Issue < ApplicationRecord
   STATUSES = %w[open in_progress done canceled].freeze
   PRIORITIES = %w[low medium high].freeze
+  MAX_DESCRIPTION_LENGTH = 20_000
 
   belongs_to :project
   belongs_to :assignee, class_name: "User", optional: true
@@ -12,6 +13,7 @@ class Issue < ApplicationRecord
   attr_readonly :project_id, :number
 
   validates :title, presence: true, length: { maximum: 200 }
+  validates :description, length: { maximum: MAX_DESCRIPTION_LENGTH }
   validates :status, inclusion: { in: STATUSES }
   validates :priority, inclusion: { in: PRIORITIES }
   validate :assignee_is_a_known_user
