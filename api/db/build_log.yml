@@ -270,7 +270,7 @@
       body: "keep note in claude that we want a feature to eventually have per project permissions. but yes thats good for now."
 
 - title: An admin page to change users' roles
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T18:57:01Z"
   description: >-
@@ -451,7 +451,7 @@
     priority and assignee are only reachable by scrolling sideways.
 
 - title: The app only runs with a hand-built development setup
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:35:07Z"
   description: >-
