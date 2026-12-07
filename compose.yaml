@@ -23,15 +23,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # Creates and seeds a new database, or migrates an existing one, then serves.
-    # exec, so the server receives the stop signal and finishes its requests.
-    command: sh -c "DB_STATEMENT_TIMEOUT=0 DB_LOCK_TIMEOUT=0 bin/rails db:prepare && exec bin/rails server -b 0.0.0.0"
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/issue_tracker_development
       DB_METADATA_TABLE: "false" # see config/database.yml
       # For this machine only. Anyone who can reach the app can be any user, and
       # there is no HTTPS, so the port below must stay on 127.0.0.1.
       MOCK_AUTH: "true"
+      APP_HOSTS: localhost,127.0.0.1 # so no other site can pose as this one
       FORCE_SSL: "false"
       SECRET_KEY_BASE: local-only-not-a-secret
     ports:

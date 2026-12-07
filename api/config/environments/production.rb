@@ -1,6 +1,8 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
+  health_checks = %r{\A/(up|ready)\z}
+
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Code is not reloaded between requests.
@@ -34,7 +36,8 @@ Rails.application.configure do
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
 
   # Prevent health checks from clogging up the logs.
-  config.silence_healthcheck_path = "/up"
+  # Failures are errors, so they are still logged.
+  config.silence_healthcheck_path = health_checks
 
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
@@ -52,12 +55,16 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # The host names the app answers to, comma separated. Checking them stops DNS
+  # rebinding: another site pointing its own name at this server. Unset, any name
+  # is accepted. Health checks are left out, as checkers often use an IP address.
+  config.hosts.concat(ENV.fetch("APP_HOSTS", "").split(","))
+  config.host_authorization = {
+    exclude: ->(request) { health_checks.match?(request.path) },
+    # No request ID: this runs before one is assigned.
+    response_app: ->(_env) {
+      body = JsonErrors.payload("host_not_allowed", "This host name is not allowed", request_id: nil)
+      [ 403, { "content-type" => "application/json; charset=utf-8" }, [ body.to_json ] ]
+    }
+  }
 end

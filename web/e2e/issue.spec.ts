@@ -25,3 +25,10 @@ test('create an issue, comment on it, change its status, and reload', async ({ p
   await expect(page.getByRole('combobox', { name: 'Status' })).toHaveValue('in_progress')
   await expect(page.getByText('Seen it too')).toBeVisible()
 })
+
+test('the app refuses a host name it does not know', async ({ request }) => {
+  const response = await request.get('/api/users', { headers: { Host: 'attacker.example' } })
+
+  expect(response.status()).toBe(403)
+  expect((await response.json()).error.code).toBe('host_not_allowed')
+})

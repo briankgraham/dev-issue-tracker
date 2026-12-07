@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+# Before serving: create and seed a new database, or migrate an existing one.
+# A migration may take longer than a request is allowed to, so no timeouts.
+if [ "$1 $2" = "bin/rails server" ]; then
+  DB_STATEMENT_TIMEOUT=0 DB_LOCK_TIMEOUT=0 bin/rails db:prepare
+fi
+
+# exec, so the server receives the stop signal and finishes its requests.
+exec "$@"

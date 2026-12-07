@@ -1,4 +1,7 @@
 # Sample data for local use. Safe to run more than once.
+# The image seeds a new database, so a real deployment must not get these users.
+return if Rails.env.production? && ENV["MOCK_AUTH"] != "true"
+
 users = [
   [ "Ada Admin", "ada@example.com", "admin" ],
   [ "Mia Member", "mia@example.com", "member" ],

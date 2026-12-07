@@ -1,9 +1,12 @@
 # One image: the Rails API, serving the built web app. Built from the repo root
 # because it needs both web/ and api/.
 
-# Node matches .nvmrc. Ruby matches api/.ruby-version, and the build fails if it does not.
+# The build fails if Node here differs from .nvmrc, or Ruby from api/.ruby-version.
 FROM node:26.14.0-slim AS web
 WORKDIR /web
+# The version above must be the one in .nvmrc.
+COPY .nvmrc /tmp/.nvmrc
+RUN test "$(node --version)" = "v$(cat /tmp/.nvmrc)" || { echo "Node $(node --version) here, $(cat /tmp/.nvmrc) in .nvmrc"; exit 1; }
 # The lockfile first, so packages are reinstalled only when it changes.
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
@@ -34,4 +37,5 @@ RUN mkdir spa && mv public/index.html spa/
 RUN useradd --system --uid 1000 --create-home rails && mkdir -p tmp log && chown -R rails tmp log
 USER rails
 EXPOSE 3000
+ENTRYPOINT ["bin/docker-entrypoint"]
 CMD ["bin/rails", "server", "-b", "0.0.0.0"]
