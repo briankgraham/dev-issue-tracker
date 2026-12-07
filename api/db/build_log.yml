@@ -29,7 +29,7 @@
       body: "ran localhost. white page. seeing this - GET http://localhost:5173/node_modules/.vite/deps/react.js?v=52d0447e net::ERR_ABORTED 504 (Outdated Optimize Dep)"
 
 - title: Viewers can edit issues (no permission checks yet)
-  status: open
+  status: in_progress
   priority: high
   found: "2026-12-07T17:46:03Z"
   description: >-
@@ -37,6 +37,8 @@
   comments:
     - at: "2026-12-07T17:46:03Z"
       body: "I want to avoid any auth for now. We can handle that separately but i believe an SSO version of that will be much better than rolling out our own auth. But lets add a step where we mock user permissions."
+    - at: "2026-12-07T18:52:17Z"
+      body: "Read CLAUDE.md and start step 4 (roles and permissions). Propose the design first."
 
 - title: The UI needs a UX pass
   status: open
