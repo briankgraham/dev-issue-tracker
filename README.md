@@ -79,6 +79,14 @@ npm run dev                            # open http://localhost:5173
 
 On macOS with older Command Line Tools (clang 14), the prebuilt Ruby fails to build native gems. Compile it instead: `MISE_RUBY_COMPILE=1 mise install`.
 
+## How this was built
+
+The `BUILD` project in the app is the project's own history: real problems and requests, their status, and the author's comments. It comes from `api/db/build_log.yml`, loaded by `db:seed`, or on its own with:
+
+```sh
+cd api && mise exec -- bin/rails runner db/build_log.rb
+```
+
 ## Demo: concurrent creates
 
 With the API running:
