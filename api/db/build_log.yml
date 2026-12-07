@@ -48,7 +48,7 @@
   priority: medium
   found: "2026-12-07T18:16:06Z"
   description: >-
-    Added to the plan as step 6: layout, loading and error states, keyboard use, accessibility
+    Added to the plan as step 7: layout, loading and error states, keyboard use, accessibility
     and narrow screens.
   comments:
     - at: "2026-12-07T18:16:06Z"
@@ -76,7 +76,7 @@
   found: "2026-12-07T18:23:00Z"
   description: >-
     Nothing is overwritten, because only changed fields are sent, but it looks confusing.
-    Planned for step 6.
+    Planned for step 7.
   comments:
     - at: "2026-12-07T18:24:12Z"
       body: "ok run server so i can test some things - also, make sure the rough edge is documents in claude.md"
@@ -86,7 +86,7 @@
   priority: low
   found: "2026-12-07T18:25:51Z"
   description: >-
-    Validate each field when the user leaves it. Planned for step 6; the API stays the authority.
+    Validate each field when the user leaves it. Planned for step 7; the API stays the authority.
   comments:
     - at: "2026-12-07T18:25:51Z"
       body: "make a note in claude md to trigger new project validation after leaving a text section so the user doesnt have to press save and wait"
@@ -174,21 +174,21 @@
   priority: low
   found: "2026-12-07T18:43:06Z"
   description: >-
-    Code review. New issue, new project and edit forms stay editable during a save. Planned for step 6.
+    Code review. New issue, new project and edit forms stay editable during a save. Planned for step 7.
 
 - title: A saved edit can look unsaved
   status: open
   priority: low
   found: "2026-12-07T18:43:07Z"
   description: >-
-    Code review. If the reload after saving fails, the form closes showing old values. Planned for step 6.
+    Code review. If the reload after saving fails, the form closes showing old values. Planned for step 7.
 
 - title: Logs hide the project key
   status: open
   priority: low
   found: "2026-12-07T18:43:08Z"
   description: >-
-    Found while writing the walkthrough. A default log filter matches project_key. Planned for step 7.
+    Found while writing the walkthrough. A default log filter matches project_key. Planned for step 8.
 
 - title: Wrong-typed input is ignored or converted
   status: canceled
@@ -211,8 +211,8 @@
   priority: medium
   found: "2026-12-07T18:41:16Z"
   description: >-
-    Changing status works. Lists per status are planned for step 5, and changing status without
-    the edit form for step 6.
+    Changing status works. Lists per status are planned for step 6, and changing status without
+    the edit form for step 7.
   comments:
     - at: "2026-12-07T18:41:16Z"
       body: "do we have a step to move issues into different statuses then see a list for that category?"
@@ -268,7 +268,7 @@
   priority: medium
   found: "2026-12-07T18:57:01Z"
   description: >-
-    Roles can only be changed with seeds or the console. Planned as step 8.
+    Roles can only be changed with seeds or the console. Planned as step 9.
   comments:
     - at: "2026-12-07T18:57:01Z"
       body: "also add a set for an admin page to change roles, etc for users."
@@ -309,3 +309,13 @@
   description: >-
     Mock identity trusts X-User-Id, so permissions are enforced but identity is not proven.
     Deliberate until SSO; only works with MOCK_AUTH=true.
+
+- title: The styling needs a proper dark mode design
+  status: open
+  priority: high
+  found: "2026-12-07T19:02:03Z"
+  description: >-
+    The UI is mostly browser defaults. Planned as step 5, ahead of filtering.
+  comments:
+    - at: "2026-12-07T19:02:03Z"
+      body: "you know, i cant stand the styling in the UI. add a new step to make the UI pretty in a dark mode. make it the next step and reorder the rest so the next sesh can improve"
