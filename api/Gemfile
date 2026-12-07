@@ -1,5 +1,9 @@
 source "https://rubygems.org"
 
+# One place for the Ruby version. Bundler refuses any other, so an image built
+# from a different Ruby fails instead of running.
+ruby file: ".ruby-version"
+
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # Use postgresql as the database for Active Record

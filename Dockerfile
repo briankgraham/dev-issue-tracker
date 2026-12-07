@@ -1,7 +1,7 @@
 # One image: the Rails API, serving the built web app. Built from the repo root
 # because it needs both web/ and api/.
 
-# Versions match .nvmrc and mise.toml.
+# Node matches .nvmrc. Ruby matches api/.ruby-version, and the build fails if it does not.
 FROM node:26.14.0-slim AS web
 WORKDIR /web
 # The lockfile first, so packages are reinstalled only when it changes.

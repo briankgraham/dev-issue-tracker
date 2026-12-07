@@ -98,7 +98,7 @@ Needs Docker, [mise](https://mise.jdx.dev) (Ruby) and [nvm](https://github.com/n
 ```sh
 docker compose up -d --wait db         # only Postgres, on localhost:5433
 
-mise trust && mise install             # first time only (see note below)
+mise trust && (cd api && mise install)  # first time only (see note below)
 cd api && mise exec -- bin/setup --skip-server
 mise exec -- bin/rails db:seed         # sample users, projects, issues
 MOCK_AUTH=true mise exec -- bin/rails server   # API on :3000
@@ -108,7 +108,7 @@ nvm install && cd web && npm install
 npm run dev                            # open http://localhost:5173
 ```
 
-On macOS with older Command Line Tools (clang 14), the prebuilt Ruby fails to build native gems. Compile it instead: `MISE_RUBY_COMPILE=1 mise install`.
+On macOS with older Command Line Tools (clang 14), the prebuilt Ruby fails to build native gems. Compile it instead: `MISE_RUBY_COMPILE=1 mise install` in `api/`.
 
 ## How this was built
 

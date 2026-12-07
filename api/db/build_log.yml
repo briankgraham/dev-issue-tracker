@@ -729,3 +729,15 @@
   description: >-
     Found in code review by reading the script. set -e exits when the containers fail to
     start, before the logs are printed, and cleanup then removes them.
+
+- title: "The Ruby version was written in three places"
+  status: done
+  priority: low
+  found: "2026-12-07T20:50:29Z"
+  description: >-
+    mise.toml, api/.ruby-version and the Dockerfile each had it, with nothing comparing them.
+    Claude first noticed only two. Now api/.ruby-version is the source, and the image build
+    fails if the Dockerfile disagrees.
+  comments:
+    - at: "2026-12-07T20:50:29Z"
+      body: "Ruby is written down in two places, so they can drift apart. That's a weak spot worth naming before an interviewer does. - should be fixed."
