@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, type Issue } from './api'
+import BlockedButton from './BlockedButton'
 import Comments from './Comments'
 import { useCan } from './currentUser'
 import EditIssueForm from './EditIssueForm'
@@ -48,7 +49,11 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
             <dd>{issue.assignee?.name ?? 'Unassigned'}</dd>
           </dl>
           <p className="description">{issue.description || 'No description.'}</p>
-          {canWrite ? <button onClick={() => setEditing(true)}>Edit</button> : <p>Viewers can't edit issues.</p>}
+          {canWrite ? (
+            <button onClick={() => setEditing(true)}>Edit</button>
+          ) : (
+            <BlockedButton label="Edit" reason="Viewers can't edit issues." />
+          )}
         </>
       )}
       {/* Outside the choice above, so a draft survives switching into edit mode. */}

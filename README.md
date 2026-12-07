@@ -44,7 +44,7 @@ Everything except health and users needs `X-User-Id`.
 | create and edit issues | no | yes | yes |
 | create projects | no | no | yes |
 
-The API enforces this and answers 403; the UI only hides what you cannot use. Roles are global, so one person has the same role in every project. There is no screen for changing them yet. A test calls every write route as a viewer, so a new endpoint without a check fails.
+The API enforces this and answers 403; in the UI, buttons you cannot use are greyed out and say why when pressed. Roles are global, so one person has the same role in every project. There is no screen for changing them yet. A test calls every write route as a viewer, so a new endpoint without a check fails.
 
 ## Issue numbers
 
@@ -117,7 +117,7 @@ Open the same issue in two tabs and pick a different user in each. Post in one, 
 
 ## Demo: permissions
 
-Pick **Vic Viewer** in the dropdown: the edit and create controls are gone. Then try anyway (`4` is Vic's id on a freshly seeded database; check `/api/users`):
+Pick **Vic Viewer** in the dropdown: the Edit and Create buttons are greyed out, and pressing one says why. Then try anyway (`4` is Vic's id on a freshly seeded database; check `/api/users`):
 
 ```sh
 curl -i -X PATCH -H 'X-User-Id: 4' -H 'Content-Type: application/json' \

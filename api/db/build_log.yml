@@ -288,3 +288,24 @@
   description: >-
     Claude's mistake in the walkthrough, which said only PATCH existed. Rails also routes PUT
     to the same action. It has the same permission and version checks.
+
+- title: Show buttons a user cannot use, disabled, with the reason on press
+  status: done
+  priority: medium
+  found: "2026-12-07T19:00:19Z"
+  description: >-
+    Controls were hidden from users without permission, as Claude had proposed. The buttons are
+    now shown disabled, and pressing one gives the reason.
+  comments:
+    - at: "2026-12-07T19:00:19Z"
+      body: "any section where a user cannot perform an action....leave the button there, but disabled. If they press, the note you have appears."
+    - at: "2026-12-07T19:01:02Z"
+      body: "ensure the user cannot hack the UI and submit because their permissions do not allow it. or tell me thats already done."
+
+- title: Anyone can act as any user by changing a header
+  status: open
+  priority: high
+  found: "2026-12-07T19:01:02Z"
+  description: >-
+    Mock identity trusts X-User-Id, so permissions are enforced but identity is not proven.
+    Deliberate until SSO; only works with MOCK_AUTH=true.

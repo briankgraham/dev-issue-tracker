@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, PRIORITIES, type Issue, type Project } from './api'
 import { useCan } from './currentUser'
+import BlockedButton from './BlockedButton'
 import ErrorMessage from './ErrorMessage'
 
 export default function ProjectPage() {
@@ -58,7 +59,11 @@ export default function ProjectPage() {
         </table>
       )}
       {/* Keyed so a half-typed issue never carries over to another project. */}
-      {canWrite ? <NewIssueForm key={key} projectKey={key} /> : <p>Viewers can't create issues.</p>}
+      {canWrite ? (
+        <NewIssueForm key={key} projectKey={key} />
+      ) : (
+        <BlockedButton key={key} label="Create issue" reason="Viewers can't create issues." />
+      )}
     </>
   )
 }

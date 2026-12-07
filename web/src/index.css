@@ -36,6 +36,15 @@ form label {
   gap: 0.25rem;
 }
 
+.blocked {
+  margin-top: 1rem;
+}
+
+button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .error {
   color: #b00020;
 }
