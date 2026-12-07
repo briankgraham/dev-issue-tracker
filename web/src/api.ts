@@ -1,4 +1,5 @@
 export const PRIORITIES = ['low', 'medium', 'high'] as const
+export const STATUSES = ['open', 'in_progress', 'done', 'canceled'] as const
 
 export type User = { id: number; name: string; role: string }
 export type Project = { id: number; key: string; name: string }
@@ -7,9 +8,10 @@ export type Issue = {
   number: number
   title: string
   description: string
-  status: string
+  status: (typeof STATUSES)[number]
   priority: (typeof PRIORITIES)[number]
   assignee: { id: number; name: string } | null
+  lock_version: number
 }
 
 export class ApiError extends Error {
@@ -28,14 +30,18 @@ const USER_KEY = 'userId'
 export const getUserId = () => Number(sessionStorage.getItem(USER_KEY)) || null
 export const setUserId = (id: number) => sessionStorage.setItem(USER_KEY, String(id))
 
-export async function api<T>(path: string, body?: object): Promise<T> {
+export async function api<T>(
+  path: string,
+  body?: object,
+  method = body ? 'POST' : 'GET',
+): Promise<T> {
   const headers: Record<string, string> = {}
   const userId = getUserId()
   if (userId) headers['X-User-Id'] = String(userId)
   if (body) headers['Content-Type'] = 'application/json'
 
   const response = await fetch(`/api${path}`, {
-    method: body ? 'POST' : 'GET',
+    method,
     headers,
     body: body && JSON.stringify(body),
   })
