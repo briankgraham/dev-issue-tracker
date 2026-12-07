@@ -25,3 +25,6 @@ test:
 production:
   <<: *default
   url: <%= ENV["DATABASE_URL"] %>
+  # false only in compose.yaml, where the app shares the development database:
+  # recording "production" in it would make db:reset refuse to run.
+  use_metadata_table: <%= ENV.fetch("DB_METADATA_TABLE", "true") %>

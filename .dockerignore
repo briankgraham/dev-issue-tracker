@@ -1,0 +1,11 @@
+# Kept out of the image: secrets, history, and files made on this machine.
+.git
+**/.env*
+**/.DS_Store
+api/config/*.key
+api/log
+api/tmp
+api/vendor/bundle
+web/node_modules
+web/dist
+web/test-results

@@ -866,3 +866,11 @@ dd {
     padding: 20px 16px;
   }
 }
+
+/* Long and unbroken, so let it wrap on a phone. */
+.error .request-id {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}

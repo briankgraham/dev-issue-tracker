@@ -14,6 +14,9 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
   // A 4xx would only be refused again.
   const retryable = !(error instanceof ApiError && error.status < 500)
 
+  // Only for a server fault, which someone may need to report. The ID finds its log lines.
+  const requestId = error instanceof ApiError && error.status >= 500 ? error.requestId : undefined
+
   return (
     <div role="alert" className="error">
       <p>{error.message}</p>
@@ -25,6 +28,11 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
             </li>
           ))}
         </ul>
+      )}
+      {requestId && (
+        <p className="request-id">
+          Request ID: <code>{requestId}</code>
+        </p>
       )}
       {onRetry && retryable && (
         <button

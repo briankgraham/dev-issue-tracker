@@ -8,5 +8,6 @@ export default defineConfig({
     // The browser sees one origin, as in production, so no CORS is needed.
     proxy: { '/api': 'http://localhost:3000' },
   },
-  test: { environment: 'jsdom' },
+  // e2e/ belongs to Playwright, which has its own runner.
+  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
 })

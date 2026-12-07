@@ -2,7 +2,7 @@
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
-**Current state:** projects and issues can be listed, created and viewed, issues can be edited and listed by status, 25 a page, people can comment on them, and roles limit who may do what. The UI is dark mode only, plain CSS, works by keyboard and at phone width, and an issue's status can be changed without opening the edit form.
+**Current state:** projects and issues can be listed, created and viewed, issues can be edited and listed by status, 25 a page, people can comment on them, and roles limit who may do what. The UI is dark mode only, plain CSS, works by keyboard and at phone width, and an issue's status can be changed without opening the edit form. It runs in Docker as one image.
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 
@@ -12,13 +12,15 @@ There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which th
 Browser (React) -> Vite dev server -- /api/* --> Rails -> PostgreSQL
 ```
 
-In development Vite serves the React app and proxies `/api` to Rails. The plan for production is for Rails to serve the built files itself (not done yet).
+In development Vite serves the React app and proxies `/api` to Rails. In the Docker image there is no Vite: Rails serves the built files itself, so there is one origin either way.
 
 Every API error is JSON with one shape:
 
 ```json
-{ "error": { "code": "not_found", "message": "Resource not found", "details": {} } }
+{ "error": { "code": "not_found", "message": "Resource not found", "details": {}, "request_id": "..." } }
 ```
+
+Every log line of a request starts with that `request_id`.
 
 ## API
 
@@ -79,10 +81,20 @@ Offset pagination keeps page numbers, but page 800 takes about 24 ms against 0.0
 
 ## Run it
 
+With Docker only:
+
+```sh
+docker compose up --build      # open http://localhost:8080
+```
+
+The first start creates and seeds the database. This is a local setup: there is no login and no HTTPS, so it listens on this machine only.
+
+## Develop
+
 Needs Docker, [mise](https://mise.jdx.dev) (Ruby) and [nvm](https://github.com/nvm-sh/nvm) (Node).
 
 ```sh
-docker compose up -d --wait            # Postgres on localhost:5433
+docker compose up -d --wait db         # only Postgres, on localhost:5433
 
 mise trust && mise install             # first time only (see note below)
 cd api && mise exec -- bin/setup --skip-server
@@ -102,6 +114,16 @@ The `BUILD` project in the app is the project's own history: real problems and r
 
 ```sh
 cd api && mise exec -- bin/rails runner db/build_log.rb
+```
+
+## Demo: trace an error
+
+With `docker compose up` running:
+
+```sh
+docker compose stop db                     # then reload the page: it shows a request ID
+docker compose logs app | grep <that ID>   # the request and its backtrace
+docker compose start db
 ```
 
 ## Demo: concurrent creates
@@ -144,4 +166,8 @@ curl -i -X PATCH -H 'X-User-Id: 4' -H 'Content-Type: application/json' \
 ```sh
 cd api && mise exec -- bin/rails test
 cd web && npm test && npm run lint && npm run build
+
+# one browser test, on a throwaway copy of the app (ports 8090 and 5434)
+cd web && npx playwright install chromium   # first time only
+cd web && npm run e2e
 ```

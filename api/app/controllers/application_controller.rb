@@ -46,6 +46,6 @@ class ApplicationController < ActionController::API
     end
 
     def render_error(status, code, message, details = {})
-      render json: JsonErrors.payload(code, message, details), status: status
+      render json: JsonErrors.payload(code, message, details, request_id: request.request_id), status: status
     end
 end

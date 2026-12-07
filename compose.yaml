@@ -1,17 +1,48 @@
+# `docker compose up --build` runs everything on http://localhost:8080.
+# `docker compose up -d --wait db` runs only Postgres, for development.
+# The overridable ports let script/e2e.sh run a second copy beside this one.
 services:
   db:
     image: postgres:18
     environment:
       POSTGRES_PASSWORD: postgres # local development only
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${DB_PUBLISHED_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
+      # Over TCP: while a new volume is being set up, Postgres answers only on
+      # its socket, and would look ready too early.
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
       interval: 2s
       timeout: 3s
       retries: 15
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    # Creates and seeds a new database, or migrates an existing one, then serves.
+    # exec, so the server receives the stop signal and finishes its requests.
+    command: sh -c "bin/rails db:prepare && exec bin/rails server -b 0.0.0.0"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/issue_tracker_development
+      DB_METADATA_TABLE: "false" # see config/database.yml
+      # For this machine only. Anyone who can reach the app can be any user, and
+      # there is no HTTPS, so the port below must stay on 127.0.0.1.
+      MOCK_AUTH: "true"
+      FORCE_SSL: "false"
+      SECRET_KEY_BASE: local-only-not-a-secret
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:3000"
+    healthcheck:
+      # Ruby, because the slim image has no curl.
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://localhost:3000/api/health')).code == '200'"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
 volumes:
   pgdata:

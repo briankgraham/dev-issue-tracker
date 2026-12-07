@@ -45,5 +45,12 @@ module IssueTracker
     # Every error response is JSON with one shape. Rails routes unhandled
     # exceptions (unknown route, bad request body, crash) through exceptions_app.
     config.exceptions_app = ->(env) { JsonErrors.call(env) }
+
+    # Every log line of a request starts with its ID, in all environments.
+    config.log_tags = [ :request_id ]
+
+    # The built web app's page. Only the Docker image has one; in development
+    # Vite serves the app.
+    config.x.spa_index = root.join("spa/index.html")
   end
 end

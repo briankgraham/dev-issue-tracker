@@ -37,3 +37,7 @@ plugin :tmp_restart
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
+
+# Exit with status 0 after finishing requests on SIGTERM, so a normal stop (a
+# deploy, `docker compose stop`) does not look like a crash.
+raise_exception_on_sigterm false

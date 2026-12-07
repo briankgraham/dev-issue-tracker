@@ -11,4 +11,10 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  # Opening or reloading a page of the web app, such as /projects/WEB. Only a
+  # browser asking for a page: unknown API routes and missing files stay 404.
+  get "(*path)", to: "spa#show", constraints: ->(request) {
+    !request.path.match?(%r{\A/api(/|\z)}) && !request.path.include?(".") && request.format.html?
+  }
 end

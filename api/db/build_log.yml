@@ -188,7 +188,7 @@
     Code review. If the reload after saving fails, the form closes showing old values. Planned for step 7.
 
 - title: Logs hide the project key
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T18:43:08Z"
   description: >-
@@ -553,3 +553,30 @@
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. Back before the new page appears does not focus the previous heading.
+
+- title: "Step 8: run everything in Docker, trace errors, test in a browser"
+  status: done
+  priority: medium
+  found: "2026-12-07T19:53:11Z"
+  description: >-
+    One image that serves the app, a request ID in error bodies that finds the log line, README, and
+    one browser test.
+  comments:
+    - at: "2026-12-07T19:53:11Z"
+      body: "start step 8"
+
+- title: "A normal stop of the container looked like a crash"
+  status: done
+  priority: medium
+  found: "2026-12-07T19:54:50Z"
+  description: >-
+    Found checking step 8. Puma raises on SIGTERM, so the container exited with status 1. It now
+    finishes its requests and exits 0.
+
+- title: "Issue descriptions and comments are written to the logs"
+  status: open
+  priority: medium
+  found: "2026-12-07T19:58:00Z"
+  description: >-
+    Found while documenting step 8 logging. Rails logs request parameters, so what people type is
+    kept in the logs. Needs a decision on filtering it.

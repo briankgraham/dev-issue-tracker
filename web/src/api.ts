@@ -30,11 +30,13 @@ export type Comment = {
 export class ApiError extends Error {
   status: number
   details: Record<string, string[]>
+  requestId?: string
 
-  constructor(status: number, message: string, details: Record<string, string[]> = {}) {
+  constructor(status: number, message: string, details: Record<string, string[]> = {}, requestId?: string) {
     super(message)
     this.status = status
     this.details = details
+    this.requestId = requestId
   }
 }
 
@@ -68,6 +70,7 @@ export async function api<T>(
       response.status,
       data?.error?.message ?? 'The server could not be reached',
       data?.error?.details,
+      data?.error?.request_id,
     )
   }
   return data as T

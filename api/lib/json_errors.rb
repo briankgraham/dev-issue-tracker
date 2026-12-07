@@ -10,15 +10,16 @@ module JsonErrors
     500 => [ "internal_error", "Something went wrong" ]
   }.freeze
 
-  # The one error shape. Controllers use this too.
-  def self.payload(code, message, details = {})
-    { error: { code: code, message: message, details: details } }
+  # The one error shape. Controllers use this too. The request ID is the tag on
+  # every log line for the request, so an error someone reports can be looked up.
+  def self.payload(code, message, details = {}, request_id:)
+    { error: { code: code, message: message, details: details, request_id: request_id } }
   end
 
   def self.call(env)
     status = env["PATH_INFO"].delete_prefix("/").to_i
     code, message = MESSAGES.fetch(status) { [ "error", "Request failed" ] }
-    body = JSON.generate(payload(code, message))
+    body = JSON.generate(payload(code, message, request_id: env["action_dispatch.request_id"]))
 
     [ status, { "content-type" => "application/json; charset=utf-8" }, [ body ] ]
   end

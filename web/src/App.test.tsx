@@ -101,3 +101,14 @@ test('explains when the API cannot be reached', async () => {
 
   expect(await screen.findByText('The server could not be reached')).toBeDefined()
 })
+
+test.each([
+  { status: 500, shown: true },
+  { status: 404, shown: false },
+])('a $status shows the request ID: $shown', async ({ status, shown }) => {
+  vi.stubGlobal('fetch', vi.fn(async () => json({ error: { message: 'Failed', request_id: 'abc-123' } }, status)))
+  renderAt('/')
+
+  expect(await screen.findByText('Failed')).toBeDefined()
+  expect(screen.queryByText('abc-123') !== null).toBe(shown)
+})
