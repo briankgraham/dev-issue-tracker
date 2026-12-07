@@ -373,4 +373,6 @@
     Seen in the step 6 query plans. Page 800 of 20,000 issues took about 21 ms against 0.03 ms
     for page 1, because offset pagination reads every row before the page. Keyset pagination
     would fix it but cannot jump to a page number. Not worth it yet.
-
+  comments:
+    - at: "2026-12-07T19:18:48Z"
+      body: "i want this in the walkthrough so i can explain later. but yes i understand. make sure we walkthrough offset pagination and its cost. Does postgres improve on this or do we need elasticsearch?"
