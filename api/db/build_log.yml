@@ -806,3 +806,14 @@
   comments:
     - at: "2026-12-07T21:19:47Z"
       body: "as an admin i should be able to delete comments"
+
+- title: "Admins cannot see an issue's history"
+  status: open
+  priority: medium
+  found: "2026-12-07T21:22:55Z"
+  description: >-
+    Planned as step 10: an admin view of when an issue was created and how its status
+    changed. Nothing records changes yet.
+  comments:
+    - at: "2026-12-07T21:22:55Z"
+      body: "next step to add to claude.md - an admin role view where you can view the history of an issue. lets say, status changes and dates, when created, deleted, unarchived"
