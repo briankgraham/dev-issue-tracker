@@ -822,3 +822,16 @@
       body: "lets say soft delete and unarchive as part of it."
     - at: "2026-12-07T21:24:37Z"
       body: "no comments are permanent deletes. evertthing else good. add to claude md for next sesh"
+
+- title: "The web app's files are all in one folder"
+  status: done
+  priority: medium
+  found: "2026-12-07T21:26:53Z"
+  description: >-
+    web/src was flat, with the tests mixed in. Source is now in pages, components, hooks,
+    services, context and utils folders, and the tests are in web/test, mirroring it. Tests
+    that were grouped by theme were split by what they exercise; the same 54 tests and
+    assertions pass, as do the build, lint and browser tests.
+  comments:
+    - at: "2026-12-07T21:26:53Z"
+      body: "i dont like our react web directory. its flat and as it grows it will be painful. tests should be in their own dir. ideally isolated to the same dir name of the app counterpart."

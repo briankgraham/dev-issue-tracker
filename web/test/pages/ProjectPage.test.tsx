@@ -1,0 +1,65 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { expect, test } from 'vitest'
+import { heading, link } from '../support/app'
+import { open } from '../support/listApi'
+import { held, open as openTracker } from '../support/trackerApi'
+
+const current = (name: string) => link(name).getAttribute('aria-current')
+
+test('the URL chooses the status and page', async () => {
+  const requests = open('/projects/WEB?status=open&page=2')
+
+  expect(await screen.findByText('Page 2 of 2 · 30 issues')).toBeDefined()
+  expect(requests).toEqual(['/api/projects/WEB/issues?status=open&page=2'])
+  expect(current('Open')).toBe('page')
+  expect(current('All')).toBeNull()
+  expect(screen.queryByRole('link', { name: 'Next' })).toBeNull()
+})
+
+test('paging keeps the status, and changing status starts at page 1', async () => {
+  const requests = open('/projects/WEB?status=open')
+
+  fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
+  expect(await screen.findByText('On page 2')).toBeDefined()
+  fireEvent.click(link('Done'))
+
+  expect(await screen.findByText('No issues with status “Done”.')).toBeDefined()
+  expect(requests.slice(1)).toEqual([
+    '/api/projects/WEB/issues?status=open&page=2',
+    '/api/projects/WEB/issues?status=done',
+  ])
+})
+
+test('a page past the end offers the way back', async () => {
+  open('/projects/WEB?page=9')
+
+  expect(await screen.findByText('Nothing on this page.')).toBeDefined()
+  fireEvent.click(link('Previous'))
+  expect(await screen.findByText('On page 2')).toBeDefined()
+})
+
+test('the old rows stay while the next page loads', async () => {
+  const { server } = openTracker('/projects/WEB')
+  await screen.findByText('On page 1')
+  const release = held(server)
+
+  fireEvent.click(link('Next'))
+
+  await waitFor(() => expect(screen.getByRole('table').parentElement?.getAttribute('aria-busy')).toBe('true'))
+  expect(screen.getByText('On page 1')).toBeDefined()
+  release()
+  expect(await screen.findByText('On page 2')).toBeDefined()
+})
+
+test('an old row opened while paging leads back to its own page', async () => {
+  const { server } = openTracker('/projects/WEB')
+  await screen.findByText('On page 1')
+  held(server)
+  fireEvent.click(link('Next'))
+  await waitFor(() => expect(screen.getByRole('table').parentElement?.getAttribute('aria-busy')).toBe('true'))
+
+  fireEvent.click(link('On page 1'))
+  await heading('Bug')
+
+  expect(link('WEB').getAttribute('href')).toBe('/projects/WEB')
+})

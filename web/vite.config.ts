@@ -9,5 +9,9 @@ export default defineConfig({
     proxy: { '/api': 'http://localhost:3000' },
   },
   // e2e/ belongs to Playwright, which has its own runner.
-  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
+  test: {
+    environment: 'jsdom',
+    include: ['test/**/*.test.{ts,tsx}'],
+    setupFiles: ['test/setup.ts'],
+  },
 })
