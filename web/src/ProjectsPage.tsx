@@ -1,28 +1,31 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { api, type Project } from './api'
+import { api } from './api'
+import { ProjectIcon } from './Badges'
 import BlockedButton from './BlockedButton'
 import { useCan } from './currentUser'
 import ErrorMessage from './ErrorMessage'
+import { useProjects } from './useProjects'
 
 export default function ProjectsPage() {
   const canManage = useCan('manage_projects')
-  const projects = useQuery({
-    queryKey: ['projects'],
-    queryFn: () => api<{ projects: Project[] }>('/projects'),
-  })
+  const projects = useProjects()
 
   return (
     <>
       <h1>Projects</h1>
       <ErrorMessage error={projects.error} />
       {projects.isPending && <p>Loading…</p>}
-      <ul>
+      <ul className="projects">
         {projects.data?.projects.map((project) => (
           <li key={project.id}>
-            <Link to={`/projects/${project.key}`}>
-              {project.key}: {project.name}
+            <Link to={`/projects/${project.key}`} className="card">
+              <ProjectIcon project={project} />
+              <span>
+                <span className="issue-key">{project.key}</span>
+                {project.name}
+              </span>
             </Link>
           </li>
         ))}
@@ -56,7 +59,7 @@ function NewProjectForm() {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} className="card">
       <h2>New project</h2>
       <label>
         Key

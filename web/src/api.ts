@@ -1,6 +1,9 @@
 export const PRIORITIES = ['low', 'medium', 'high'] as const
 export const STATUSES = ['open', 'in_progress', 'done', 'canceled'] as const
 
+export const STATUS_LABELS = { open: 'Open', in_progress: 'In progress', done: 'Done', canceled: 'Canceled' }
+export const PRIORITY_LABELS = { low: 'Low', medium: 'Medium', high: 'High' }
+
 export type Permission = 'comment' | 'write_issues' | 'manage_projects'
 export type User = { id: number; name: string; role: string; permissions: Permission[] }
 export type Project = { id: number; key: string; name: string }

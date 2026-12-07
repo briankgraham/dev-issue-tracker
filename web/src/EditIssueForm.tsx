@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { api, ApiError, PRIORITIES, STATUSES, type Issue, type User } from './api'
+import { api, ApiError, PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, STATUSES, type Issue, type User } from './api'
+import { Assignee, Priority, StatusBadge } from './Badges'
 import ErrorMessage from './ErrorMessage'
 
 const fieldsOf = (issue: Issue) => ({
@@ -53,7 +54,7 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} className="card">
       <h1>
         Edit {projectKey}-{base.number}
       </h1>
@@ -69,7 +70,9 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
         Status
         <select value={draft.status} onChange={(e) => set('status', e.target.value as Issue['status'])}>
           {STATUSES.map((value) => (
-            <option key={value}>{value}</option>
+            <option key={value} value={value}>
+              {STATUS_LABELS[value]}
+            </option>
           ))}
         </select>
       </label>
@@ -77,7 +80,9 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
         Priority
         <select value={draft.priority} onChange={(e) => set('priority', e.target.value as Issue['priority'])}>
           {PRIORITIES.map((value) => (
-            <option key={value}>{value}</option>
+            <option key={value} value={value}>
+              {PRIORITY_LABELS[value]}
+            </option>
           ))}
         </select>
       </label>
@@ -98,7 +103,7 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
       <ErrorMessage error={save.error} />
       {conflict && !save.isPending ? (
         <>
-          <section aria-label="Current values">
+          <section aria-label="Current values" className="conflict">
             <p>
               The issue now reads as follows. Saving yours replaces only the fields you changed:{' '}
               {Object.keys(changes).map(labelOf).join(', ')}.
@@ -109,11 +114,17 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
               <dt>Description</dt>
               <dd className="description">{issue.description || 'No description.'}</dd>
               <dt>Status</dt>
-              <dd>{issue.status}</dd>
+              <dd>
+                <StatusBadge status={issue.status} />
+              </dd>
               <dt>Priority</dt>
-              <dd>{issue.priority}</dd>
+              <dd>
+                <Priority priority={issue.priority} />
+              </dd>
               <dt>Assignee</dt>
-              <dd>{issue.assignee?.name ?? 'Unassigned'}</dd>
+              <dd>
+                <Assignee user={issue.assignee} />
+              </dd>
             </dl>
           </section>
           <div className="actions">
@@ -121,7 +132,7 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
             <button type="button" onClick={() => save.mutate(issue.lock_version)}>
               Save mine anyway
             </button>
-            <button type="button" onClick={onDone}>
+            <button type="button" className="secondary" onClick={onDone}>
               Discard mine
             </button>
           </div>
@@ -129,7 +140,7 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
       ) : (
         <div className="actions">
           <button disabled={save.isPending}>Save</button>
-          <button type="button" disabled={save.isPending} onClick={onDone}>
+          <button type="button" className="secondary" disabled={save.isPending} onClick={onDone}>
             Cancel
           </button>
         </div>

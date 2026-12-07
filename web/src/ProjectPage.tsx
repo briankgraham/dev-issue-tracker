@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
-import { api, PRIORITIES, type Issue, type Project } from './api'
+import { api, PRIORITIES, PRIORITY_LABELS, type Issue, type Project } from './api'
+import { Assignee, Priority, StatusBadge } from './Badges'
 import { useCan } from './currentUser'
 import BlockedButton from './BlockedButton'
 import ErrorMessage from './ErrorMessage'
@@ -26,37 +27,48 @@ export default function ProjectPage() {
 
   return (
     <>
+      <div className="crumbs">
+        <Link to="/">Projects</Link> / {key}
+      </div>
       <h1>{project.data.project.name}</h1>
       <ErrorMessage error={project.error} />
       <ErrorMessage error={issues.error} />
-      {issues.data?.issues.length === 0 && <p>No issues yet.</p>}
+      {issues.data?.issues.length === 0 && <p className="card empty">No issues yet.</p>}
       {!!issues.data?.issues.length && (
-        <table>
-          <thead>
-            <tr>
-              <th>Issue</th>
-              <th>Title</th>
-              <th>Status</th>
-              <th>Priority</th>
-              <th>Assignee</th>
-            </tr>
-          </thead>
-          <tbody>
-            {issues.data.issues.map((issue) => (
-              <tr key={issue.id}>
-                <td>
-                  {key}-{issue.number}
-                </td>
-                <td>
-                  <Link to={`/projects/${key}/issues/${issue.number}`}>{issue.title}</Link>
-                </td>
-                <td>{issue.status}</td>
-                <td>{issue.priority}</td>
-                <td>{issue.assignee?.name ?? 'Unassigned'}</td>
+        <div className="card table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Issue</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Assignee</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {issues.data.issues.map((issue) => (
+                <tr key={issue.id}>
+                  <td className="issue-key">
+                    {key}-{issue.number}
+                  </td>
+                  <td className="title">
+                    <Link to={`/projects/${key}/issues/${issue.number}`}>{issue.title}</Link>
+                  </td>
+                  <td>
+                    <StatusBadge status={issue.status} />
+                  </td>
+                  <td>
+                    <Priority priority={issue.priority} />
+                  </td>
+                  <td>
+                    <Assignee user={issue.assignee} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {/* Keyed so a half-typed issue never carries over to another project. */}
       {canWrite ? (
@@ -90,7 +102,7 @@ export function NewIssueForm({ projectKey }: { projectKey: string }) {
   }
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} className="card">
       <h2>New issue</h2>
       <label>
         Title
@@ -104,7 +116,9 @@ export function NewIssueForm({ projectKey }: { projectKey: string }) {
         Priority
         <select value={priority} onChange={(e) => setPriority(e.target.value as Issue['priority'])}>
           {PRIORITIES.map((value) => (
-            <option key={value}>{value}</option>
+            <option key={value} value={value}>
+              {PRIORITY_LABELS[value]}
+            </option>
           ))}
         </select>
       </label>

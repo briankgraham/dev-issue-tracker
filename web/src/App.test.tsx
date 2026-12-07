@@ -31,6 +31,7 @@ function stubApi() {
       const error = { message: 'Validation failed', details: { title: ["can't be blank"] } }
       return json({ error }, 422)
     }
+    if (url === '/api/projects') return json({ projects: [] })
     if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
     return json({ issues: [] })
   })
@@ -62,6 +63,7 @@ test.each([
     vi.fn(async (url: string) => {
       if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: ['comment', 'write_issues'] }] })
       if (down) return json({ error: { message: 'Something went wrong' } }, 500)
+      if (url === '/api/projects') return json({ projects: [] })
       if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
       if (url.endsWith('/comments')) return json({ comments: [] })
       if (url.endsWith('/issues')) return json({ issues: [] })

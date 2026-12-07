@@ -37,6 +37,7 @@ function stubApi({ holdFirstLoad = false } = {}) {
     'fetch',
     vi.fn(async (url: string, init: RequestInit) => {
       if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: ['comment', 'write_issues'] }] })
+      if (url === '/api/projects') return json({ projects: [] })
       if (!url.endsWith('/comments')) return json({ issue })
 
       if (init.method === 'POST') {

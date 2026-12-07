@@ -311,13 +311,32 @@
     Deliberate until SSO; only works with MOCK_AUTH=true.
 
 - title: The styling needs a proper dark mode design
-  status: in_progress
+  status: done
   priority: high
   found: "2026-12-07T19:02:03Z"
   description: >-
-    The UI is mostly browser defaults. Planned as step 5, ahead of filtering.
+    The UI was mostly browser defaults. Step 5, ahead of filtering: a mockup was approved, then
+    built with plain CSS and checked in the browser as admin and viewer.
   comments:
     - at: "2026-12-07T19:02:03Z"
       body: "you know, i cant stand the styling in the UI. add a new step to make the UI pretty in a dark mode. make it the next step and reorder the rest so the next sesh can improve"
     - at: "2026-12-07T19:03:00Z"
       body: "start step 5. This should look modern and sleek in dark mode. We want jira features but the look is basic."
+    - at: "2026-12-07T19:05:30Z"
+      body: "sure looks good"
+
+- title: The new sidebar took half the width of a phone screen
+  status: done
+  priority: medium
+  found: "2026-12-07T19:07:30Z"
+  description: >-
+    Claude's mistake in the restyle, found in its own check at 390px: the sidebar stacked above
+    the page but kept its width. It is now a full-width bar below 780px.
+
+- title: Input borders were slightly too faint
+  status: done
+  priority: low
+  found: "2026-12-07T19:07:30Z"
+  description: >-
+    Claude's mistake in the restyle: 2.79:1 against the form cards, under the 3:1 target for
+    controls. Lightened to 3.28:1.

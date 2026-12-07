@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { api, type Comment } from './api'
+import { Avatar } from './Badges'
 import ErrorMessage from './ErrorMessage'
 
 export default function Comments({ projectKey, number }: { projectKey: string; number: string }) {
@@ -30,7 +31,7 @@ export default function Comments({ projectKey, number }: { projectKey: string; n
   const list = comments.data?.comments
 
   return (
-    <section aria-labelledby="comments-heading">
+    <section aria-labelledby="comments-heading" className="comments-section">
       <h2 id="comments-heading">Comments</h2>
       <ErrorMessage error={comments.error} />
       {comments.isPending && <p>Loading comments…</p>}
@@ -38,9 +39,12 @@ export default function Comments({ projectKey, number }: { projectKey: string; n
       <ol className="comments">
         {list?.map((comment) => (
           <li key={comment.id}>
-            <strong>{comment.user.name}</strong>{' '}
-            <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleString()}</time>
-            <p className="description">{comment.body}</p>
+            <Avatar user={comment.user} />
+            <div>
+              <strong>{comment.user.name}</strong>{' '}
+              <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleString()}</time>
+              <p className="description card">{comment.body}</p>
+            </div>
           </li>
         ))}
       </ol>

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, type Issue } from './api'
+import { Assignee, Priority, StatusBadge } from './Badges'
 import BlockedButton from './BlockedButton'
 import Comments from './Comments'
 import { useCan } from './currentUser'
@@ -28,36 +29,52 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
   const { issue } = data
 
   return (
-    <>
-      <p>
-        <Link to={`/projects/${key}`}>Back to {key}</Link>
-      </p>
+    <div className="issue-page">
+      <div className="crumbs">
+        <Link to="/">Projects</Link> / <Link to={`/projects/${key}`}>{key}</Link> / {key}-{issue.number}
+      </div>
       <ErrorMessage error={error} />
-      {editing ? (
-        <EditIssueForm projectKey={key} issue={issue} onDone={() => setEditing(false)} />
-      ) : (
-        <>
-          <h1>
-            {key}-{issue.number}: {issue.title}
-          </h1>
-          <dl>
-            <dt>Status</dt>
-            <dd>{issue.status}</dd>
-            <dt>Priority</dt>
-            <dd>{issue.priority}</dd>
-            <dt>Assignee</dt>
-            <dd>{issue.assignee?.name ?? 'Unassigned'}</dd>
-          </dl>
-          <p className="description">{issue.description || 'No description.'}</p>
-          {canWrite ? (
-            <button onClick={() => setEditing(true)}>Edit</button>
-          ) : (
-            <BlockedButton label="Edit" reason="Viewers can't edit issues." />
-          )}
-        </>
-      )}
-      {/* Outside the choice above, so a draft survives switching into edit mode. */}
-      <Comments projectKey={key} number={number} />
-    </>
+      <div className="issue-grid">
+        {editing ? (
+          <div className="issue-body">
+            <EditIssueForm projectKey={key} issue={issue} onDone={() => setEditing(false)} />
+          </div>
+        ) : (
+          <>
+            <div className="issue-body">
+              <h1>{issue.title}</h1>
+              {canWrite ? (
+                <button className="secondary" onClick={() => setEditing(true)}>
+                  Edit
+                </button>
+              ) : (
+                <BlockedButton label="Edit" reason="Viewers can't edit issues." />
+              )}
+              <h2>Description</h2>
+              <p className={issue.description ? 'description' : 'muted'}>{issue.description || 'No description.'}</p>
+            </div>
+            <aside className="details card">
+              <h2>Details</h2>
+              <dl>
+                <dt>Status</dt>
+                <dd>
+                  <StatusBadge status={issue.status} />
+                </dd>
+                <dt>Priority</dt>
+                <dd>
+                  <Priority priority={issue.priority} />
+                </dd>
+                <dt>Assignee</dt>
+                <dd>
+                  <Assignee user={issue.assignee} />
+                </dd>
+              </dl>
+            </aside>
+          </>
+        )}
+        {/* Outside the choice above, so a draft survives switching into edit mode. */}
+        <Comments projectKey={key} number={number} />
+      </div>
+    </div>
   )
 }
