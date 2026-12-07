@@ -725,15 +725,15 @@ td.title {
 .issue-grid {
   display: grid;
   gap: 20px 28px;
-  grid-template-areas: 'body' 'side' 'comments';
+  grid-template-areas: 'body' 'side' 'comments' 'history';
   grid-template-columns: minmax(0, 1fr);
 }
 
 @container (min-width: 720px) {
   .issue-grid {
-    grid-template-areas: 'body side' 'comments side';
+    grid-template-areas: 'body side' 'comments side' 'history side';
     grid-template-columns: minmax(0, 1fr) 280px;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     align-items: start;
   }
 }
@@ -833,6 +833,32 @@ dd {
 
 .comment-actions .error {
   margin-top: 8px;
+}
+
+.history-section {
+  grid-area: history;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.history time {
+  min-width: 170px;
+  color: var(--muted);
 }
 
 button.danger,

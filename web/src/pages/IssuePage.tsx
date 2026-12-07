@@ -8,6 +8,7 @@ import Comments from '../components/Comments'
 import { useCan } from '../context/currentUser'
 import EditIssueForm from '../components/EditIssueForm'
 import ErrorMessage from '../components/ErrorMessage'
+import History from '../components/History'
 import { Notice, SaveButton } from '../components/forms'
 import PageHeading from '../components/PageHeading'
 import StatusControl from '../components/StatusControl'
@@ -24,6 +25,7 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
   const [saved, setSaved] = useState(false)
   const editButton = useReturnFocus(editing)
   const canWrite = useCan('write_issues')
+  const canViewHistory = useCan('view_history')
   // An edit started now would hold the old version and conflict with your own change.
   const savingStatus = useIsMutating({ mutationKey: ['status', key, number] }) > 0
   // Set by the list's links: the tab and page to go back to.
@@ -115,6 +117,11 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
         )}
         {/* Outside the choice above, so a draft survives switching into edit mode. */}
         <Comments projectKey={key} number={number} />
+        {canViewHistory ? (
+          <History projectKey={key} number={number} />
+        ) : (
+          <BlockedButton className="history-section" label="History" reason="Only admins can view an issue's history." />
+        )}
       </div>
     </div>
   )

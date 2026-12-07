@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -23,6 +23,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000004) do
     t.index ["issue_id"], name: "index_comments_on_issue_id"
     t.index ["user_id"], name: "index_comments_on_user_id"
     t.check_constraint "char_length(body) >= 1 AND char_length(body) <= 10000", name: "comments_body_length"
+  end
+
+  create_table "issue_events", force: :cascade do |t|
+    t.bigint "issue_id", null: false
+    t.bigint "user_id"
+    t.string "action", null: false
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["issue_id", "created_at", "id"], name: "index_issue_events_on_issue_id_and_created_at_and_id"
+    t.index ["user_id"], name: "index_issue_events_on_user_id"
+    t.check_constraint "action::text = ANY (ARRAY['created'::character varying, 'updated'::character varying, 'comment_deleted'::character varying, 'deleted'::character varying, 'unarchived'::character varying]::text[])", name: "issue_events_action_allowed"
   end
 
   create_table "issues", force: :cascade do |t|
@@ -68,6 +79,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000004) do
 
   add_foreign_key "comments", "issues"
   add_foreign_key "comments", "users"
+  add_foreign_key "issue_events", "issues"
+  add_foreign_key "issue_events", "users"
   add_foreign_key "issues", "projects"
   add_foreign_key "issues", "users", column: "assignee_id"
 end

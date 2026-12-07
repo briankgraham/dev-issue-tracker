@@ -6,6 +6,7 @@ class IssueNumberingTest < ActiveSupport::TestCase
   self.use_transactional_tests = false
 
   teardown do
+    IssueEvent.delete_all
     Issue.delete_all
     Project.delete_all
   end

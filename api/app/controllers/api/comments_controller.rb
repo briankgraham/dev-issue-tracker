@@ -15,11 +15,16 @@ module Api
       render json: { comment: comment }, status: :created
     end
 
-    # The row is removed for good, so the log keeps who did it.
+    # The row is removed for good. History keeps who did it, not what it said.
     def destroy
-      # Through the issue, so an id from another issue is a 404.
-      comment = @issue.comments.find(params[:id])
-      comment.destroy!
+      comment = Comment.transaction do
+        # Through the issue, so an id from another issue is a 404. Locked, so of two
+        # deletes at once the second finds nothing and records nothing.
+        found = @issue.comments.lock.find(params[:id])
+        found.destroy!
+        @issue.events.create!(user: current_user, action: "comment_deleted", details: { author: found.user.name })
+        found
+      end
       logger.info("User #{current_user.id} deleted comment #{comment.id} by user #{comment.user_id}")
       head :no_content
     end

@@ -4,7 +4,7 @@ export const STATUSES = ['open', 'in_progress', 'done', 'canceled'] as const
 export const STATUS_LABELS = { open: 'Open', in_progress: 'In progress', done: 'Resolved', canceled: 'Canceled' }
 export const PRIORITY_LABELS = { low: 'Low', medium: 'Medium', high: 'High' }
 
-export type Permission = 'comment' | 'delete_comments' | 'write_issues' | 'manage_projects' | 'manage_users'
+export type Permission = 'comment' | 'delete_comments' | 'write_issues' | 'manage_projects' | 'manage_users' | 'view_history'
 export type User = {
   id: number
   name: string
@@ -33,6 +33,23 @@ export type Comment = {
   id: number
   body: string
   user: { id: number; name: string }
+  created_at: string
+}
+
+type Change<T> = { from: T; to: T }
+export type HistoryEvent = {
+  id: number
+  action: 'created' | 'updated' | 'comment_deleted' | 'deleted' | 'unarchived'
+  // Only what the action changed.
+  details: {
+    status?: Change<Issue['status']>
+    priority?: Change<Issue['priority']>
+    assignee?: Change<string | null>
+    title?: Change<string>
+    description?: object
+    author?: string
+  }
+  user: { id: number; name: string } | null
   created_at: string
 }
 

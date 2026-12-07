@@ -28,7 +28,7 @@ mia, max = users.values_at(1, 2)
   next if project.issues.exists?
 
   issues.each do |title, priority, assignee|
-    project.issues.create!(title: title, priority: priority, assignee: assignee)
+    project.issues.new(title: title, priority: priority, assignee: assignee).save_with_history!(by: nil)
   end
 end
 

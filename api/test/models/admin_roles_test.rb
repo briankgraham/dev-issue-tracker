@@ -11,6 +11,7 @@ class AdminRolesTest < ActionDispatch::IntegrationTest
 
   teardown do
     Comment.delete_all
+    IssueEvent.delete_all
     Issue.delete_all
     Project.delete_all
     User.delete_all

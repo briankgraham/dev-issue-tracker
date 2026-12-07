@@ -37,7 +37,8 @@ module Api
     end
 
     def create
-      issue = @project.issues.create!(params.permit(:title, :description, :priority))
+      issue = @project.issues.new(params.permit(:title, :description, :priority))
+      issue.save_with_history!(by: current_user)
       render json: { issue: issue }, status: :created
     end
 
@@ -52,7 +53,8 @@ module Api
       end
 
       # Assigning the client's lock_version puts it in the UPDATE's WHERE clause.
-      issue.update!(changes)
+      issue.assign_attributes(changes)
+      issue.save_with_history!(by: current_user)
       render json: { issue: issue }
     end
 

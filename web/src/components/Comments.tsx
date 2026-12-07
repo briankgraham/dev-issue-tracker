@@ -73,6 +73,7 @@ export default function Comments({ projectKey, number }: { projectKey: string; n
                     }}
                     onDeleted={(hadFocus) => {
                       setDeleted(true)
+                      queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues', number, 'history'] })
                       // The button is gone with its comment.
                       if (hadFocus) section.current?.focus()
                     }}

@@ -10,7 +10,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     expected = {
       @viewer => %i[comment],
       @member => %i[comment write_issues],
-      @admin => %i[comment delete_comments write_issues manage_projects manage_users]
+      @admin => %i[comment delete_comments write_issues manage_projects manage_users view_history]
     }
 
     expected.each do |user, permissions|
@@ -97,7 +97,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
   test "the user list says what each user may do" do
     get "/api/users"
 
-    assert_equal [ %w[comment], %w[comment write_issues], %w[comment delete_comments write_issues manage_projects manage_users] ],
+    assert_equal [ %w[comment], %w[comment write_issues], %w[comment delete_comments write_issues manage_projects manage_users view_history] ],
                  response.parsed_body["users"].pluck("permissions")
   end
 
