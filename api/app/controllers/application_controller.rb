@@ -5,6 +5,10 @@ class ApplicationController < ActionController::API
     render_validation_error(error.record.errors.to_hash)
   end
 
+  rescue_from ActiveRecord::StaleObjectError do
+    render_error(:conflict, "conflict", "Someone else changed this since you opened it")
+  end
+
   private
     # Mock identity: the client says who it is. Only for local use, so it works
     # only when MOCK_AUTH=true. Real auth would replace this one method.

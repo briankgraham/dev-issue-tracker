@@ -14,6 +14,7 @@ class Issue < ApplicationRecord
   validates :title, presence: true, length: { maximum: 200 }
   validates :status, inclusion: { in: STATUSES }
   validates :priority, inclusion: { in: PRIORITIES }
+  validate :assignee_is_a_known_user
 
   # Runs after validation and inside the save transaction.
   before_create { self.number = Project.claim_issue_number(project_id) }
@@ -25,4 +26,14 @@ class Issue < ApplicationRecord
       lock_version:, created_at:, updated_at:
     }
   end
+
+  private
+    # Checks what was sent, not the cast value: Rails reads "abc" as nil (which
+    # would unassign) and "12abc" as 12.
+    def assignee_is_a_known_user
+      sent = assignee_id_before_type_cast
+      return if sent.nil? || sent == ""
+
+      errors.add(:assignee, "is not a known user") unless sent.to_s.match?(/\A\d+\z/) && assignee
+    end
 end

@@ -5,7 +5,7 @@ Rails.application.routes.draw do
 
     resources :projects, only: %i[index show create], param: :key do
       # Digits only, so "12abc" is a 404 instead of being read as issue 12.
-      resources :issues, only: %i[index show create], param: :number, constraints: { number: /\d+/ }
+      resources :issues, only: %i[index show create update], param: :number, constraints: { number: /\d+/ }
     end
   end
 end
