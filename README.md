@@ -128,6 +128,8 @@ nvm install && cd web && npm install
 npm run dev                            # open http://localhost:5173
 ```
 
+To keep the built app on :8080 current as well, run `docker compose watch`: it rebuilds the image and restarts when the source changes. It is not hot reload; use :5173 while editing.
+
 On macOS with older Command Line Tools (clang 14), the prebuilt Ruby fails to build native gems. Compile it instead: `MISE_RUBY_COMPILE=1 mise install` in `api/`.
 
 ## How this was built

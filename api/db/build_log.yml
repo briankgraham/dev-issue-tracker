@@ -847,3 +847,15 @@
   comments:
     - at: "2026-12-07T21:29:39Z"
       body: "ok - this is now what i want the project view to look like"
+
+- title: "The Docker app goes stale until it is rebuilt by hand"
+  status: done
+  priority: low
+  found: "2026-12-07T21:34:47Z"
+  description: >-
+    The app on port 8080 only changed after a manual rebuild. docker compose watch now
+    rebuilds and restarts it when the source changes; a style change was served about
+    4 seconds after saving. Migrations do not trigger it, because a restart runs them.
+  comments:
+    - at: "2026-12-07T21:34:47Z"
+      body: "can we hot reload the docker rebuild flow"

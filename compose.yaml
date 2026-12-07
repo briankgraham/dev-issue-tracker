@@ -1,4 +1,5 @@
 # `docker compose up --build` runs everything on http://localhost:8080.
+# `docker compose watch` does the same and rebuilds when the source changes.
 # `docker compose up -d --wait db` runs only Postgres, for development.
 # The overridable ports let script/e2e.sh run a second copy beside this one.
 services:
@@ -20,6 +21,14 @@ services:
 
   app:
     build: .
+    develop:
+      # `docker compose watch`: rebuild the image and restart when the app's source changes.
+      watch:
+        - { action: rebuild, path: ./web, ignore: [test/, e2e/] }
+        # Not migrations: a restart runs them, and a half-written one must not run on save.
+        - { action: rebuild, path: ./api, ignore: [test/, script/, db/migrate/] }
+        - { action: rebuild, path: ./Dockerfile }
+        - { action: rebuild, path: ./.nvmrc }
     depends_on:
       db:
         condition: service_healthy
