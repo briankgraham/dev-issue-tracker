@@ -26,7 +26,6 @@ Every log line of a request starts with that `request_id`.
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/health` | Can the app reach the database? |
 | `GET /api/users` | Users, their permissions and the roles each may be given |
 | `PATCH /api/users/:id` | Change `role` (admins only) |
 | `GET /api/projects`, `GET /api/projects/:key` | Read projects |
@@ -38,7 +37,9 @@ Every log line of a request starts with that `request_id`.
 | `GET /api/projects/:key/issues/:number/comments` | Comments, oldest first |
 | `POST /api/projects/:key/issues/:number/comments` | Comment with `body` (up to 10,000 characters) |
 
-Everything except health and reading users needs `X-User-Id`.
+Everything except reading users needs `X-User-Id`.
+
+The health check is not part of the API. It has its own port (3001, `HEALTH_PORT`) and threads, so it answers at once even when every request thread is busy: `curl localhost:3001` while developing. It runs `SELECT 1`: 200, or 503 if the database cannot be reached. It listens on 127.0.0.1 unless `HEALTH_HOST` says otherwise.
 
 ## Roles and permissions
 
@@ -168,7 +169,7 @@ As **Ada Admin**, open **Users** and make Vic a member. Switch to Vic: the Edit 
 
 ## Load
 
-On the Docker image with 100k issues (one process, 3 threads), the issue list serves 340 to 500 requests a second and 500 concurrent requests cause no errors. The assumed peak is 10 a second. There is no statement timeout, so 3 stuck queries stall every request. Details in `WALKTHROUGH.md`.
+On the Docker image with 100k issues (one process, 3 threads), the issue list serves 340 to 500 requests a second and 500 concurrent requests cause no errors. The assumed peak is 10 a second. Database statements are cancelled after 5s and lock waits after 3s (reads are retried once). Details in `WALKTHROUGH.md`.
 
 ## Test it
 

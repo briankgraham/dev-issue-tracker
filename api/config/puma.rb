@@ -41,3 +41,12 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 # Exit with status 0 after finishing requests on SIGTERM, so a normal stop (a
 # deploy, `docker compose stop`) does not look like a crash.
 raise_exception_on_sigterm false
+
+# Health checks get their own port and threads. On the main port they wait in line
+# behind other requests, so a busy app looks dead. Local only unless HEALTH_HOST says so.
+after_booted do
+  require_relative "../lib/health_app"
+  health = Puma::Server.new(HealthApp, nil, min_threads: 0, max_threads: 2)
+  health.add_tcp_listener(ENV.fetch("HEALTH_HOST", "127.0.0.1"), ENV.fetch("HEALTH_PORT", 3001).to_i)
+  health.run
+end

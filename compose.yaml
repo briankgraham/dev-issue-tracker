@@ -25,7 +25,7 @@ services:
         condition: service_healthy
     # Creates and seeds a new database, or migrates an existing one, then serves.
     # exec, so the server receives the stop signal and finishes its requests.
-    command: sh -c "bin/rails db:prepare && exec bin/rails server -b 0.0.0.0"
+    command: sh -c "DB_STATEMENT_TIMEOUT=0 DB_LOCK_TIMEOUT=0 bin/rails db:prepare && exec bin/rails server -b 0.0.0.0"
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/issue_tracker_development
       DB_METADATA_TABLE: "false" # see config/database.yml
@@ -38,7 +38,7 @@ services:
       - "127.0.0.1:${APP_PORT:-8080}:3000"
     healthcheck:
       # Ruby, because the slim image has no curl.
-      test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://localhost:3000/api/health')).code == '200'"]
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit Net::HTTP.get_response(URI('http://127.0.0.1:3001/')).code == '200'"]
       interval: 5s
       timeout: 5s
       retries: 10

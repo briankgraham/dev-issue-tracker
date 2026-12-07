@@ -8,6 +8,7 @@ abort "Development only." unless Rails.env.development?
 SCHEMA = "query_plans_scratch"
 STATUS_INDEX = "index_issues_on_project_id_and_status_and_number"
 db = ActiveRecord::Base.connection
+db.execute("SET statement_timeout = 0") # building 100k rows takes a while
 drop = -> { db.execute("DROP SCHEMA IF EXISTS #{SCHEMA} CASCADE") }
 
 begin

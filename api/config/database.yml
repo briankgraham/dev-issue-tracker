@@ -1,7 +1,13 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  # One per request thread (see puma.rb), and two spare for the health port.
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 3).to_i + 2 %>
+  # A query or lock wait that runs this long is cancelled, which frees its thread.
+  # Set to 0 for a migration that needs longer.
+  variables:
+    statement_timeout: <%= ENV.fetch("DB_STATEMENT_TIMEOUT", "5s") %>
+    lock_timeout: <%= ENV.fetch("DB_LOCK_TIMEOUT", "3s") %>
   # Fail fast instead of tying up a request thread when Postgres is unreachable.
   connect_timeout: 5
 
