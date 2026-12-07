@@ -808,13 +808,12 @@
       body: "as an admin i should be able to delete comments"
 
 - title: "Admins cannot see an issue's history"
-  status: in_progress
+  status: done
   priority: medium
   found: "2026-12-07T21:22:55Z"
   description: >-
-    Planned as step 10: soft delete and unarchive for issues, and an admin view of when
-    an issue was created, changed status, was deleted and was unarchived. Nothing records
-    changes yet.
+    Nothing recorded changes. Admins now see who did what and when on each issue, and
+    can delete and unarchive issues. Earlier issues only show when they were created.
   comments:
     - at: "2026-12-07T21:22:55Z"
       body: "next step to add to claude.md - an admin role view where you can view the history of an issue. lets say, status changes and dates, when created, deleted, unarchived"
@@ -824,6 +823,8 @@
       body: "no comments are permanent deletes. evertthing else good. add to claude md for next sesh"
     - at: "2026-12-07T21:38:01Z"
       body: "as an admin i should be able to view the history of a ticket. status changes, etc. timestamps, who did it"
+    - at: "2026-12-07T21:39:30Z"
+      body: "yes. but you can mock history for a demo its fine."
 
 - title: "The web app's files are all in one folder"
   status: done

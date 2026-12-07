@@ -4,7 +4,7 @@ export const STATUSES = ['open', 'in_progress', 'done', 'canceled'] as const
 export const STATUS_LABELS = { open: 'Open', in_progress: 'In progress', done: 'Resolved', canceled: 'Canceled' }
 export const PRIORITY_LABELS = { low: 'Low', medium: 'Medium', high: 'High' }
 
-export type Permission = 'comment' | 'delete_comments' | 'write_issues' | 'manage_projects' | 'manage_users' | 'view_history'
+export type Permission = 'comment' | 'delete_comments' | 'write_issues' | 'manage_projects' | 'manage_users' | 'view_history' | 'delete_issues'
 export type User = {
   id: number
   name: string
@@ -24,6 +24,8 @@ export type Issue = {
   priority: (typeof PRIORITIES)[number]
   assignee: { id: number; name: string } | null
   lock_version: number
+  // Set while the issue is deleted. Only admins are ever sent one.
+  deleted_at: string | null
 }
 
 export type StatusCounts = Record<Issue['status'], number>

@@ -9,7 +9,9 @@ import ErrorMessage from './ErrorMessage'
 import { Field, FormError, Notice, SaveButton } from './forms'
 import { refused } from '../utils/refused'
 
-export default function Comments({ projectKey, number }: { projectKey: string; number: string }) {
+type Props = { projectKey: string; number: string; archived: boolean }
+
+export default function Comments({ projectKey, number, archived }: Props) {
   const queryClient = useQueryClient()
   const queryKey = ['projects', projectKey, 'issues', number, 'comments']
   const path = `/projects/${projectKey}/issues/${number}/comments`
@@ -61,7 +63,7 @@ export default function Comments({ projectKey, number }: { projectKey: string; n
                 <strong>{comment.user.name}</strong>{' '}
                 <time dateTime={comment.created_at}>{when}</time>
                 <p className="description card">{comment.body}</p>
-                {canDelete ? (
+                {archived ? null : canDelete ? (
                   <DeleteComment
                     name={name}
                     path={`${path}/${comment.id}`}
@@ -86,25 +88,28 @@ export default function Comments({ projectKey, number }: { projectKey: string; n
           )
         })}
       </ol>
-      <form onSubmit={submit}>
-        <Field label="Add a comment" name="Comment" error={refused(post.error, 'body', post.variables === draft)}>
-          {(described) => (
-            // Read-only while posting: anything typed then would be cleared.
-            <textarea
-              {...described}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              readOnly={post.isPending}
-              rows={4}
-            />
-          )}
-        </Field>
-        <FormError error={post.error} fields={['body']} />
-        <div className="actions">
-          <SaveButton pending={post.isPending}>Comment</SaveButton>
-        </div>
-        <Notice>{posted && 'Comment posted.'}</Notice>
-      </form>
+      {/* Hidden, not removed from state, so a draft is still there after unarchiving. */}
+      {!archived && (
+        <form onSubmit={submit}>
+          <Field label="Add a comment" name="Comment" error={refused(post.error, 'body', post.variables === draft)}>
+            {(described) => (
+              // Read-only while posting: anything typed then would be cleared.
+              <textarea
+                {...described}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                readOnly={post.isPending}
+                rows={4}
+              />
+            )}
+          </Field>
+          <FormError error={post.error} fields={['body']} />
+          <div className="actions">
+            <SaveButton pending={post.isPending}>Comment</SaveButton>
+          </div>
+          <Notice>{posted && 'Comment posted.'}</Notice>
+        </form>
+      )}
     </section>
   )
 }

@@ -1,4 +1,7 @@
 class Issue < ApplicationRecord
+  # A deleted issue is read-only until unarchived.
+  Archived = Class.new(StandardError)
+
   STATUSES = %w[open in_progress done canceled].freeze
   PRIORITIES = %w[low medium high].freeze
   MAX_DESCRIPTION_LENGTH = 20_000
@@ -14,6 +17,13 @@ class Issue < ApplicationRecord
   normalizes :description, with: ->(text) { text.to_s.delete("\0") }, apply_to_nil: true
 
   attr_readonly :project_id, :number
+
+  # Deleting only hides: the row stays, and keeps its number. Named scopes rather
+  # than a default_scope, so each read says which issues it means.
+  scope :kept, -> { where(deleted_at: nil) }
+  scope :archived, -> { where.not(deleted_at: nil) }
+  # Deleted issues do not exist for anyone who could not bring them back.
+  scope :visible_to, ->(user) { user.can?(:delete_issues) ? all : kept }
 
   validates :title, presence: true, length: { maximum: 200 }
   validates :description, length: { maximum: MAX_DESCRIPTION_LENGTH }
@@ -39,15 +49,38 @@ class Issue < ApplicationRecord
     self
   end
 
+  def archive!(by:)
+    set_deleted_at(Time.current, "deleted", by)
+  end
+
+  def unarchive!(by:)
+    set_deleted_at(nil, "unarchived", by)
+  end
+
+  def refuse_if_archived!
+    raise Archived if deleted_at
+  end
+
   def as_json(_options = nil)
     {
       id:, number:, title:, description:, status:, priority:,
       assignee: assignee && { id: assignee.id, name: assignee.name },
-      lock_version:, created_at:, updated_at:
+      lock_version:, created_at:, updated_at:, deleted_at:
     }
   end
 
   private
+    # Locks and rereads the row, so a repeat changes and records nothing. The save
+    # bumps lock_version, so an edit already open gets a 409 instead of landing.
+    def set_deleted_at(time, action, by)
+      with_lock do
+        next if deleted_at.nil? == time.nil?
+
+        update!(deleted_at: time)
+        events.create!(user: by, action: action)
+      end
+    end
+
     # What the last save changed. Names are stored as they were at the time.
     def history_details
       details = saved_changes.slice(*RECORDED_VALUES).transform_values { |from, to| { from:, to: } }

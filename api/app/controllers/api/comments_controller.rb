@@ -11,12 +11,14 @@ module Api
 
     def create
       # The author is whoever is signed in, never something the body says.
+      @issue.refuse_if_archived!
       comment = @issue.comments.create!(params.permit(:body).merge(user: current_user))
       render json: { comment: comment }, status: :created
     end
 
     # The row is removed for good. History keeps who did it, not what it said.
     def destroy
+      @issue.refuse_if_archived!
       comment = Comment.transaction do
         # Through the issue, so an id from another issue is a 404. Locked, so of two
         # deletes at once the second finds nothing and records nothing.
@@ -32,7 +34,7 @@ module Api
     private
       def set_issue
         project = Project.find_by!(key: params[:project_key])
-        @issue = project.issues.find_by!(number: params[:issue_number])
+        @issue = find_issue(project, params[:issue_number])
       end
   end
 end

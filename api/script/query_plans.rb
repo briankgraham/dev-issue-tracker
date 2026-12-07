@@ -6,7 +6,7 @@
 abort "Development only." unless Rails.env.development?
 
 SCHEMA = "query_plans_scratch"
-STATUS_INDEX = "index_issues_on_project_id_and_status_and_number"
+STATUS_INDEX = "index_issues_kept_by_status"
 db = ActiveRecord::Base.connection
 db.execute("SET statement_timeout = 0") # building 100k rows takes a while
 drop = -> { db.execute("DROP SCHEMA IF EXISTS #{SCHEMA} CASCADE") }
@@ -31,7 +31,7 @@ begin
   db.add_index(:issues, :id, unique: true)
   db.add_index(:issues, %i[project_id number], unique: true)
 
-  all = Issue.where(project_id: 1)
+  all = Issue.kept.where(project_id: 1)
   in_progress = all.where(status: "in_progress")
   page = ->(scope, number) { scope.order(number: :desc).limit(25).offset((number - 1) * 25).to_sql }
   keyset = ->(number) { all.where(number: ..(20_000 - (number - 1) * 25)).order(number: :desc).limit(25).to_sql }
@@ -70,7 +70,7 @@ begin
   puts "\n== Summary without the status index =="
   queries.each { |name, sql| puts format("%-24s %s", name, cost.(sql)) }
 
-  db.add_index(:issues, %i[project_id status number])
+  db.add_index(:issues, %i[project_id status number], where: "deleted_at IS NULL", name: STATUS_INDEX)
   measure.("With #{STATUS_INDEX}")
   puts "\n== Summary with the status index =="
   queries.each { |name, sql| puts format("%-24s %s", name, cost.(sql)) }

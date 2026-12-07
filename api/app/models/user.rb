@@ -10,7 +10,8 @@ class User < ApplicationRecord
     write_issues: %w[member admin],
     manage_projects: %w[admin],
     manage_users: %w[admin],
-    view_history: %w[admin]
+    view_history: %w[admin],
+    delete_issues: %w[admin]
   }.freeze
 
   has_many :assigned_issues, class_name: "Issue", foreign_key: :assignee_id, inverse_of: :assignee

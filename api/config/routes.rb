@@ -11,7 +11,8 @@ Rails.application.routes.draw do
     # Only well-formed keys reach a lookup: a NUL byte in one would be a 500.
     resources :projects, only: %i[index show create], param: :key, constraints: { key: Project::KEY_FORMAT_IN_URL } do
       # Digits only, so "12abc" is a 404 instead of being read as issue 12.
-      resources :issues, only: %i[index show create update], param: :number, constraints: { number: /\d+/ } do
+      resources :issues, only: %i[index show create update destroy], param: :number, constraints: { number: /\d+/ } do
+        post :unarchive, on: :member
         resources :comments, only: %i[index create destroy], constraints: { id: /\d+/ }
         resources :history, only: :index, controller: "history"
       end

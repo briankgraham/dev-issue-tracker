@@ -99,5 +99,6 @@ export default function ProjectPage() {
 function emptyText(status: string | null, total: number) {
   if (total > 0) return 'Nothing on this page.'
   if (status === null) return 'No issues yet.'
+  if (status === 'archived') return 'No archived issues.'
   return `No issues with status “${STATUS_LABELS[status as Issue['status']]}”.`
 }

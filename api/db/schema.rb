@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -47,9 +47,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000005) do
     t.integer "lock_version", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
     t.index ["assignee_id"], name: "index_issues_on_assignee_id"
+    t.index ["project_id", "number"], name: "index_issues_archived", where: "(deleted_at IS NOT NULL)"
     t.index ["project_id", "number"], name: "index_issues_on_project_id_and_number", unique: true
-    t.index ["project_id", "status", "number"], name: "index_issues_on_project_id_and_status_and_number"
+    t.index ["project_id", "status", "number"], name: "index_issues_kept_by_status", where: "(deleted_at IS NULL)"
     t.check_constraint "char_length(description) <= 20000", name: "issues_description_length"
     t.check_constraint "char_length(title::text) >= 1 AND char_length(title::text) <= 200", name: "issues_title_length"
     t.check_constraint "priority::text = ANY (ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying]::text[])", name: "issues_priority_allowed"

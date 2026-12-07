@@ -2,6 +2,7 @@ import { useIsMutating, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { api, type Issue } from '../services/api'
+import ArchiveControls from '../components/ArchiveControls'
 import { Assignee, Priority, StatusBadge } from '../components/Badges'
 import BlockedButton from '../components/BlockedButton'
 import Comments from '../components/Comments'
@@ -26,6 +27,7 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
   const editButton = useReturnFocus(editing)
   const canWrite = useCan('write_issues')
   const canViewHistory = useCan('view_history')
+  const canDelete = useCan('delete_issues')
   // An edit started now would hold the old version and conflict with your own change.
   const savingStatus = useIsMutating({ mutationKey: ['status', key, number] }) > 0
   // Set by the list's links: the tab and page to go back to.
@@ -47,6 +49,7 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
   }
 
   const { issue } = data
+  const archived = !!issue.deleted_at
 
   return (
     <div className="issue-page">
@@ -72,23 +75,35 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
           <>
             <div className="issue-body">
               <PageHeading title={`${key}-${issue.number} ${issue.title}`}>{issue.title}</PageHeading>
-              {canWrite ? (
-                <SaveButton
-                  ref={editButton}
-                  type="button"
-                  className="secondary"
-                  pending={savingStatus}
-                  onClick={() => {
-                    if (savingStatus) return
-                    setSaved(false)
-                    setEditing(true)
-                  }}
-                >
-                  Edit
-                </SaveButton>
-              ) : (
-                <BlockedButton label="Edit" reason="Viewers can't edit issues." />
-              )}
+              {archived && <p className="card">This issue is archived. It is read-only until unarchived.</p>}
+              <div className="issue-actions">
+                {!archived && (
+                  <>
+                    {canWrite ? (
+                      <SaveButton
+                        ref={editButton}
+                        type="button"
+                        className="secondary"
+                        pending={savingStatus}
+                        onClick={() => {
+                          if (savingStatus) return
+                          setSaved(false)
+                          setEditing(true)
+                        }}
+                      >
+                        Edit
+                      </SaveButton>
+                    ) : (
+                      <BlockedButton label="Edit" reason="Viewers can't edit issues." />
+                    )}
+                  </>
+                )}
+                {canDelete ? (
+                  <ArchiveControls projectKey={key} number={number} archived={archived} />
+                ) : (
+                  <BlockedButton label="Delete" reason="Only admins can delete issues." />
+                )}
+              </div>
               <h2>Description</h2>
               <p className={issue.description ? 'description' : 'muted'}>{issue.description || 'No description.'}</p>
             </div>
@@ -97,7 +112,7 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
               <dl>
                 <dt>Status</dt>
                 <dd>
-                  {canWrite ? (
+                  {canWrite && !archived ? (
                     <StatusControl projectKey={key} number={number} issue={issue} />
                   ) : (
                     <StatusBadge status={issue.status} />
@@ -116,7 +131,7 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
           </>
         )}
         {/* Outside the choice above, so a draft survives switching into edit mode. */}
-        <Comments projectKey={key} number={number} />
+        <Comments projectKey={key} number={number} archived={archived} />
         {canViewHistory ? (
           <History projectKey={key} number={number} />
         ) : (

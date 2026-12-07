@@ -32,5 +32,8 @@ mia, max = users.values_at(1, 2)
   end
 end
 
+# Made-up issue history for demos, in WEB.
+load Rails.root.join("db/demo_history.rb")
+
 # The real history of building this app, in the BUILD project.
 load Rails.root.join("db/build_log.rb")

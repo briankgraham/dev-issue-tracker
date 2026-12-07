@@ -1,0 +1,74 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { api } from '../services/api'
+import { useReturnFocus } from '../hooks/useReturnFocus'
+import ErrorMessage from './ErrorMessage'
+import { SaveButton } from './forms'
+
+type Props = { projectKey: string; number: string; archived: boolean }
+
+// Delete (with a second press) or Unarchive, for admins.
+export default function ArchiveControls({ projectKey, number, archived }: Props) {
+  const queryClient = useQueryClient()
+  const [confirming, setConfirming] = useState(false)
+  // The pressed button goes away, so its replacement takes the focus.
+  const [acted, setActed] = useState(false)
+  const opener = useReturnFocus(confirming)
+  const path = `/projects/${projectKey}/issues/${number}`
+
+  const change = useMutation({
+    mutationFn: () => (archived ? api(`${path}/unarchive`, undefined, 'POST') : api(path, undefined, 'DELETE')),
+    onSuccess: async () => {
+      setActed(true)
+      // The issue, its history and every list.
+      await queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues'] })
+      setConfirming(false)
+    },
+  })
+  const run = () => !change.isPending && change.mutate()
+
+  return (
+    <div className="archive-controls">
+      {archived ? (
+        <SaveButton key="unarchive" type="button" autoFocus={acted} pending={change.isPending} onClick={run}>
+          Unarchive
+        </SaveButton>
+      ) : confirming ? (
+        <div role="group" aria-label="Delete issue" className="actions">
+          <span>Delete this issue? It moves to Archived, where it can be brought back.</span>
+          <SaveButton type="button" className="danger" pending={change.isPending} onClick={run}>
+            Delete issue
+          </SaveButton>
+          {/* Focused first, so pressing Enter twice does not delete. */}
+          <button
+            type="button"
+            className="secondary"
+            autoFocus
+            onClick={() => {
+              if (change.isPending) return
+              change.reset()
+              setConfirming(false)
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+      ) : (
+        <button
+          key="delete"
+          ref={opener}
+          type="button"
+          className="secondary"
+          autoFocus={acted}
+          onClick={() => {
+            change.reset()
+            setConfirming(true)
+          }}
+        >
+          Delete
+        </button>
+      )}
+      <ErrorMessage error={change.error} />
+    </div>
+  )
+}

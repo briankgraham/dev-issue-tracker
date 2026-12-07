@@ -9,6 +9,10 @@ class ApplicationController < ActionController::API
     render_error(:conflict, "conflict", "Someone else changed this since you opened it")
   end
 
+  rescue_from Issue::Archived do
+    render_error(:conflict, "archived", "This issue is archived. Unarchive it before changing it.")
+  end
+
   # A permission lost while the request waited. require_permission catches the rest.
   rescue_from User::NotAllowed do
     render_forbidden
@@ -21,6 +25,10 @@ class ApplicationController < ActionController::API
   private_class_method :require_permission
 
   private
+    def find_issue(project, number)
+      project.issues.visible_to(current_user).find_by!(number: number)
+    end
+
     # Mock identity: the client says who it is. Only for local use, so it works
     # only when MOCK_AUTH=true. Real auth would replace this one method.
     def current_user

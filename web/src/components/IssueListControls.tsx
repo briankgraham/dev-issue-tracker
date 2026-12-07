@@ -1,19 +1,23 @@
 import { Link } from 'react-router'
 import { STATUS_LABELS, STATUSES } from '../services/api'
+import { useCan } from '../context/currentUser'
 import { listSearch } from '../utils/listSearch'
 
 // Links, not buttons: the choice lives in the URL, so refresh, bookmarks and Back work.
 export function StatusTabs({ status }: { status: string | null }) {
+  // Deleted issues, for those who can bring them back.
+  const archived = useCan('delete_issues') ? ['archived' as const] : []
+
   return (
     <nav aria-label="Filter by status" className="tabs">
-      {[null, ...STATUSES].map((value) => (
+      {[null, ...STATUSES, ...archived].map((value) => (
         // A new status starts again at page 1.
         <Link
           key={value ?? 'all'}
           to={{ search: listSearch(value) }}
           aria-current={status === value ? 'page' : undefined}
         >
-          {value ? STATUS_LABELS[value] : 'All'}
+          {value === null ? 'All' : value === 'archived' ? 'Archived' : STATUS_LABELS[value]}
         </Link>
       ))}
     </nav>
