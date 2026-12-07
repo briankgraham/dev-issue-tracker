@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from './App'
@@ -49,7 +49,7 @@ const switchTo = (id: number) => fireEvent.change(screen.getByLabelText('Viewing
 
 test.each([
   { page: '/', userId: 2, button: 'Create project', note: 'Only admins can create projects.' },
-  { page: '/projects/WEB', userId: 3, button: 'Create issue', note: "Viewers can't create issues." },
+  { page: '/projects/WEB', userId: 3, button: 'New issue', note: "Viewers can't create issues." },
   { page: '/projects/WEB/issues/1', userId: 3, button: 'Edit', note: "Viewers can't edit issues." },
 ])('$page blocks "$button" and says why when pressed', async ({ page, userId, button, note }) => {
   open(page, userId)
@@ -58,7 +58,7 @@ test.each([
   expect(blocked.getAttribute('aria-disabled')).toBe('true')
   expect(screen.queryByText(note)).toBeNull()
   fireEvent.click(blocked)
-  expect(screen.getByRole('status').textContent).toBe(note)
+  expect(within(blocked.parentElement!).getByRole('status').textContent).toBe(note)
   // Pressing it did nothing else: no form opened.
   expect(screen.queryByLabelText('Title')).toBeNull()
 

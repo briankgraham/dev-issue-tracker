@@ -1,0 +1,47 @@
+import { useId, type ComponentProps, type ReactNode } from 'react'
+import { ApiError } from './api'
+import ErrorMessage from './ErrorMessage'
+
+type Described = { 'aria-invalid'?: true; 'aria-describedby'?: string }
+type FieldProps = { label: string; name?: string; error?: string; children: (described: Described) => ReactNode }
+
+// A labelled control with its error under it. The error is outside the <label>,
+// or it would become part of the control's name.
+export function Field({ label, name = label, error, children }: FieldProps) {
+  const id = useId()
+  return (
+    <div className="field">
+      <label>
+        {label}
+        {children(error ? { 'aria-invalid': true, 'aria-describedby': id } : {})}
+      </label>
+      {error && (
+        <p id={id} role="alert" className="field-error">
+          {name} {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+// The error for a whole form. Silent when every part of it is shown beside a field.
+export function FormError({ error, fields }: { error: Error | null; fields: string[] }) {
+  const named = error instanceof ApiError ? Object.keys(error.details) : []
+  if (named.length > 0 && named.every((field) => fields.includes(field))) return null
+  return <ErrorMessage error={error} />
+}
+
+// aria-disabled, not disabled, while saving: disabling the focused button drops keyboard focus.
+// It can still be pressed, so the form must ignore a second submit.
+export function SaveButton({ pending, ...props }: { pending: boolean } & ComponentProps<'button'>) {
+  return <button {...props} aria-disabled={pending || undefined} className={pending ? 'saving' : undefined} />
+}
+
+// Always in the page, so screen readers announce what appears in it.
+export function Notice({ children }: { children?: ReactNode }) {
+  return (
+    <p role="status" className="notice">
+      {children}
+    </p>
+  )
+}

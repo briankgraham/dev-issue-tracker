@@ -38,6 +38,8 @@ export class ApiError extends Error {
   }
 }
 
+export const isConflict = (error: Error | null) => error instanceof ApiError && error.status === 409
+
 // Mock identity. Per tab, so two tabs can act as two different users.
 const USER_KEY = 'userId'
 export const getUserId = () => Number(sessionStorage.getItem(USER_KEY)) || null

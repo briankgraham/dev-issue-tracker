@@ -43,10 +43,11 @@ test('sends the chosen user and shows validation errors from the API', async () 
   const fetch = stubApi()
   renderAt('/projects/WEB')
 
-  fireEvent.change(await screen.findByLabelText('Description'), { target: { value: 'Steps' } })
+  fireEvent.click(await screen.findByRole('button', { name: 'New issue' }))
+  fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Steps' } })
   fireEvent.click(screen.getByRole('button', { name: 'Create issue' }))
 
-  expect(await screen.findByText("title can't be blank")).toBeDefined()
+  expect(await screen.findByText("Title can't be blank")).toBeDefined()
   // What was typed survives a failed save.
   expect(screen.getByDisplayValue('Steps')).toBeDefined()
   const post = fetch.mock.calls.find(([, init]) => init.method === 'POST')!
@@ -54,7 +55,7 @@ test('sends the chosen user and shows validation errors from the API', async () 
 })
 
 test.each([
-  { page: '/projects/WEB', open: undefined, field: 'Description' },
+  { page: '/projects/WEB', open: 'New issue', field: 'Description' },
   { page: '/projects/WEB/issues/1', open: 'Edit', field: 'Title' },
 ])('a failed refetch on $page keeps what was typed', async ({ page, open, field }) => {
   let down = false
@@ -71,7 +72,7 @@ test.each([
     }),
   )
   const client = renderAt(page)
-  if (open) fireEvent.click(await screen.findByRole('button', { name: open }))
+  fireEvent.click(await screen.findByRole('button', { name: open }))
   fireEvent.change(await screen.findByLabelText(field), { target: { value: 'Half typed' } })
 
   down = true

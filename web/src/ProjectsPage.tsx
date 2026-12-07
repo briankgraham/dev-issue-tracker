@@ -1,11 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { api } from './api'
+import { api, type Project } from './api'
 import { ProjectIcon } from './Badges'
 import BlockedButton from './BlockedButton'
 import { useCan } from './currentUser'
 import ErrorMessage from './ErrorMessage'
+import { Field, FormError, Notice, SaveButton } from './forms'
+import PageHeading from './PageHeading'
+import { refused } from './refused'
 import { useProjects } from './useProjects'
 
 export default function ProjectsPage() {
@@ -14,8 +17,8 @@ export default function ProjectsPage() {
 
   return (
     <>
-      <h1>Projects</h1>
-      <ErrorMessage error={projects.error} />
+      <PageHeading title="Projects" />
+      <ErrorMessage error={projects.error} onRetry={() => projects.refetch()} />
       {projects.isPending && <p>Loading…</p>}
       <ul className="projects">
         {projects.data?.projects.map((project) => (
@@ -31,7 +34,7 @@ export default function ProjectsPage() {
         ))}
       </ul>
       {canManage ? (
-        <NewProjectForm />
+        <NewProjectForm projects={projects.data?.projects ?? []} />
       ) : (
         <BlockedButton label="Create project" reason="Only admins can create projects." />
       )}
@@ -39,38 +42,99 @@ export default function ProjectsPage() {
   )
 }
 
-function NewProjectForm() {
+const KEY_FORMAT = /^[A-Z][A-Z0-9]{1,9}$/
+
+// A copy of the API's rules, for early warning only. The API decides on save.
+function keyProblem(key: string, projects: Project[]) {
+  if (!key) return "can't be blank"
+  if (!KEY_FORMAT.test(key)) return 'must be 2-10 capital letters or digits, starting with a letter'
+  if (projects.some((project) => project.key === key)) return 'has already been taken'
+}
+
+function nameProblem(name: string) {
+  if (!name.trim()) return "can't be blank"
+  if (name.trim().length > 100) return 'is too long (maximum is 100 characters)'
+}
+
+function NewProjectForm({ projects }: { projects: Project[] }) {
   const queryClient = useQueryClient()
   const [key, setKey] = useState('')
   const [name, setName] = useState('')
+  // A field is checked once it has been typed in and left; tabbing past an empty one is not a mistake.
+  const [typed, setTyped] = useState({ key: false, name: false })
+  const [left, setLeft] = useState({ key: false, name: false })
+  const [created, setCreated] = useState<Project>()
 
   const create = useMutation({
-    mutationFn: () => api('/projects', { key, name }),
-    onSuccess: () => {
+    mutationFn: (fields: { key: string; name: string }) => api<{ project: Project }>('/projects', fields),
+    onSuccess: ({ project }) => {
       setKey('')
       setName('')
-      return queryClient.invalidateQueries({ queryKey: ['projects'] })
+      setTyped({ key: false, name: false })
+      setLeft({ key: false, name: false })
+      setCreated(project)
+      queryClient.invalidateQueries({ queryKey: ['projects'] })
     },
   })
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    create.mutate()
+    if (create.isPending) return
+    setCreated(undefined)
+    create.mutate({ key, name })
+  }
+
+  const leave = (field: 'key' | 'name') => () => {
+    if (typed[field]) setLeft((current) => ({ ...current, [field]: true }))
   }
 
   return (
     <form onSubmit={submit} className="card">
       <h2>New project</h2>
-      <label>
-        Key
-        <input value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} maxLength={10} />
-      </label>
-      <label>
-        Name
-        <input value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <ErrorMessage error={create.error} />
-      <button disabled={create.isPending}>Create project</button>
+      <Field
+        label="Key"
+        error={refused(create.error, 'key', create.variables?.key === key) ?? (left.key ? keyProblem(key, projects) : undefined)}
+      >
+        {(described) => (
+          <input
+            {...described}
+            value={key}
+            readOnly={create.isPending}
+            onChange={(e) => {
+              setKey(e.target.value.toUpperCase())
+              setTyped((current) => ({ ...current, key: true }))
+            }}
+            onBlur={leave('key')}
+            maxLength={10}
+          />
+        )}
+      </Field>
+      <Field
+        label="Name"
+        error={refused(create.error, 'name', create.variables?.name === name) ?? (left.name ? nameProblem(name) : undefined)}
+      >
+        {(described) => (
+          <input
+            {...described}
+            value={name}
+            readOnly={create.isPending}
+            onChange={(e) => {
+              setName(e.target.value)
+              setTyped((current) => ({ ...current, name: true }))
+            }}
+            onBlur={leave('name')}
+          />
+        )}
+      </Field>
+      <FormError error={create.error} fields={['key', 'name']} />
+      <SaveButton pending={create.isPending}>Create project</SaveButton>
+      <Notice>
+        {created && (
+          <>
+            Created <Link to={`/projects/${created.key}`}>{created.key} {created.name}</Link>
+          </>
+        )}
+      </Notice>
     </form>
   )
 }

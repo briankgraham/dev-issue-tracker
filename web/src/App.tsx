@@ -1,18 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
-import { Link, Route, Routes } from 'react-router'
+import { useRef, useState } from 'react'
+import { Link, Route, Routes, useLocation } from 'react-router'
 import { api, getUserId, setUserId, type User } from './api'
 import { Avatar } from './Badges'
 import { CurrentUser } from './currentUser'
 import ErrorMessage from './ErrorMessage'
 import IssuePage from './IssuePage'
+import PageHeading from './PageHeading'
 import ProjectPage from './ProjectPage'
 import ProjectsPage from './ProjectsPage'
+import { SeenPath } from './seenPath'
 import Sidebar from './Sidebar'
 
 export default function App() {
   const users = useQuery({ queryKey: ['users'], queryFn: () => api<{ users: User[] }>('/users') })
   const [chosenId, setChosenId] = useState(getUserId)
+  // Starts as the page first loaded, so that one does not take focus.
+  const seenPath = useRef(useLocation().pathname)
+  const main = useRef<HTMLElement>(null)
 
   const list = users.data?.users
   // Fall back to the first user if none is stored or the stored one is gone.
@@ -21,7 +26,18 @@ export default function App() {
   if (current) setUserId(current.id)
 
   return (
-    <>
+    <SeenPath value={seenPath}>
+      {/* The first stop for the Tab key. Handled here, so the URL keeps no "#main". */}
+      <a
+        href="#main"
+        className="skip"
+        onClick={(event) => {
+          event.preventDefault()
+          main.current?.focus()
+        }}
+      >
+        Skip to content
+      </a>
       <header className="topbar">
         <Link to="/" className="brand">
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
@@ -49,8 +65,8 @@ export default function App() {
       <div className="layout">
         {/* Only once there is a user: its request needs the identity header. */}
         {current && <Sidebar />}
-        <main>
-        <ErrorMessage error={users.error} />
+        <main id="main" ref={main} tabIndex={-1}>
+        <ErrorMessage error={users.error} onRetry={() => users.refetch()} />
         {users.isPending && <p>Loading…</p>}
         {list?.length === 0 && <p>No users yet. Run the database seeds.</p>}
         {current && (
@@ -61,12 +77,12 @@ export default function App() {
               <Route path="/" element={<ProjectsPage />} />
               <Route path="/projects/:key" element={<ProjectPage />} />
               <Route path="/projects/:key/issues/:number" element={<IssuePage />} />
-              <Route path="*" element={<p>Page not found.</p>} />
+              <Route path="*" element={<PageHeading title="Page not found" />} />
             </Routes>
           </CurrentUser>
         )}
         </main>
       </div>
-    </>
+    </SeenPath>
   )
 }

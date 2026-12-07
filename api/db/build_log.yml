@@ -44,7 +44,7 @@
       body: "choices - yes viewers can be assignable. and now build step 4"
 
 - title: The UI needs a UX pass
-  status: in_progress
+  status: done
   priority: medium
   found: "2026-12-07T18:16:06Z"
   description: >-
@@ -55,6 +55,8 @@
       body: "ok do we have a step on improving the UX of the UI? we need one at some point if so."
     - at: "2026-12-07T19:30:00Z"
       body: "start step 7"
+    - at: "2026-12-07T19:36:15Z"
+      body: "ok. finish step 7."
 
 - title: Two people editing an issue could overwrite each other
   status: done
@@ -73,7 +75,7 @@
       body: "ok lets keep it simple for now like you proposed"
 
 - title: During an edit conflict, untouched fields show old values
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T18:23:00Z"
   description: >-
@@ -84,7 +86,7 @@
       body: "ok run server so i can test some things - also, make sure the rough edge is documents in claude.md"
 
 - title: New project form only shows errors after saving
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T18:25:51Z"
   description: >-
@@ -172,14 +174,14 @@
     Code review. Removed the --ensure-latest flag. Updating Brakeman is now manual.
 
 - title: Text typed while a form is saving gets lost
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T18:43:06Z"
   description: >-
     Code review. New issue, new project and edit forms stay editable during a save. Planned for step 7.
 
 - title: A saved edit can look unsaved
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T18:43:07Z"
   description: >-
@@ -426,7 +428,7 @@
     Code review. It missed that rows can be skipped when a status changes while paging, worded two statements wrongly and had an old snippet. Corrected.
 
 - title: Keyboard focus is lost when the page changes
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:30:24Z"
   description: >-
@@ -434,16 +436,36 @@
     drop focus to the top of the document, so a keyboard user starts again from the header.
 
 - title: Every browser tab is titled Issue Tracker
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T19:30:24Z"
   description: >-
     Found checking the app for step 7. Tabs, history and bookmarks cannot be told apart.
 
 - title: The issue list is cut off on a phone
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:30:24Z"
   description: >-
     Found checking the app for step 7. At 390px the table is 587px wide in a 356px space, so
     priority and assignee are only reachable by scrolling sideways.
+
+- title: The app only runs with a hand-built development setup
+  status: open
+  priority: medium
+  found: "2026-12-07T19:35:07Z"
+  description: >-
+    Step 8. It needs mise, nvm and two terminals, errors cannot be matched to a log line, and
+    nothing tests the browser and API together. Adding a container image, request IDs in error
+    bodies and one browser test.
+  comments:
+    - at: "2026-12-07T19:35:07Z"
+      body: "start step 8"
+
+- title: Paging to the first or last page loses keyboard focus
+  status: open
+  priority: low
+  found: "2026-12-07T19:43:22Z"
+  description: >-
+    Noticed while building step 7. The Next or Previous link disappears at the end of the list,
+    taking focus with it.

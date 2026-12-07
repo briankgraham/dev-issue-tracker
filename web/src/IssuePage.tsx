@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { api, type Issue } from './api'
 import { Assignee, Priority, StatusBadge } from './Badges'
 import BlockedButton from './BlockedButton'
@@ -8,6 +8,10 @@ import Comments from './Comments'
 import { useCan } from './currentUser'
 import EditIssueForm from './EditIssueForm'
 import ErrorMessage from './ErrorMessage'
+import { Notice } from './forms'
+import PageHeading from './PageHeading'
+import StatusControl from './StatusControl'
+import { useReturnFocus } from './useReturnFocus'
 
 export default function IssuePage() {
   const { key = '', number = '' } = useParams()
@@ -17,34 +21,62 @@ export default function IssuePage() {
 
 function IssueView({ projectKey: key, number }: { projectKey: string; number: string }) {
   const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const editButton = useReturnFocus(editing)
   const canWrite = useCan('write_issues')
-  const { data, error } = useQuery({
+  // Set by the list's links: the tab and page to go back to.
+  const list: unknown = useLocation().state?.list
+  const { data, error, refetch } = useQuery({
     queryKey: ['projects', key, 'issues', number],
     queryFn: () => api<{ issue: Issue }>(`/projects/${encodeURIComponent(key)}/issues/${encodeURIComponent(number)}`),
   })
 
   // A failed refetch must not replace the page: that would discard an open edit.
-  if (!data) return error ? <ErrorMessage error={error} /> : <p>Loading…</p>
+  if (!data) {
+    if (!error) return <p>Loading…</p>
+    return (
+      <>
+        <PageHeading title="Couldn't load this issue" />
+        <ErrorMessage error={error} onRetry={() => refetch()} />
+      </>
+    )
+  }
 
   const { issue } = data
 
   return (
     <div className="issue-page">
       <div className="crumbs">
-        <Link to="/">Projects</Link> / <Link to={`/projects/${key}`}>{key}</Link> / {key}-{issue.number}
+        <Link to="/">Projects</Link> / <Link to={`/projects/${key}${typeof list === 'string' ? list : ''}`}>{key}</Link> / {key}-{issue.number}
       </div>
-      <ErrorMessage error={error} />
+      <ErrorMessage error={error} onRetry={() => refetch()} />
+      <Notice>{saved && 'Changes saved.'}</Notice>
       <div className="issue-grid">
         {editing ? (
           <div className="issue-body">
-            <EditIssueForm projectKey={key} issue={issue} onDone={() => setEditing(false)} />
+            <EditIssueForm
+              projectKey={key}
+              number={number}
+              issue={issue}
+              onDone={(didSave = false) => {
+                setSaved(didSave)
+                setEditing(false)
+              }}
+            />
           </div>
         ) : (
           <>
             <div className="issue-body">
-              <h1>{issue.title}</h1>
+              <PageHeading title={`${key}-${issue.number} ${issue.title}`}>{issue.title}</PageHeading>
               {canWrite ? (
-                <button className="secondary" onClick={() => setEditing(true)}>
+                <button
+                  ref={editButton}
+                  className="secondary"
+                  onClick={() => {
+                    setSaved(false)
+                    setEditing(true)
+                  }}
+                >
                   Edit
                 </button>
               ) : (
@@ -58,7 +90,11 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
               <dl>
                 <dt>Status</dt>
                 <dd>
-                  <StatusBadge status={issue.status} />
+                  {canWrite ? (
+                    <StatusControl projectKey={key} number={number} issue={issue} />
+                  ) : (
+                    <StatusBadge status={issue.status} />
+                  )}
                 </dd>
                 <dt>Priority</dt>
                 <dd>

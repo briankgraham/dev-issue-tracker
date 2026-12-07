@@ -1,13 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { api, PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, type Issue, type IssueList, type Project } from './api'
+import { api, STATUS_LABELS, type Issue, type IssueList, type Project } from './api'
 import { Assignee, Priority, StatusBadge } from './Badges'
 import { useCan } from './currentUser'
 import BlockedButton from './BlockedButton'
 import ErrorMessage from './ErrorMessage'
 import { Pager, StatusTabs } from './IssueListControls'
 import { listSearch } from './listSearch'
+import NewIssue from './NewIssue'
+import PageHeading from './PageHeading'
 
 export default function ProjectPage() {
   const { key = '' } = useParams()
@@ -25,53 +26,80 @@ export default function ProjectPage() {
   const search = listSearch(status, page)
   const issues = useQuery({
     // Under 'issues', so saving an issue refreshes every list as well.
-    queryKey: ['projects', key, 'issues', 'list', search],
+    queryKey: ['projects', key, 'issues', 'list', status, page],
     queryFn: () => api<IssueList>(`${path}/issues${search}`),
     enabled: project.isSuccess,
+    // Keeps the rows while another page loads. Never another project's or status's rows.
+    placeholderData: (rows, previous) =>
+      previous?.queryKey[1] === key && previous.queryKey[4] === status ? rows : undefined,
   })
 
   // A failed refetch must not replace the page: that would discard a half-typed issue.
-  if (!project.data) return project.error ? <ErrorMessage error={project.error} /> : <p>Loading…</p>
+  if (!project.data) {
+    if (!project.error) return <p>Loading…</p>
+    return (
+      <>
+        <PageHeading title="Couldn't load this project" />
+        <ErrorMessage error={project.error} onRetry={() => project.refetch()} />
+      </>
+    )
+  }
 
   return (
     <>
       <div className="crumbs">
         <Link to="/">Projects</Link> / {key}
       </div>
-      <h1>{project.data.project.name}</h1>
-      <ErrorMessage error={project.error} />
+      <PageHeading title={project.data.project.name} />
+      <ErrorMessage error={project.error} onRetry={() => project.refetch()} />
+      {canWrite ? (
+        // Keyed so a half-typed issue never carries over to another project.
+        <NewIssue
+          key={key}
+          projectKey={key}
+          // A new issue is open and newest. If this view wouldn't show it, go to one that does.
+          onCreated={() => {
+            if (page !== '1' || (status !== null && status !== 'open')) setParams({})
+          }}
+        />
+      ) : (
+        <BlockedButton key={key} label="New issue" reason="Viewers can't create issues." />
+      )}
       <StatusTabs status={status} />
-      <ErrorMessage error={issues.error} />
+      <ErrorMessage error={issues.error} onRetry={() => issues.refetch()} />
       {issues.isLoading && <p>Loading…</p>}
       {issues.data?.issues.length === 0 && <p className="card empty">{emptyText(status, issues.data.total)}</p>}
       {!!issues.data?.issues.length && (
-        <div className="card table-card">
-          <table>
-            <thead>
-              <tr>
-                <th>Issue</th>
-                <th>Title</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Assignee</th>
+        <div className="card table-card" aria-busy={issues.isPlaceholderData}>
+          <table role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader">Issue</th>
+                <th role="columnheader">Title</th>
+                <th role="columnheader">Status</th>
+                <th role="columnheader">Priority</th>
+                <th role="columnheader">Assignee</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {issues.data.issues.map((issue) => (
-                <tr key={issue.id}>
-                  <td className="issue-key">
+                <tr role="row" key={issue.id}>
+                  <td role="cell" className="issue-key">
                     {key}-{issue.number}
                   </td>
-                  <td className="title">
-                    <Link to={`/projects/${key}/issues/${issue.number}`}>{issue.title}</Link>
+                  <td role="cell" className="title">
+                    {/* The issue's breadcrumb returns to this tab and page. */}
+                    <Link to={`/projects/${key}/issues/${issue.number}`} state={{ list: search }}>
+                      {issue.title}
+                    </Link>
                   </td>
-                  <td>
+                  <td role="cell">
                     <StatusBadge status={issue.status} />
                   </td>
-                  <td>
+                  <td role="cell">
                     <Priority priority={issue.priority} />
                   </td>
-                  <td>
+                  <td role="cell">
                     <Assignee user={issue.assignee} />
                   </td>
                 </tr>
@@ -83,19 +111,6 @@ export default function ProjectPage() {
       {!!issues.data?.total && (
         <Pager status={status} page={issues.data.page} perPage={issues.data.per_page} total={issues.data.total} />
       )}
-      {/* Keyed so a half-typed issue never carries over to another project. */}
-      {canWrite ? (
-        <NewIssueForm
-          key={key}
-          projectKey={key}
-          // A new issue is open and newest. If this view wouldn't show it, go to one that does.
-          onCreated={() => {
-            if (page !== '1' || (status !== null && status !== 'open')) setParams({})
-          }}
-        />
-      ) : (
-        <BlockedButton key={key} label="Create issue" reason="Viewers can't create issues." />
-      )}
     </>
   )
 }
@@ -104,55 +119,4 @@ function emptyText(status: string | null, total: number) {
   if (total > 0) return 'Nothing on this page.'
   if (status === null) return 'No issues yet.'
   return `No issues with status “${STATUS_LABELS[status as Issue['status']]}”.`
-}
-
-function NewIssueForm({ projectKey, onCreated }: { projectKey: string; onCreated: () => void }) {
-  const queryClient = useQueryClient()
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [priority, setPriority] = useState<Issue['priority']>('medium')
-
-  const create = useMutation({
-    mutationFn: () => api(`/projects/${projectKey}/issues`, { title, description, priority }),
-    onSuccess: () => {
-      setTitle('')
-      setDescription('')
-      setPriority('medium')
-      return queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues'] })
-    },
-  })
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    // Passed here, not to useMutation: this one is skipped if the form is gone by then,
-    // so a slow save can't pull someone back to the page they left.
-    create.mutate(undefined, { onSuccess: onCreated })
-  }
-
-  return (
-    <form onSubmit={submit} className="card">
-      <h2>New issue</h2>
-      <label>
-        Title
-        <input value={title} onChange={(e) => setTitle(e.target.value)} />
-      </label>
-      <label>
-        Description
-        <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} />
-      </label>
-      <label>
-        Priority
-        <select value={priority} onChange={(e) => setPriority(e.target.value as Issue['priority'])}>
-          {PRIORITIES.map((value) => (
-            <option key={value} value={value}>
-              {PRIORITY_LABELS[value]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <ErrorMessage error={create.error} />
-      {/* Disabled while saving: a double click would create two issues. */}
-      <button disabled={create.isPending}>Create issue</button>
-    </form>
-  )
 }

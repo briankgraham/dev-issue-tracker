@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
-import { api, ApiError, PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, STATUSES, type Issue, type User } from './api'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { api, isConflict, PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, STATUSES, type Issue, type User } from './api'
 import { Assignee, Priority, StatusBadge } from './Badges'
-import ErrorMessage from './ErrorMessage'
+import { Field, FormError, SaveButton } from './forms'
+import { refused } from './refused'
+import { useSavedIssue } from './useSavedIssue'
 
 const fieldsOf = (issue: Issue) => ({
   title: issue.title,
@@ -12,101 +14,157 @@ const fieldsOf = (issue: Issue) => ({
   assignee_id: issue.assignee?.id ?? null,
 })
 type Fields = ReturnType<typeof fieldsOf>
+type Save = { changes: Partial<Fields>; version: number }
 
-type Props = { projectKey: string; issue: Issue; onDone: () => void }
+type Props = { projectKey: string; number: string; issue: Issue; onDone: (saved?: boolean) => void }
 
 // `issue` is the latest copy from the server and may change while the form is open.
-export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
+export default function EditIssueForm({ projectKey, number, issue, onDone }: Props) {
   const queryClient = useQueryClient()
+  const showSaved = useSavedIssue(projectKey, number)
   const users = useQuery({ queryKey: ['users'], queryFn: () => api<{ users: User[] }>('/users') })
   // The issue as it was when editing started. Saving with the latest version
   // instead would silently overwrite whatever changed in the meantime.
   const [base] = useState(issue)
-  const [draft, setDraft] = useState(() => fieldsOf(issue))
+  // Only the fields touched here.
+  const [edits, setEdits] = useState<Partial<Fields>>({})
+  const [conflicted, setConflicted] = useState(false)
 
-  const before = fieldsOf(base)
-  // Only what was edited here is sent, so other fields keep their newer values.
-  const changes = Object.fromEntries(
-    Object.entries(draft).filter(([field, value]) => value !== before[field as keyof Fields]),
+  // After a conflict, the fields you left alone follow the current issue.
+  const reference = fieldsOf(conflicted ? issue : base)
+  const draft: Fields = { ...reference, ...edits }
+  // Only what differs is sent, so other fields keep their newer values.
+  const changes: Partial<Fields> = Object.fromEntries(
+    Object.entries(edits).filter(([field, value]) => value !== reference[field as keyof Fields]),
   )
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues'] })
   const save = useMutation({
-    mutationFn: (version: number) =>
-      api(`/projects/${projectKey}/issues/${base.number}`, { ...changes, lock_version: version }, 'PATCH'),
-    onSuccess: async () => {
-      await refresh()
-      onDone()
+    mutationFn: ({ changes, version }: Save) =>
+      api<{ issue: Issue }>(
+        `/projects/${projectKey}/issues/${base.number}`,
+        { ...changes, lock_version: version },
+        'PATCH',
+      ),
+    onSuccess: async (data) => {
+      await showSaved(data)
+      onDone(true)
     },
     // Stays pending until the newer issue has arrived, so it can be shown.
-    onError: (error) => (isConflict(error) ? refresh() : undefined),
+    onError: async (error) => {
+      if (!isConflict(error)) return
+      await queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues'] })
+      setConflicted(true)
+    },
   })
-  const conflict = isConflict(save.error)
+  const showConflict = conflicted && (save.isPending || isConflict(save.error))
+
+  // The Save button is replaced, so focus goes to the explanation. Not to
+  // "Save mine anyway": a second press of Enter would overwrite unread.
+  const explanation = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (showConflict) explanation.current?.focus()
+  }, [showConflict])
 
   function set<F extends keyof Fields>(field: F, value: Fields[F]) {
-    setDraft((current) => ({ ...current, [field]: value }))
+    setEdits((current) => ({ ...current, [field]: value }))
   }
 
   function submit(event: FormEvent) {
     event.preventDefault()
+    if (save.isPending) return
     if (Object.keys(changes).length === 0) return onDone()
-    save.mutate(base.lock_version)
+    save.mutate({ changes, version: base.lock_version })
   }
+
+  const errorFor = (field: keyof Fields, key: string = field) =>
+    refused(save.error, key, save.variables?.changes[field] === draft[field])
 
   return (
     <form onSubmit={submit} className="card">
       <h1>
         Edit {projectKey}-{base.number}
       </h1>
-      <label>
-        Title
-        <input value={draft.title} onChange={(e) => set('title', e.target.value)} />
-      </label>
-      <label>
-        Description
-        <textarea value={draft.description} onChange={(e) => set('description', e.target.value)} rows={6} />
-      </label>
-      <label>
-        Status
-        <select value={draft.status} onChange={(e) => set('status', e.target.value as Issue['status'])}>
-          {STATUSES.map((value) => (
-            <option key={value} value={value}>
-              {STATUS_LABELS[value]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Priority
-        <select value={draft.priority} onChange={(e) => set('priority', e.target.value as Issue['priority'])}>
-          {PRIORITIES.map((value) => (
-            <option key={value} value={value}>
-              {PRIORITY_LABELS[value]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Assignee
-        <select
-          value={draft.assignee_id ?? ''}
-          onChange={(e) => set('assignee_id', e.target.value ? Number(e.target.value) : null)}
-        >
-          <option value="">Unassigned</option>
-          {users.data?.users.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <ErrorMessage error={save.error} />
-      {conflict && !save.isPending ? (
+      <Field label="Title" error={errorFor('title')}>
+        {(described) => (
+          <input
+            {...described}
+            autoFocus
+            value={draft.title}
+            readOnly={save.isPending}
+            onChange={(e) => set('title', e.target.value)}
+          />
+        )}
+      </Field>
+      <Field label="Description" error={errorFor('description')}>
+        {(described) => (
+          <textarea
+            {...described}
+            value={draft.description}
+            readOnly={save.isPending}
+            onChange={(e) => set('description', e.target.value)}
+            rows={6}
+          />
+        )}
+      </Field>
+      <Field label="Status" error={errorFor('status')}>
+        {(described) => (
+          <select
+            {...described}
+            value={draft.status}
+            disabled={save.isPending}
+            onChange={(e) => set('status', e.target.value as Issue['status'])}
+          >
+            {STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {STATUS_LABELS[value]}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <Field label="Priority" error={errorFor('priority')}>
+        {(described) => (
+          <select
+            {...described}
+            value={draft.priority}
+            disabled={save.isPending}
+            onChange={(e) => set('priority', e.target.value as Issue['priority'])}
+          >
+            {PRIORITIES.map((value) => (
+              <option key={value} value={value}>
+                {PRIORITY_LABELS[value]}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      {/* The API names the association, not the column. */}
+      <Field label="Assignee" error={errorFor('assignee_id', 'assignee')}>
+        {(described) => (
+          <select
+            {...described}
+            value={draft.assignee_id ?? ''}
+            disabled={save.isPending}
+            onChange={(e) => set('assignee_id', e.target.value ? Number(e.target.value) : null)}
+          >
+            <option value="">Unassigned</option>
+            {users.data?.users.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <FormError error={save.error} fields={['title', 'description', 'status', 'priority', 'assignee']} />
+      {showConflict ? (
         <>
-          <section aria-label="Current values" className="conflict">
+          <section ref={explanation} tabIndex={-1} aria-label="Current values" className="conflict">
             <p>
-              The issue now reads as follows. Saving yours replaces only the fields you changed:{' '}
-              {Object.keys(changes).map(labelOf).join(', ')}.
+              The issue now reads as follows.{' '}
+              {Object.keys(changes).length > 0
+                ? `Saving yours replaces only the fields you changed: ${Object.keys(changes).map(labelOf).join(', ')}.`
+                : 'It already has your changes.'}
             </p>
             <dl>
               <dt>Title</dt>
@@ -129,18 +187,22 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
           </section>
           <div className="actions">
             {/* Uses the version shown above, so a still newer change conflicts again. */}
-            <button type="button" onClick={() => save.mutate(issue.lock_version)}>
+            <SaveButton
+              type="button"
+              pending={save.isPending}
+              onClick={() => !save.isPending && save.mutate({ changes, version: issue.lock_version })}
+            >
               Save mine anyway
-            </button>
-            <button type="button" className="secondary" onClick={onDone}>
+            </SaveButton>
+            <button type="button" className="secondary" disabled={save.isPending} onClick={() => onDone()}>
               Discard mine
             </button>
           </div>
         </>
       ) : (
         <div className="actions">
-          <button disabled={save.isPending}>Save</button>
-          <button type="button" className="secondary" disabled={save.isPending} onClick={onDone}>
+          <SaveButton pending={save.isPending}>Save</SaveButton>
+          <button type="button" className="secondary" disabled={save.isPending} onClick={() => onDone()}>
             Cancel
           </button>
         </div>
@@ -149,5 +211,4 @@ export default function EditIssueForm({ projectKey, issue, onDone }: Props) {
   )
 }
 
-const isConflict = (error: Error | null) => error instanceof ApiError && error.status === 409
 const labelOf = (field: string) => (field === 'assignee_id' ? 'assignee' : field)

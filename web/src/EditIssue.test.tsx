@@ -76,6 +76,8 @@ test('a conflict keeps the draft, shows the newer values and can be overridden',
   expect(await screen.findByText('Someone else changed this')).toBeDefined()
   expect(screen.getByDisplayValue('My title')).toBeDefined()
   expect(screen.getByRole('region', { name: 'Current values' }).textContent).toContain('Done')
+  // A field left alone now shows the other person's value.
+  expect(screen.getByLabelText<HTMLSelectElement>('Status').value).toBe('done')
   // The refetch did not move the form on to the newer version.
   expect(patches).toEqual([{ lock_version: 0, title: 'My title' }])
 
@@ -84,7 +86,7 @@ test('a conflict keeps the draft, shows the newer values and can be overridden',
   expect(await screen.findByRole('heading', { name: 'My title' })).toBeDefined()
   // Only the edited field was sent, so the other person's status survives.
   expect(patches[1]).toEqual({ lock_version: 1, title: 'My title' })
-  expect(screen.getByText('Done')).toBeDefined()
+  expect(screen.getByLabelText<HTMLSelectElement>('Status').value).toBe('done')
 })
 
 test('discarding after a conflict shows what the other person saved', async () => {

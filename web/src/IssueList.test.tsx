@@ -23,7 +23,7 @@ function open(path: string, saved: Promise<void> = Promise.resolve()) {
       if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
       if (init.method === 'POST') {
         await saved
-        return json({ issue: {} }, 201)
+        return json({ issue: { number: 31, title: 'Bug' } }, 201)
       }
 
       requests.push(url)
@@ -79,16 +79,16 @@ test('a page past the end offers the way back', async () => {
   expect(await screen.findByText('On page 2')).toBeDefined()
 })
 
-function create() {
+async function create() {
+  fireEvent.click(await screen.findByRole('button', { name: 'New issue' }))
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Bug' } })
   fireEvent.click(screen.getByRole('button', { name: 'Create issue' }))
 }
 
 test.each(['?status=done', '?page=2'])('creating from %s, which would hide the new issue, goes to All', async (search) => {
   const requests = open(`/projects/WEB${search}`)
-  await screen.findByLabelText('Title')
 
-  create()
+  await create()
 
   expect(await screen.findByText('On page 1')).toBeDefined()
   expect(current('All')).toBe('page')
@@ -99,7 +99,7 @@ test('creating where the new issue shows stays there and reloads the list', asyn
   const requests = open('/projects/WEB?status=open')
   await screen.findByText('On page 1')
 
-  create()
+  await create()
 
   await waitFor(() => expect(requests).toHaveLength(2))
   expect(requests[1]).toBe('/api/projects/WEB/issues?status=open')
@@ -109,8 +109,7 @@ test('creating where the new issue shows stays there and reloads the list', asyn
 test('a create that finishes after you leave does not bring you back', async () => {
   let finish = () => {}
   const requests = open('/projects/WEB?status=done', new Promise<void>((resolve) => (finish = resolve)))
-  await screen.findByLabelText('Title')
-  create()
+  await create()
 
   fireEvent.click(screen.getByRole('link', { name: 'Issue Tracker' }))
   expect(await screen.findByRole('heading', { name: 'Projects', level: 1 })).toBeDefined()

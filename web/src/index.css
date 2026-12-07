@@ -249,8 +249,25 @@ textarea {
   resize: vertical;
 }
 
-textarea:read-only {
+input:read-only,
+textarea:read-only,
+select:disabled {
   color: var(--muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+[aria-invalid='true'] {
+  border-color: #ff8f8f;
+}
+
+.field-error {
+  color: #ffc2c2;
+  font-size: 12px;
 }
 
 .viewer select {
@@ -296,6 +313,70 @@ button[aria-disabled='true']:hover {
   color: var(--muted);
   border: 1px dashed var(--line-strong);
   cursor: not-allowed;
+}
+
+/* Saving: unavailable for a moment, unlike the dashed "not allowed" look. */
+button.saving[aria-disabled='true'],
+button.saving[aria-disabled='true']:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Out of the layout while empty, so it adds no gap, but still there for screen readers. */
+.notice:empty {
+  position: absolute;
+}
+
+.notice:not(:empty) {
+  color: #7fe0aa;
+}
+
+.skip {
+  position: absolute;
+  left: 8px;
+  top: -100px;
+  z-index: 1;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.skip:focus {
+  top: 8px;
+  color: var(--on-accent);
+}
+
+/* Focused only by script, as a starting point; a ring round the whole page says nothing. */
+main:focus {
+  outline: none;
+}
+
+.status-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-control select {
+  width: auto;
+}
+
+.details dd .error,
+.details dd p {
+  margin-top: 8px;
+}
+
+.details dd .notice:empty {
+  margin: 0;
+}
+
+.error button {
+  margin-top: 8px;
 }
 
 .blocked p:not(:empty) {
@@ -404,6 +485,56 @@ tbody tr:last-child td {
 
 tbody tr:hover {
   background: var(--raised);
+}
+
+/* The rows on screen are being replaced. */
+.table-card[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.table-card {
+  container-type: inline-size;
+}
+
+/* Too narrow for columns: each issue is a block of its own. Headings stay for screen readers. */
+@container (max-width: 599px) {
+  table,
+  tbody {
+    display: block;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  td,
+  th {
+    padding: 0;
+    border-bottom: 0;
+  }
+
+  td.title {
+    order: -1;
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 td a {
@@ -672,17 +803,39 @@ dd {
     max-width: none;
   }
 
+  /* One row each, scrolled sideways, however many there are. */
   .sidebar {
     flex-direction: row;
-    flex-wrap: wrap;
     align-items: center;
+    overflow-x: auto;
     padding: 8px 10px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
 
   .sidebar h2 {
-    width: 100%;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .sidebar a,
+  .tabs a {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* A ring outside the link would be cut off by the scrolling row. */
+  .sidebar a:focus-visible,
+  .tabs a:focus-visible {
+    outline-offset: -2px;
   }
 
   main {
