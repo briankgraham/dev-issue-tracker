@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useIsMutating, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import { api, type Issue } from './api'
@@ -8,7 +8,7 @@ import Comments from './Comments'
 import { useCan } from './currentUser'
 import EditIssueForm from './EditIssueForm'
 import ErrorMessage from './ErrorMessage'
-import { Notice } from './forms'
+import { Notice, SaveButton } from './forms'
 import PageHeading from './PageHeading'
 import StatusControl from './StatusControl'
 import { useReturnFocus } from './useReturnFocus'
@@ -24,6 +24,8 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
   const [saved, setSaved] = useState(false)
   const editButton = useReturnFocus(editing)
   const canWrite = useCan('write_issues')
+  // An edit started now would hold the old version and conflict with your own change.
+  const savingStatus = useIsMutating({ mutationKey: ['status', key, number] }) > 0
   // Set by the list's links: the tab and page to go back to.
   const list: unknown = useLocation().state?.list
   const { data, error, refetch } = useQuery({
@@ -69,16 +71,19 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
             <div className="issue-body">
               <PageHeading title={`${key}-${issue.number} ${issue.title}`}>{issue.title}</PageHeading>
               {canWrite ? (
-                <button
+                <SaveButton
                   ref={editButton}
+                  type="button"
                   className="secondary"
+                  pending={savingStatus}
                   onClick={() => {
+                    if (savingStatus) return
                     setSaved(false)
                     setEditing(true)
                   }}
                 >
                   Edit
-                </button>
+                </SaveButton>
               ) : (
                 <BlockedButton label="Edit" reason="Viewers can't edit issues." />
               )}

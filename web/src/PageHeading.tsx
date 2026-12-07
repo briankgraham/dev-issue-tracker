@@ -14,8 +14,8 @@ export default function PageHeading({ title, children = title }: { title: string
   }, [title])
 
   useEffect(() => {
-    if (seenRef.current === pathname) return
-    seenRef.current = pathname
+    if (!seenRef.current.due) return
+    seenRef.current.due = false
     ref.current?.focus()
   }, [pathname, seenRef])
 

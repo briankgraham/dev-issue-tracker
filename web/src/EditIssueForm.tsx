@@ -28,7 +28,8 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
   const [base] = useState(issue)
   // Only the fields touched here.
   const [edits, setEdits] = useState<Partial<Fields>>({})
-  const [conflicted, setConflicted] = useState(false)
+  const [conflicts, setConflicts] = useState(0)
+  const conflicted = conflicts > 0
 
   // After a conflict, the fields you left alone follow the current issue.
   const reference = fieldsOf(conflicted ? issue : base)
@@ -53,20 +54,27 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
     onError: async (error) => {
       if (!isConflict(error)) return
       await queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues'] })
-      setConflicted(true)
+      setConflicts((count) => count + 1)
     },
   })
-  const showConflict = conflicted && (save.isPending || isConflict(save.error))
+  // The conflict view stays until saved or discarded, even if a retry fails another way:
+  // the plain Save button sends the old version and could only conflict again.
 
-  // The Save button is replaced, so focus goes to the explanation. Not to
-  // "Save mine anyway": a second press of Enter would overwrite unread.
+  // After every conflict, focus goes to the explanation. Not to "Save mine
+  // anyway": a second press of Enter would overwrite unread.
   const explanation = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (showConflict) explanation.current?.focus()
-  }, [showConflict])
+    if (conflicts > 0) explanation.current?.focus()
+  }, [conflicts])
 
   function set<F extends keyof Fields>(field: F, value: Fields[F]) {
-    setEdits((current) => ({ ...current, [field]: value }))
+    setEdits((current) => {
+      const next = { ...current, [field]: value }
+      // Put back as it was, it is not a change, and must not overwrite a later one.
+      // After a conflict the choice is made against the current issue, so it is kept.
+      if (!conflicted && value === fieldsOf(base)[field]) delete next[field]
+      return next
+    })
   }
 
   function submit(event: FormEvent) {
@@ -157,7 +165,7 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
         )}
       </Field>
       <FormError error={save.error} fields={['title', 'description', 'status', 'priority', 'assignee']} />
-      {showConflict ? (
+      {conflicted ? (
         <>
           <section ref={explanation} tabIndex={-1} aria-label="Current values" className="conflict">
             <p>

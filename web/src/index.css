@@ -368,7 +368,8 @@ button.saving[aria-disabled='true']:hover {
 }
 
 /* Focused only by script, as a starting point; a ring round the whole page says nothing. */
-main:focus {
+main:focus,
+.comments-section:focus {
   outline: none;
 }
 
@@ -393,6 +394,13 @@ main:focus {
 
 .error button {
   margin-top: 8px;
+}
+
+button.secondary.saving[aria-disabled='true'],
+button.secondary.saving[aria-disabled='true']:hover {
+  background: var(--raised);
+  color: var(--text);
+  border-color: var(--line-strong);
 }
 
 .blocked p:not(:empty) {

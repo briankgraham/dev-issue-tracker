@@ -27,7 +27,16 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
         </ul>
       )}
       {onRetry && retryable && (
-        <button type="button" className="secondary" onClick={() => onRetry()}>
+        <button
+          type="button"
+          className="secondary"
+          onClick={(event) => {
+            // This button goes when the retry works. Focus moves to the part of the page
+            // around it, which stays.
+            event.currentTarget.closest<HTMLElement>('[tabindex="-1"]')?.focus()
+            onRetry()
+          }}
+        >
           Try again
         </button>
       )}

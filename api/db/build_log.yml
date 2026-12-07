@@ -492,63 +492,63 @@
       body: "for now review step 7"
 
 - title: "Save mine anyway can undo someone else's change"
-  status: open
+  status: done
   priority: high
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. A field you changed and then put back counts as your change after a conflict, and overwrites theirs.
 
 - title: "A second conflict leaves focus on Save mine anyway"
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. Pressing Enter again overwrites a change you have not read.
 
 - title: "A slow status save steals focus"
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. If you start typing a comment before it returns, focus jumps back to the status select.
 
 - title: "Editing during a status save conflicts with yourself"
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. Press Update then Edit before it returns; saving the edit reports a conflict.
 
 - title: "Try again drops keyboard focus"
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. The button disappears and nothing takes focus.
 
 - title: "Save after a conflict and a validation error conflicts again"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. The ordinary Save button still sends the old version. Behaviour predates step 7.
 
 - title: "A valid emoji project name is flagged as too long"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. The early check counts differently from the API.
 
 - title: "An old row clicked while paging breaks the breadcrumb"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T19:48:31Z"
   description: >-
     Step 7 code review, Claude's code. The breadcrumb returns to the page that was loading, not the one clicked.
 
 - title: "Going back during loading leaves focus unmoved"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T19:48:31Z"
   description: >-

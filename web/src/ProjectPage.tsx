@@ -89,7 +89,7 @@ export default function ProjectPage() {
                   </td>
                   <td role="cell" className="title">
                     {/* The issue's breadcrumb returns to this tab and page. */}
-                    <Link to={`/projects/${key}/issues/${issue.number}`} state={{ list: search }}>
+                    <Link to={`/projects/${key}/issues/${issue.number}`} state={{ list: listSearch(status, String(issues.data.page)) }}>
                       {issue.title}
                     </Link>
                   </td>

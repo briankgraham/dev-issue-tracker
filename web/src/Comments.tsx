@@ -37,7 +37,7 @@ export default function Comments({ projectKey, number }: { projectKey: string; n
   const list = comments.data?.comments
 
   return (
-    <section aria-labelledby="comments-heading" className="comments-section">
+    <section tabIndex={-1} aria-labelledby="comments-heading" className="comments-section">
       <h2 id="comments-heading">Comments</h2>
       <ErrorMessage error={comments.error} onRetry={() => comments.refetch()} />
       {comments.isPending && <p>Loading comments…</p>}

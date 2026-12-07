@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router'
 import { api, getUserId, setUserId, type User } from './api'
 import { Avatar } from './Badges'
@@ -16,7 +16,12 @@ export default function App() {
   const users = useQuery({ queryKey: ['users'], queryFn: () => api<{ users: User[] }>('/users') })
   const [chosenId, setChosenId] = useState(getUserId)
   // Starts as the page first loaded, so that one does not take focus.
-  const seenPath = useRef(useLocation().pathname)
+  const { pathname } = useLocation()
+  const seenPath = useRef({ path: pathname, due: false })
+  // A layout effect, so it has run before the heading's own effect reads it.
+  useLayoutEffect(() => {
+    if (seenPath.current.path !== pathname) seenPath.current = { path: pathname, due: true }
+  }, [pathname])
   const main = useRef<HTMLElement>(null)
 
   const list = users.data?.users

@@ -53,7 +53,8 @@ function keyProblem(key: string, projects: Project[]) {
 
 function nameProblem(name: string) {
   if (!name.trim()) return "can't be blank"
-  if (name.trim().length > 100) return 'is too long (maximum is 100 characters)'
+  // Spread to count characters as the API does; `length` counts an emoji as two.
+  if ([...name.trim()].length > 100) return 'is too long (maximum is 100 characters)'
 }
 
 function NewProjectForm({ projects }: { projects: Project[] }) {

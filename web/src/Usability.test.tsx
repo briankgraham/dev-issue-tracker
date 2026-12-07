@@ -15,10 +15,10 @@ const json = (body: object, status = 200) => new Response(JSON.stringify(body), 
 const mia = { id: 7, name: 'Mia', role: 'admin', permissions: ['comment', 'write_issues', 'manage_projects'] }
 
 // One project with 30 issues, of which the first on each page is returned.
-// `hold` delays an answer; `down` makes reads of records fail.
+// `hold` delays writes and later pages, `holdIssue` reading the issue; `down` makes reads of records fail.
 function open(path: string) {
   const issue = { id: 1, number: 1, title: 'Bug', description: '', status: 'open', priority: 'low', assignee: null, lock_version: 0 }
-  const server = { down: false, hold: undefined as Promise<void> | undefined, sent: [] as object[] }
+  const server = { down: false, hold: undefined as Promise<void> | undefined, holdIssue: undefined as Promise<void> | undefined, sent: [] as object[] }
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init: RequestInit) => {
@@ -30,6 +30,7 @@ function open(path: string) {
         if (init.method === 'POST') return json({ project: { id: 2, key: body.key, name: body.name } }, 201)
         const { lock_version, ...changes } = body
         if (lock_version !== issue.lock_version) return json({ error: { message: 'Someone else changed this' } }, 409)
+        if (changes.title === '') return json({ error: { message: 'Validation failed', details: { title: ["can't be blank"] } } }, 422)
         Object.assign(issue, changes, { lock_version: lock_version + 1 })
         return json({ issue })
       }
@@ -37,7 +38,10 @@ function open(path: string) {
       if (server.down) return json({ error: { message: 'Something went wrong' } }, 500)
       if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
       if (url.endsWith('/comments')) return json({ comments: [] })
-      if (url.includes('/issues/')) return json({ issue: { ...issue } })
+      if (url.includes('/issues/')) {
+        await server.holdIssue
+        return json({ issue: { ...issue } })
+      }
       const page = Number(new URL(url, 'http://test').searchParams.get('page') ?? 1)
       if (page > 1) await server.hold
       return json({ issues: [{ ...issue, id: page, title: `On page ${page}` }], page, per_page: 25, total: 30 })
@@ -50,7 +54,8 @@ function open(path: string) {
       </MemoryRouter>
     </QueryClientProvider>,
   )
-  const someoneElseSaves = () => (issue.lock_version += 1)
+  const someoneElseSaves = (changes: object = {}) =>
+    Object.assign(issue, changes, { lock_version: issue.lock_version + 1 })
   return { server, someoneElseSaves }
 }
 
@@ -136,9 +141,12 @@ test('a failed load can be tried again', async () => {
   await heading("Couldn't load this project")
 
   server.down = false
+  button('Try again').focus()
   fireEvent.click(button('Try again'))
 
   expect(await heading('Website')).toBeDefined()
+  // The button is gone; focus is at the start of the content, not the top of the document.
+  expect(document.activeElement).toBe(screen.getByRole('main'))
 })
 
 test('status changes from the details panel, and only on Update', async () => {
@@ -221,4 +229,123 @@ test('new project fields are checked on leaving them, but not when never typed i
 
   expect(await screen.findByRole('link', { name: 'OPS Operations' })).toBeDefined()
   expect(server.sent).toEqual([{ key: 'OPS', name: 'Operations' }])
+})
+
+async function editing() {
+  const api = open('/projects/WEB/issues/1')
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+  return api
+}
+const explanation = () => screen.findByRole('region', { name: 'Current values' })
+
+test('a field changed and put back is not saved over someone else', async () => {
+  const { server, someoneElseSaves } = await editing()
+  type('Status', 'done')
+  type('Status', 'open')
+  type('Description', 'Mine')
+  someoneElseSaves({ status: 'in_progress' })
+  fireEvent.click(button('Save'))
+  await explanation()
+
+  fireEvent.click(button('Save mine anyway'))
+
+  await screen.findByText('Changes saved.')
+  expect(server.sent.at(-1)).toEqual({ description: 'Mine', lock_version: 1 })
+})
+
+test('every conflict moves focus to the explanation', async () => {
+  const { someoneElseSaves } = await editing()
+  type('Title', 'Mine')
+  someoneElseSaves()
+  fireEvent.click(button('Save'))
+  const first = await explanation()
+  await waitFor(() => expect(document.activeElement).toBe(first))
+
+  someoneElseSaves()
+  button('Save mine anyway').focus()
+  fireEvent.click(button('Save mine anyway'))
+
+  await waitFor(() => expect(document.activeElement).toBe(first))
+})
+
+test('a validation error after a conflict does not lead to another conflict', async () => {
+  const { someoneElseSaves } = await editing()
+  type('Title', '')
+  someoneElseSaves()
+  fireEvent.click(button('Save'))
+  await explanation()
+  fireEvent.click(button('Save mine anyway'))
+  await screen.findByText("Title can't be blank")
+
+  type('Title', 'Fixed')
+  fireEvent.click(button('Save mine anyway'))
+
+  expect(await heading('Fixed')).toBeDefined()
+})
+
+test('a slow status save leaves focus where you have moved to', async () => {
+  const { server } = open('/projects/WEB/issues/1')
+  await screen.findByLabelText('Status')
+  const release = held(server)
+  type('Status', 'done')
+  fireEvent.click(button('Update'))
+  const comment = screen.getByLabelText('Add a comment')
+  comment.focus()
+
+  release()
+
+  await screen.findByText('Status changed to Done.')
+  expect(document.activeElement).toBe(comment)
+})
+
+test('Edit waits for a status save, so it cannot conflict with it', async () => {
+  const { server } = open('/projects/WEB/issues/1')
+  await screen.findByLabelText('Status')
+  const release = held(server)
+  type('Status', 'done')
+  fireEvent.click(button('Update'))
+  await waitFor(() => expect(button('Edit').getAttribute('aria-disabled')).toBe('true'))
+
+  fireEvent.click(button('Edit'))
+  expect(screen.queryByLabelText('Title')).toBeNull()
+
+  release()
+  await screen.findByText('Status changed to Done.')
+  await waitFor(() => expect(button('Edit').getAttribute('aria-disabled')).toBeNull())
+})
+
+test('a long emoji name is counted as the API counts it', async () => {
+  open('/')
+  await screen.findByRole('link', { name: /WEB/ })
+
+  type('Name', '🚀'.repeat(60))
+  fireEvent.blur(screen.getByLabelText('Name'))
+
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('an old row opened while paging leads back to its own page', async () => {
+  const { server } = open('/projects/WEB')
+  await screen.findByText('On page 1')
+  held(server)
+  fireEvent.click(link('Next'))
+  await waitFor(() => expect(screen.getByRole('table').parentElement?.getAttribute('aria-busy')).toBe('true'))
+
+  fireEvent.click(link('On page 1'))
+  await heading('Bug')
+
+  expect(link('WEB').getAttribute('href')).toBe('/projects/WEB')
+})
+
+test('going back before a page has loaded still focuses the heading', async () => {
+  const { server } = open('/projects/WEB')
+  await screen.findByText('On page 1')
+  server.holdIssue = new Promise<void>(() => {})
+  fireEvent.click(link('On page 1'))
+  await screen.findByText('Loading…')
+
+  fireEvent.click(screen.getAllByRole('link', { name: /Website/ })[0])
+
+  const back = await heading('Website')
+  await waitFor(() => expect(document.activeElement).toBe(back))
 })

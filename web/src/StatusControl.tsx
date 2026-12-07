@@ -12,11 +12,19 @@ export default function StatusControl({ projectKey, number, issue }: { projectKe
   const queryClient = useQueryClient()
   const showSaved = useSavedIssue(projectKey, number)
   const select = useRef<HTMLSelectElement>(null)
+  const update = useRef<HTMLButtonElement>(null)
+  // The Update button is about to go, and would take keyboard focus with it.
+  // Someone who has moved on while it saved keeps their place.
+  const keepFocus = () => {
+    if (document.activeElement === update.current || document.activeElement === document.body) select.current?.focus()
+  }
   // With the version on screen when it was picked, so a change made since is not overwritten.
   const [choice, setChoice] = useState<Choice | null>(null)
   const [notice, setNotice] = useState('')
 
   const save = useMutation({
+    // Lets the page hold the Edit button while this is saving.
+    mutationKey: ['status', projectKey, number],
     mutationFn: ({ status, version }: Choice) =>
       api<{ issue: Issue }>(
         `/projects/${projectKey}/issues/${issue.number}`,
@@ -25,15 +33,14 @@ export default function StatusControl({ projectKey, number, issue }: { projectKe
       ),
     onSuccess: async (data, { status }) => {
       await showSaved(data)
-      // The Update button is about to go, and would take keyboard focus with it.
-      select.current?.focus()
+      keepFocus()
       setChoice(null)
       setNotice(`Status changed to ${STATUS_LABELS[status]}.`)
     },
     onError: async (error) => {
       if (!isConflict(error)) return
       await queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues'] })
-      select.current?.focus()
+      keepFocus()
       setChoice(null)
     },
   })
@@ -62,7 +69,7 @@ export default function StatusControl({ projectKey, number, issue }: { projectKe
           ))}
         </select>
         {choice && status !== issue.status && (
-          <SaveButton type="button" pending={save.isPending} onClick={() => !save.isPending && save.mutate(choice)}>
+          <SaveButton ref={update} type="button" pending={save.isPending} onClick={() => !save.isPending && save.mutate(choice)}>
             Update
           </SaveButton>
         )}
