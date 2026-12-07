@@ -1,0 +1,249 @@
+# How this app was built: real problems and requests, loaded into the BUILD project.
+# Load with `bin/rails runner db/build_log.rb` (db:seed does it too). This file
+# wins over edits made in the app.
+#
+# - Add new entries at the end, so issue numbers stay the same on a fresh database.
+# - Entries are matched by title: renaming one creates a second issue.
+# - Comments are Brian's own words, quoted exactly. Never paraphrase or invent one.
+# - status: open, in_progress, done (fixed and verified), canceled (will not fix).
+
+- title: Prebuilt Ruby cannot build native gems on this Mac
+  status: done
+  priority: medium
+  found: "2026-12-07T17:47:30Z"
+  description: >-
+    Found during setup. The prebuilt Ruby fails to compile native gems with Command Line Tools
+    clang 14. Fixed by compiling Ruby locally (MISE_RUBY_COMPILE=1). A later code review noticed
+    the README did not say so; it does now.
+
+- title: Blank page after installing packages while Vite was running
+  status: done
+  priority: high
+  found: "2026-12-07T17:56:07Z"
+  description: >-
+    Reported by Brian. Reinstalling npm packages under a running dev server broke Vite's
+    dependency cache (504 Outdated Optimize Dep). Fixed by restarting with --force, and noted
+    so it is not repeated. Lesson: check UI changes in a browser, not only with tests.
+  comments:
+    - at: "2026-12-07T17:56:07Z"
+      body: "ran localhost. white page. seeing this - GET http://localhost:5173/node_modules/.vite/deps/react.js?v=52d0447e net::ERR_ABORTED 504 (Outdated Optimize Dep)"
+
+- title: Viewers can edit issues (no permission checks yet)
+  status: open
+  priority: high
+  found: "2026-12-07T17:46:03Z"
+  description: >-
+    Roles are stored but not enforced. Planned for step 4: a plain can? method, checked in the API.
+  comments:
+    - at: "2026-12-07T17:46:03Z"
+      body: "I want to avoid any auth for now. We can handle that separately but i believe an SSO version of that will be much better than rolling out our own auth. But lets add a step where we mock user permissions."
+
+- title: The UI needs a UX pass
+  status: open
+  priority: medium
+  found: "2026-12-07T18:16:06Z"
+  description: >-
+    Added to the plan as step 6: layout, loading and error states, keyboard use, accessibility
+    and narrow screens.
+  comments:
+    - at: "2026-12-07T18:16:06Z"
+      body: "ok do we have a step on improving the UX of the UI? we need one at some point if so."
+
+- title: Two people editing an issue could overwrite each other
+  status: done
+  priority: high
+  found: "2026-12-07T18:16:44Z"
+  description: >-
+    The lost update problem. Compared locking options and chose optimistic locking: the edit sends
+    the version it started from, and a stale one gets a 409. The cost is a false conflict when two
+    people change different fields.
+  comments:
+    - at: "2026-12-07T18:18:44Z"
+      body: "i want to discuss the locking further before continuing"
+    - at: "2026-12-07T18:20:15Z"
+      body: "how does jira handle this"
+    - at: "2026-12-07T18:21:13Z"
+      body: "ok lets keep it simple for now like you proposed"
+
+- title: During an edit conflict, untouched fields show old values
+  status: open
+  priority: low
+  found: "2026-12-07T18:23:00Z"
+  description: >-
+    Nothing is overwritten, because only changed fields are sent, but it looks confusing.
+    Planned for step 6.
+  comments:
+    - at: "2026-12-07T18:24:12Z"
+      body: "ok run server so i can test some things - also, make sure the rough edge is documents in claude.md"
+
+- title: New project form only shows errors after saving
+  status: open
+  priority: low
+  found: "2026-12-07T18:25:51Z"
+  description: >-
+    Validate each field when the user leaves it. Planned for step 6; the API stays the authority.
+  comments:
+    - at: "2026-12-07T18:25:51Z"
+      body: "make a note in claude md to trigger new project validation after leaving a text section so the user doesnt have to press save and wait"
+
+- title: The code walkthrough did not cover every detail
+  status: done
+  priority: medium
+  found: "2026-12-07T18:28:15Z"
+  description: >-
+    The walkthrough skipped step 2, configuration, errors, columns and production resilience.
+    All written, and updating it is now part of every session.
+  comments:
+    - at: "2026-12-07T18:28:15Z"
+      body: "walkthrough should always include every small detail to discuss (or let the sesh know that) - ill need to review reasons for file structure, errors, model decisions, resilience in production, etc"
+    - at: "2026-12-07T18:38:25Z"
+      body: "Also yes update the walkthrough always. ensure thats a step for every session"
+
+- title: A comment posted before the thread loaded might not appear
+  status: done
+  priority: medium
+  found: "2026-12-07T18:35:00Z"
+  description: >-
+    Found while building comments. The refetch after posting reused the first load, which could be
+    older than the comment. Fixed by canceling it first; a test fails without the fix.
+
+- title: The codebase had never been reviewed
+  status: done
+  priority: medium
+  found: "2026-12-07T18:38:25Z"
+  description: >-
+    A separate review agent read the whole repository. It found nothing severe. Its findings are
+    tracked as their own issues.
+  comments:
+    - at: "2026-12-07T18:38:25Z"
+      body: "i want you to run a separate code review agent to review the code in its entirety we havent done that yet. report findings, fix severe, let me decide on the rest."
+    - at: "2026-12-07T18:45:12Z"
+      body: "yes"
+
+- title: A failed refresh discarded a half-typed issue
+  status: done
+  priority: medium
+  found: "2026-12-07T18:43:00Z"
+  description: >-
+    Code review. A background refetch error replaced the project page. Now the page stays and the
+    error shows above it.
+
+- title: A NUL byte in a project key caused a 500
+  status: done
+  priority: medium
+  found: "2026-12-07T18:43:01Z"
+  description: >-
+    Code review. Malformed keys are now rejected by the router and never reach the database.
+
+- title: Descriptions and project names had no length limit
+  status: done
+  priority: medium
+  found: "2026-12-07T18:43:02Z"
+  description: >-
+    Code review. Limited to 20,000 and 100 characters, in the model and with database constraints.
+
+- title: Odd URLs blanked the whole app
+  status: done
+  priority: low
+  found: "2026-12-07T18:43:03Z"
+  description: >-
+    Code review. /projects/%3F changed which endpoint was called. URL values are now encoded.
+
+- title: Some tests passed even when the behavior was broken
+  status: done
+  priority: low
+  found: "2026-12-07T18:43:04Z"
+  description: >-
+    Code review. Added tests for the health check's 503, the duplicate project key race and
+    keeping typed text after a failed refresh. Some UI states are still untested.
+
+- title: CI would fail whenever Brakeman released a new version
+  status: done
+  priority: low
+  found: "2026-12-07T18:43:05Z"
+  description: >-
+    Code review. Removed the --ensure-latest flag. Updating Brakeman is now manual.
+
+- title: Text typed while a form is saving gets lost
+  status: open
+  priority: low
+  found: "2026-12-07T18:43:06Z"
+  description: >-
+    Code review. New issue, new project and edit forms stay editable during a save. Planned for step 6.
+
+- title: A saved edit can look unsaved
+  status: open
+  priority: low
+  found: "2026-12-07T18:43:07Z"
+  description: >-
+    Code review. If the reload after saving fails, the form closes showing old values. Planned for step 6.
+
+- title: Logs hide the project key
+  status: open
+  priority: low
+  found: "2026-12-07T18:43:08Z"
+  description: >-
+    Found while writing the walkthrough. A default log filter matches project_key. Planned for step 7.
+
+- title: Wrong-typed input is ignored or converted
+  status: canceled
+  priority: low
+  found: "2026-12-07T18:43:09Z"
+  description: >-
+    Code review. A title sent as a list changes nothing; true becomes "t". Accepted: our client
+    never sends these.
+
+- title: Health check answers 500, not 503, in development
+  status: canceled
+  priority: low
+  found: "2026-12-07T18:43:10Z"
+  description: >-
+    Code review. Rails' pending-migration check queries the database first. Development only, so
+    accepted and documented.
+
+- title: No way to list issues by status
+  status: open
+  priority: medium
+  found: "2026-12-07T18:41:16Z"
+  description: >-
+    Changing status works. Lists per status are planned for step 5, and changing status without
+    the edit form for step 6.
+  comments:
+    - at: "2026-12-07T18:41:16Z"
+      body: "do we have a step to move issues into different statuses then see a list for that category?"
+    - at: "2026-12-07T18:41:42Z"
+      body: "doesnt need to be sooner. just made clear in claude.md"
+
+- title: A broken file restore left four files sabotaged
+  status: done
+  priority: medium
+  found: "2026-12-07T18:46:30Z"
+  description: >-
+    Claude's mistake. To prove the new tests could fail, code was broken on purpose, but the
+    restore command did not run in zsh. Noticed from its error output, restored and retested
+    before committing.
+
+- title: A retried request can create a duplicate
+  status: open
+  priority: medium
+  found: "2026-12-07T18:46:40Z"
+  description: >-
+    If a create succeeds but the response is lost, sending it again makes a second issue or
+    comment. Needs idempotency keys.
+
+- title: CI has never run
+  status: open
+  priority: medium
+  found: "2026-12-07T18:46:50Z"
+  description: >-
+    The workflow exists, but there is no GitHub remote yet.
+
+- title: Show how this app was built, inside the app
+  status: done
+  priority: medium
+  found: "2026-12-07T18:47:50Z"
+  description: >-
+    This project. Loaded from db/build_log.yml, so it survives a database reset.
+  comments:
+    - at: "2026-12-07T18:47:50Z"
+      body: "ok great. heres a fun one - as we go through this (maybe add to claude.md) - any issues we face....we should mock out and represent in the app. as a user i can show my interviewers how you and I built through a project with this app as an example. Create ur own namespace for it so we only add the real issues there. And adjust the statuses as needed, add comments, just like we would in real life. Comments are what i say to you, issues are what u find, mark as completed when of course its completed"

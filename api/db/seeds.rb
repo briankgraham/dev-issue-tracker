@@ -28,3 +28,6 @@ mia, max = users.values_at(1, 2)
     project.issues.create!(title: title, priority: priority, assignee: assignee)
   end
 end
+
+# The real history of building this app, in the BUILD project.
+load Rails.root.join("db/build_log.rb")
