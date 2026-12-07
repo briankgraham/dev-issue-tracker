@@ -574,9 +574,13 @@
     finishes its requests and exits 0.
 
 - title: "Issue descriptions and comments are written to the logs"
-  status: open
+  status: canceled
   priority: medium
   found: "2026-12-07T19:58:00Z"
   description: >-
     Found while documenting step 8 logging. Rails logs request parameters, so what people type is
-    kept in the logs. Needs a decision on filtering it.
+    kept in the logs. Accepted: left in the logs, which
+    helps show what input caused a failure.
+  comments:
+    - at: "2026-12-07T19:58:52Z"
+      body: "no its ok"
