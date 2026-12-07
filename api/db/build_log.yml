@@ -741,3 +741,45 @@
   comments:
     - at: "2026-12-07T20:50:29Z"
       body: "Ruby is written down in two places, so they can drift apart. That's a weak spot worth naming before an interviewer does. - should be fixed."
+
+- title: "The local app accepts requests for any host name"
+  status: open
+  priority: high
+  found: "2026-12-07T20:54:09Z"
+  description: >-
+    Found reviewing the configuration and confirmed with curl. Host checking is off in
+    production, which Compose runs with mock sign-in. A website open in the same browser
+    could point its own name at this machine and act as an admin (DNS rebinding).
+
+- title: "Settings are repeated across configuration files"
+  status: open
+  priority: medium
+  found: "2026-12-07T20:54:09Z"
+  description: >-
+    The Node version, the Postgres version and password, the browser test port and the
+    thread count default are each written in more than one place, some with different
+    values.
+  comments:
+    - at: "2026-12-07T20:54:09Z"
+      body: "ok so next - review this. is this as simple, patternized, consistent, and follow best practices for the most part? like one example - u had two versions of something. why? was it hardcoded? that seems bad."
+
+- title: "Settings from the environment are not listed anywhere"
+  status: open
+  priority: low
+  found: "2026-12-07T20:54:09Z"
+  description: >-
+    The README mentions MOCK_AUTH and none of the other variables the app reads.
+
+- title: "Leftover generator files in the configuration"
+  status: open
+  priority: low
+  found: "2026-12-07T20:54:09Z"
+  description: >-
+    Placeholder and unused entries from the Rails and Vite generators were kept.
+
+- title: "Readiness checks fill the production log"
+  status: open
+  priority: low
+  found: "2026-12-07T20:54:09Z"
+  description: >-
+    Only /up is silenced; every /ready probe is logged.
