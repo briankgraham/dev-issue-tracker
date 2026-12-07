@@ -33,7 +33,7 @@ function stubApi() {
     }
     if (url === '/api/projects') return json({ projects: [] })
     if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
-    return json({ issues: [] })
+    return json({ issues: [], page: 1, per_page: 25, total: 0 })
   })
   vi.stubGlobal('fetch', fetch)
   return fetch
@@ -66,7 +66,7 @@ test.each([
       if (url === '/api/projects') return json({ projects: [] })
       if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
       if (url.endsWith('/comments')) return json({ comments: [] })
-      if (url.endsWith('/issues')) return json({ issues: [] })
+      if (url.endsWith('/issues')) return json({ issues: [], page: 1, per_page: 25, total: 0 })
       return json({ issue: { id: 1, number: 1, title: 'Bug', description: '', assignee: null, lock_version: 0 } })
     }),
   )

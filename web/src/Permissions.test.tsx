@@ -30,7 +30,7 @@ function open(path: string, userId: number) {
       if (url === '/api/projects') return json({ projects: [] })
       if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
       if (url.endsWith('/comments')) return json({ comments: [] })
-      if (url.endsWith('/issues')) return json({ issues: [] })
+      if (url.endsWith('/issues')) return json({ issues: [], page: 1, per_page: 25, total: 0 })
       return json({ issue })
     }),
   )

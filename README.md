@@ -2,7 +2,7 @@
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
-**Current state:** projects and issues can be listed, created and viewed, issues can be edited, people can comment on them, and roles limit who may do what. The UI is dark mode only, plain CSS.
+**Current state:** projects and issues can be listed, created and viewed, issues can be edited and listed by status, 25 a page, people can comment on them, and roles limit who may do what. The UI is dark mode only, plain CSS.
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 
@@ -28,7 +28,8 @@ Every API error is JSON with one shape:
 | `GET /api/users` | Users for the dropdown |
 | `GET /api/projects`, `GET /api/projects/:key` | Read projects |
 | `POST /api/projects` | Create from `key`, `name` (up to 100 characters) |
-| `GET /api/projects/:key/issues`, `.../issues/:number` | Read issues |
+| `GET /api/projects/:key/issues` | List, newest first; optional `status` and `page`. Adds `page`, `per_page` (25), `total` |
+| `GET /api/projects/:key/issues/:number` | Read one issue |
 | `POST /api/projects/:key/issues` | Create from `title` (up to 200 characters), `description` (up to 20,000), `priority` |
 | `PATCH /api/projects/:key/issues/:number` | Change `title`, `description`, `priority`, `status`, `assignee_id`; needs `lock_version` |
 | `GET /api/projects/:key/issues/:number/comments` | Comments, oldest first |
@@ -70,6 +71,12 @@ Checking each field's old value would remove the false conflicts, at the cost of
 
 The author is the current user; the request cannot choose one. Comments cannot be edited or deleted. Posting one does not change the issue, so it never causes an edit conflict. The thread is not live: other people's comments appear when you return to the tab or post your own.
 
+## Lists and indexes
+
+The API filters and pages; the tab and page are in the URL. The status filter uses an index on `(project_id, status, number)`. On 20,000 issues in a project, counting the in-progress ones went from 2.3 ms to 0.16 ms, and their last page from 3.2 ms to 0.36 ms.
+
+Offset pagination keeps page numbers, but page 800 takes about 21 ms against 0.03 ms for page 1. Keyset pagination would fix that and lose jumping to a page. Comments are not paginated.
+
 ## Run it
 
 Needs Docker, [mise](https://mise.jdx.dev) (Ruby) and [nvm](https://github.com/nvm-sh/nvm) (Node).
@@ -106,6 +113,14 @@ cd api && mise exec -- ruby script/concurrent_creates.rb WEB 20
 ```
 
 It creates 20 issues at once and prints their numbers. This adds real rows to the development database.
+
+## Demo: query plans on 100k issues
+
+```sh
+cd api && mise exec -- bin/rails runner script/query_plans.rb
+```
+
+It adds 100k issues to the development database inside a transaction, prints the plans without and with the status index, and rolls back. The app waits while it runs.
 
 ## Demo: conflicting edits
 

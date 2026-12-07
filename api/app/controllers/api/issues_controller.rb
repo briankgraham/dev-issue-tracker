@@ -1,10 +1,32 @@
 module Api
   class IssuesController < ApplicationController
+    PER_PAGE = 25
+    # Six digits at most: a huge offset overflows in the database and would be a 500.
+    PAGE_FORMAT = /\A[1-9]\d{0,5}\z/
+
     require_permission :write_issues, only: %i[create update]
     before_action :set_project
 
     def index
-      render json: { issues: @project.issues.includes(:assignee).order(number: :desc) }
+      status = params[:status]
+      page = params.fetch(:page, "1").to_s
+
+      # Refused, not ignored: a typo would otherwise look like a filtered list.
+      errors = {}
+      errors[:status] = [ "is not a known status" ] unless status.nil? || Issue::STATUSES.include?(status)
+      errors[:page] = [ "must be a whole number from 1" ] unless page.match?(PAGE_FORMAT)
+      return render_validation_error(errors) if errors.any?
+
+      issues = @project.issues
+      issues = issues.where(status: status) if status
+      page = page.to_i
+
+      render json: {
+        issues: issues.includes(:assignee).order(number: :desc).limit(PER_PAGE).offset((page - 1) * PER_PAGE),
+        page: page,
+        per_page: PER_PAGE,
+        total: issues.count
+      }
     end
 
     def show

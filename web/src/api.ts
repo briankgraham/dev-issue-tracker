@@ -18,6 +18,8 @@ export type Issue = {
   lock_version: number
 }
 
+export type IssueList = { issues: Issue[]; page: number; per_page: number; total: number }
+
 export type Comment = {
   id: number
   body: string

@@ -207,17 +207,19 @@
     accepted and documented.
 
 - title: No way to list issues by status
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T18:41:16Z"
   description: >-
-    Changing status works. Lists per status are planned for step 6, and changing status without
-    the edit form for step 7.
+    Fixed in step 6: a tab per status, kept in the URL, filtered by the API. Changing status
+    without the edit form is still planned for step 7.
   comments:
     - at: "2026-12-07T18:41:16Z"
       body: "do we have a step to move issues into different statuses then see a list for that category?"
     - at: "2026-12-07T18:41:42Z"
       body: "doesnt need to be sooner. just made clear in claude.md"
+    - at: "2026-12-07T19:11:54Z"
+      body: "start step 6"
 
 - title: A broken file restore left four files sabotaged
   status: done
@@ -340,3 +342,35 @@
   description: >-
     Claude's mistake in the restyle: 2.79:1 against the form cards, under the 3:1 target for
     controls. Lightened to 3.28:1.
+
+- title: The issue list returns every issue at once
+  status: done
+  priority: medium
+  found: "2026-12-07T19:11:54Z"
+  description: >-
+    Known gap, fixed in step 6: 25 a page with a total, and an index for the status filter,
+    chosen from query plans on 100k issues.
+
+- title: A second database just for the query plans
+  status: done
+  priority: low
+  found: "2026-12-07T19:15:20Z"
+  description: >-
+    Claude's mistake. Brian asked for it to be kept simple, and Claude still created a separate
+    database for the 100k test issues. It is dropped: the script now uses the app's own database,
+    inside a transaction that is rolled back.
+  comments:
+    - at: "2026-12-07T19:15:20Z"
+      body: "oh, i mean keep it simple. we are mockign data from our real life experience."
+    - at: "2026-12-07T19:15:20Z"
+      body: "ok but once again, the app that has our real history.....its not a throwaway DB, its whatever we are using for the app. We dont need multiple DBs for just that."
+
+- title: Deep pages of the issue list are slow
+  status: open
+  priority: low
+  found: "2026-12-07T19:16:59Z"
+  description: >-
+    Seen in the step 6 query plans. Page 800 of 20,000 issues took about 21 ms against 0.03 ms
+    for page 1, because offset pagination reads every row before the page. Keyset pagination
+    would fix it but cannot jump to a page number. Not worth it yet.
+

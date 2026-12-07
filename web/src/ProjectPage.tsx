@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router'
-import { api, PRIORITIES, PRIORITY_LABELS, type Issue, type Project } from './api'
+import { Link, useParams, useSearchParams } from 'react-router'
+import { api, PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, type Issue, type IssueList, type Project } from './api'
 import { Assignee, Priority, StatusBadge } from './Badges'
 import { useCan } from './currentUser'
 import BlockedButton from './BlockedButton'
 import ErrorMessage from './ErrorMessage'
+import { Pager, StatusTabs } from './IssueListControls'
+import { listSearch } from './listSearch'
 
 export default function ProjectPage() {
   const { key = '' } = useParams()
@@ -16,9 +18,15 @@ export default function ProjectPage() {
     queryKey: ['projects', key],
     queryFn: () => api<{ project: Project }>(path),
   })
+  const [params, setParams] = useSearchParams()
+  const status = params.get('status')
+  const page = params.get('page') ?? '1'
+  // Passed on as typed in the URL; the API decides what is valid.
+  const search = listSearch(status, page)
   const issues = useQuery({
-    queryKey: ['projects', key, 'issues'],
-    queryFn: () => api<{ issues: Issue[] }>(`${path}/issues`),
+    // Under 'issues', so saving an issue refreshes every list as well.
+    queryKey: ['projects', key, 'issues', 'list', search],
+    queryFn: () => api<IssueList>(`${path}/issues${search}`),
     enabled: project.isSuccess,
   })
 
@@ -32,8 +40,10 @@ export default function ProjectPage() {
       </div>
       <h1>{project.data.project.name}</h1>
       <ErrorMessage error={project.error} />
+      <StatusTabs status={status} />
       <ErrorMessage error={issues.error} />
-      {issues.data?.issues.length === 0 && <p className="card empty">No issues yet.</p>}
+      {issues.isLoading && <p>Loading…</p>}
+      {issues.data?.issues.length === 0 && <p className="card empty">{emptyText(status, issues.data.total)}</p>}
       {!!issues.data?.issues.length && (
         <div className="card table-card">
           <table>
@@ -70,9 +80,19 @@ export default function ProjectPage() {
           </table>
         </div>
       )}
+      {!!issues.data?.total && (
+        <Pager status={status} page={issues.data.page} perPage={issues.data.per_page} total={issues.data.total} />
+      )}
       {/* Keyed so a half-typed issue never carries over to another project. */}
       {canWrite ? (
-        <NewIssueForm key={key} projectKey={key} />
+        <NewIssueForm
+          key={key}
+          projectKey={key}
+          // A new issue is open and newest. If this view wouldn't show it, go to one that does.
+          onCreated={() => {
+            if (page !== '1' || (status !== null && status !== 'open')) setParams({})
+          }}
+        />
       ) : (
         <BlockedButton key={key} label="Create issue" reason="Viewers can't create issues." />
       )}
@@ -80,7 +100,13 @@ export default function ProjectPage() {
   )
 }
 
-export function NewIssueForm({ projectKey }: { projectKey: string }) {
+function emptyText(status: string | null, total: number) {
+  if (total > 0) return 'Nothing on this page.'
+  if (status === null) return 'No issues yet.'
+  return `No issues with status “${STATUS_LABELS[status as Issue['status']]}”.`
+}
+
+function NewIssueForm({ projectKey, onCreated }: { projectKey: string; onCreated: () => void }) {
   const queryClient = useQueryClient()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -92,6 +118,7 @@ export function NewIssueForm({ projectKey }: { projectKey: string }) {
       setTitle('')
       setDescription('')
       setPriority('medium')
+      onCreated()
       return queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues'] })
     },
   })
