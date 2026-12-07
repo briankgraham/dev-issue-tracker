@@ -812,8 +812,11 @@
   priority: medium
   found: "2026-12-07T21:22:55Z"
   description: >-
-    Planned as step 10: an admin view of when an issue was created and how its status
-    changed. Nothing records changes yet.
+    Planned as step 10: soft delete and unarchive for issues, and an admin view of when
+    an issue was created, changed status, was deleted and was unarchived. Nothing records
+    changes yet.
   comments:
     - at: "2026-12-07T21:22:55Z"
       body: "next step to add to claude.md - an admin role view where you can view the history of an issue. lets say, status changes and dates, when created, deleted, unarchived"
+    - at: "2026-12-07T21:24:04Z"
+      body: "lets say soft delete and unarchive as part of it."
