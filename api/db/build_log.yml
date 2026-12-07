@@ -311,7 +311,7 @@
     Deliberate until SSO; only works with MOCK_AUTH=true.
 
 - title: The styling needs a proper dark mode design
-  status: open
+  status: in_progress
   priority: high
   found: "2026-12-07T19:02:03Z"
   description: >-
@@ -319,3 +319,5 @@
   comments:
     - at: "2026-12-07T19:02:03Z"
       body: "you know, i cant stand the styling in the UI. add a new step to make the UI pretty in a dark mode. make it the next step and reorder the rest so the next sesh can improve"
+    - at: "2026-12-07T19:03:00Z"
+      body: "start step 5. This should look modern and sleek in dark mode. We want jira features but the look is basic."
