@@ -1,4 +1,7 @@
 class User < ApplicationRecord
+  # The person asking is no longer allowed to.
+  NotAllowed = Class.new(StandardError)
+
   ROLES = %w[viewer member admin].freeze
   # Who may do what. Reading needs no entry: every signed-in user can.
   PERMISSIONS = {
@@ -25,24 +28,28 @@ class User < ApplicationRecord
     role == "admin" && admin_count == 1 ? %w[admin] : ROLES
   end
 
-  # The only way the app changes a role. Every change locks the admin rows first,
-  # so two demotions at once cannot both see another admin. In id order, so they
-  # cannot deadlock. NO KEY: an admin can still be given a comment or an issue.
-  # Returns the role the user had.
-  def change_role!(new_role)
+  # The only way the app changes a role. Changes take one shared lock, so they run
+  # one at a time and each sees what the one before it committed. Held until the
+  # transaction ends. Returns the role the user had.
+  def change_role!(new_role, by:)
     transaction do
-      admin_ids = User.where(role: "admin").order(:id).lock("FOR NO KEY UPDATE").pluck(:id)
-      # Reload under the lock: the role loaded earlier may be out of date.
-      lock!("FOR NO KEY UPDATE")
-      previous = role
-      self.role = new_role
-      validate!
-      if admin_ids == [ id ] && role != "admin"
-        errors.add(:role, "can't change: this is the only admin")
-        raise ActiveRecord::RecordInvalid, self
+      self.class.lease_connection.execute("SELECT pg_advisory_xact_lock(hashtext('users.role'))")
+      # Uncached: the request has already loaded these rows, possibly before a
+      # change that this one waited for.
+      User.uncached do
+        raise NotAllowed unless User.find(by.id).can?(:manage_users)
+
+        reload
+        previous = role
+        self.role = new_role
+        validate!
+        if previous == "admin" && role != "admin" && !User.where(role: "admin").where.not(id: id).exists?
+          errors.add(:role, "can't change: this is the only admin")
+          raise ActiveRecord::RecordInvalid, self
+        end
+        save!
+        previous
       end
-      save!
-      previous
     end
   end
 

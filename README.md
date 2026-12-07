@@ -49,7 +49,7 @@ Health checks sit outside the API and need no user: `GET /up` (Rails' built-in) 
 | create and edit issues | no | yes | yes |
 | create projects, change roles | no | no | yes |
 
-The API enforces this and answers 403; in the UI, buttons you cannot use are greyed out and say why when pressed. Roles are global, so one person has the same role in every project. Admins change them at `/admin/users`. There is always at least one admin: a role change locks the admin rows first, so two admins demoting each other at once cannot both succeed. A test calls every write route as a viewer, so a new endpoint without a check fails.
+The API enforces this and answers 403; in the UI, buttons you cannot use are greyed out and say why when pressed. Roles are global, so one person has the same role in every project. Admins change them at `/admin/users`. There is always at least one admin: role changes run one at a time and re-check who is asking, so two admins demoting each other at once cannot both succeed. A test calls every write route as a viewer, so a new endpoint without a check fails.
 
 ## Issue numbers
 

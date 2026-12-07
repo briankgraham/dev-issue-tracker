@@ -17,7 +17,6 @@ export default function UsersPage({ currentId }: { currentId: number }) {
   return (
     <>
       <PageHeading title="Users" />
-      <ErrorMessage error={users.error} onRetry={() => users.refetch()} />
       {!canManage ? (
         <p className="card empty">Only admins can manage users.</p>
       ) : (

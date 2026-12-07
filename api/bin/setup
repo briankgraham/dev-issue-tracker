@@ -22,6 +22,9 @@ FileUtils.chdir APP_ROOT do
 
   puts "\n== Preparing database =="
   system! "bin/rails db:prepare"
+  # A database that Compose created has no environment recorded, and db:reset
+  # refuses to run without one.
+  system! "bin/rails db:environment:set"
   system! "bin/rails db:reset" if ARGV.include?("--reset")
 
   puts "\n== Removing old logs and tempfiles =="

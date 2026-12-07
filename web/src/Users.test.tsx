@@ -101,3 +101,13 @@ test('anyone else gets no user table, and a blocked link that says why', async (
   fireEvent.click(blocked)
   expect(within(blocked.parentElement!).getByRole('status').textContent).toBe('Only admins can manage users.')
 })
+
+test('a failed reload of the users is reported once', async () => {
+  const { fetch, client } = open(1)
+  await screen.findByLabelText('Role of Vic')
+
+  fetch.mockImplementation(async () => json({ error: { code: 'internal_error', message: 'Something went wrong', details: {} } }, 500))
+  await client.invalidateQueries({ queryKey: ['users'] })
+
+  expect(await screen.findAllByRole('button', { name: 'Try again' })).toHaveLength(1)
+})

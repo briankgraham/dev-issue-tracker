@@ -15,7 +15,7 @@ module Api
     # Only the role can be changed.
     def update
       user = User.find(params[:id])
-      previous = user.change_role!(params.permit(:role)[:role])
+      previous = user.change_role!(params.permit(:role)[:role], by: current_user)
       logger.info("User #{current_user.id} changed the role of user #{user.id} from #{previous} to #{user.role}")
       render json: { user: user }
     end

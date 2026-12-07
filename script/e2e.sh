@@ -8,7 +8,10 @@ export APP_PORT=8090 DB_PUBLISHED_PORT=5434
 compose="docker compose -p issue-tracker-e2e"
 trap '$compose down --volumes' EXIT
 
-$compose up --build --detach --wait
+$compose up --build --detach --wait || {
+  $compose logs
+  exit 1
+}
 cd web && npx playwright test || {
   $compose logs app
   exit 1

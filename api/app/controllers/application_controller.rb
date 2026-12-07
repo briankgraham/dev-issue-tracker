@@ -9,6 +9,11 @@ class ApplicationController < ActionController::API
     render_error(:conflict, "conflict", "Someone else changed this since you opened it")
   end
 
+  # A permission lost while the request waited. require_permission catches the rest.
+  rescue_from User::NotAllowed do
+    render_forbidden
+  end
+
   # Declare above any record lookup, so a refused request loads nothing.
   def self.require_permission(permission, **options)
     before_action(-> { render_forbidden unless current_user.can?(permission) }, **options)

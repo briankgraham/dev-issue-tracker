@@ -656,7 +656,7 @@
       body: "i need you to follow best practice. dont assume its ok if its not common and what everyone does. this is a standard part of any api."
 
 - title: "A demoted admin can make themselves admin again"
-  status: open
+  status: done
   priority: high
   found: "2026-12-07T20:34:59Z"
   description: >-
@@ -665,7 +665,7 @@
     afterwards, even one restoring the sender's own admin role.
 
 - title: "Some secret parameters are no longer hidden in logs"
-  status: open
+  status: done
   priority: high
   found: "2026-12-07T20:34:59Z"
   description: >-
@@ -673,7 +673,7 @@
     filter that ignored case with one that does not, so API_KEY is now logged in clear text.
 
 - title: "db:reset fails after Compose creates the database"
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T20:34:59Z"
   description: >-
@@ -682,7 +682,7 @@
     db:reset still works.
 
 - title: "A valid demotion can be refused as the only admin"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T20:34:59Z"
   description: >-
@@ -709,7 +709,7 @@
     connection can hold a request thread far longer than 5 seconds.
 
 - title: "The Users page can show the same error twice"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T20:34:59Z"
   description: >-
@@ -717,7 +717,7 @@
     from the same users query.
 
 - title: "A browser test that cannot start the app loses the logs"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T20:34:59Z"
   description: >-

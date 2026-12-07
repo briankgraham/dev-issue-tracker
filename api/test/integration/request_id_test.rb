@@ -25,7 +25,7 @@ class RequestIdTest < ActionDispatch::IntegrationTest
   test "logs show the project key but still hide other keys" do
     filter = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
 
-    assert_equal({ "project_key" => "WEB", "api_key" => "[FILTERED]" },
-      filter.filter("project_key" => "WEB", "api_key" => "abc"))
+    assert_equal({ "project_key" => "WEB", "api_key" => "[FILTERED]", "API_KEY" => "[FILTERED]" },
+      filter.filter("project_key" => "WEB", "api_key" => "abc", "API_KEY" => "abc"))
   end
 end
