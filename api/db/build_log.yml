@@ -692,21 +692,27 @@
     The walkthrough already noted the refusal as something a retry fixes.
 
 - title: "A database timeout answers 500"
-  status: open
+  status: canceled
   priority: low
   found: "2026-12-07T20:34:59Z"
   description: >-
     Found in code review and reproduced. A lock wait that hits the timeout shows Something
     went wrong, as if the app had a bug. 503 may be the convention; check before changing.
+  comments:
+    - at: "2026-12-07T20:48:28Z"
+      body: "keep timeouts the same."
 
 - title: "A dropped database network can still hang requests"
-  status: open
+  status: canceled
   priority: medium
   found: "2026-12-07T20:34:59Z"
   description: >-
     Found in code review, not reproduced. Statement and lock timeouts are enforced by the
     server and the connect timeout only covers new connections, so a silently dropped open
     connection can hold a request thread far longer than 5 seconds.
+  comments:
+    - at: "2026-12-07T20:48:28Z"
+      body: "keep timeouts the same."
 
 - title: "The Users page can show the same error twice"
   status: done
