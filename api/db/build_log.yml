@@ -584,3 +584,14 @@
   comments:
     - at: "2026-12-07T19:58:52Z"
       body: "no its ok"
+
+- title: "Step 9: an admin page for users"
+  status: in_progress
+  priority: medium
+  found: "2026-12-07T19:59:31Z"
+  description: >-
+    Change roles from the app instead of by seeds or console. Design is proposed first and
+    built once agreed.
+  comments:
+    - at: "2026-12-07T19:59:31Z"
+      body: "start step 9"
