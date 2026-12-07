@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   namespace :api do
     get "health", to: "health#show"
-    resources :users, only: :index
+    resources :users, only: %i[index update], constraints: { id: /\d+/ }
 
     # Only well-formed keys reach a lookup: a NUL byte in one would be a 500.
     resources :projects, only: %i[index show create], param: :key, constraints: { key: Project::KEY_FORMAT_IN_URL } do

@@ -586,7 +586,7 @@
       body: "no its ok"
 
 - title: "Step 9: an admin page for users"
-  status: in_progress
+  status: done
   priority: medium
   found: "2026-12-07T19:59:31Z"
   description: >-
@@ -595,3 +595,36 @@
   comments:
     - at: "2026-12-07T19:59:31Z"
       body: "start step 9"
+    - at: "2026-12-07T20:01:51Z"
+      body: "no admins can open that page. im ok with permission updates. permissions should be controlled and loaded but sure, invalidate bad ones but a user should never be able to create a bad one from the UI. Lock admin rows in the transaction."
+
+- title: "The Users page made phones scroll sideways"
+  status: done
+  priority: medium
+  found: "2026-12-07T20:04:30Z"
+  description: >-
+    Found checking step 9 at 390px, Claude's code. A hidden heading escaped the scrolling
+    sidebar and widened the page. The blocked reason also wrapped into a tall column.
+
+- title: "How does the API handle many requests?"
+  status: done
+  priority: medium
+  found: "2026-12-07T20:01:51Z"
+  description: >-
+    Load tested a throwaway copy with 100k issues. No errors up to 500 at once, well past the
+    assumed 10 a second. Explained how Puma handles requests compared with Node, and how to scale.
+  comments:
+    - at: "2026-12-07T20:01:51Z"
+      body: "Also, how does our API handle a ton of requests? are we good for now?"
+    - at: "2026-12-07T20:06:24Z"
+      body: "i dont know how rails works so i want to understand how it handles request/response vs something i do know like node."
+    - at: "2026-12-07T20:07:56Z"
+      body: "so in general, how does one scale rails application apis"
+
+- title: "Three stuck queries stall every request"
+  status: open
+  priority: medium
+  found: "2026-12-07T20:07:30Z"
+  description: >-
+    Found load testing. There is no statement or lock timeout and one process has 3 threads, so
+    with 3 requests waiting on the database even the health check waits.

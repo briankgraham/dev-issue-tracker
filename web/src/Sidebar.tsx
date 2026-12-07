@@ -1,21 +1,32 @@
 import { NavLink } from 'react-router'
 import { ProjectIcon } from './Badges'
+import BlockedButton from './BlockedButton'
 import { useProjects } from './useProjects'
 
-export default function Sidebar() {
+export default function Sidebar({ canManageUsers }: { canManageUsers: boolean }) {
   const projects = useProjects()
 
   return (
-    <nav aria-label="Projects" className="sidebar">
-      <h2>Projects</h2>
-      {/* No alert here: the page beside it reports errors, and one is enough. */}
-      {projects.error && !projects.data && <p className="muted">Couldn't load projects.</p>}
-      {projects.data?.projects.map((project) => (
-        <NavLink key={project.id} to={`/projects/${project.key}`}>
-          <ProjectIcon project={project} />
-          {project.name}
-        </NavLink>
-      ))}
-    </nav>
+    <div className="sidebar">
+      <nav aria-label="Projects">
+        <h2>Projects</h2>
+        {/* No alert here: the page beside it reports errors, and one is enough. */}
+        {projects.error && !projects.data && <p className="muted">Couldn't load projects.</p>}
+        {projects.data?.projects.map((project) => (
+          <NavLink key={project.id} to={`/projects/${project.key}`}>
+            <ProjectIcon project={project} />
+            {project.name}
+          </NavLink>
+        ))}
+      </nav>
+      <nav aria-label="Admin">
+        <h2>Admin</h2>
+        {canManageUsers ? (
+          <NavLink to="/admin/users">Users</NavLink>
+        ) : (
+          <BlockedButton label="Users" reason="Only admins can manage users." />
+        )}
+      </nav>
+    </div>
   )
 }

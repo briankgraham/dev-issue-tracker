@@ -142,6 +142,16 @@ a:hover {
   border-right: 1px solid var(--line);
 }
 
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar nav + nav {
+  margin-top: 18px;
+}
+
 .sidebar h2 {
   padding: 0 10px 8px;
 }
@@ -832,9 +842,21 @@ dd {
     flex-direction: row;
     align-items: center;
     overflow-x: auto;
+    /* Keeps the hidden headings inside the scrolling bar, or they widen the page. */
+    position: relative;
     padding: 8px 10px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .sidebar nav + nav {
+    margin-top: 0;
+    margin-left: 8px;
   }
 
   .sidebar h2 {
@@ -848,6 +870,12 @@ dd {
   .tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
+  }
+
+  /* The reason on one line, so it does not make the bar tall. */
+  .sidebar .blocked {
+    flex: none;
+    white-space: nowrap;
   }
 
   .sidebar a,

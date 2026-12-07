@@ -11,6 +11,7 @@ import ProjectPage from './ProjectPage'
 import ProjectsPage from './ProjectsPage'
 import { SeenPath } from './seenPath'
 import Sidebar from './Sidebar'
+import UsersPage from './UsersPage'
 
 export default function App() {
   const users = useQuery({ queryKey: ['users'], queryFn: () => api<{ users: User[] }>('/users') })
@@ -69,7 +70,7 @@ export default function App() {
       </header>
       <div className="layout">
         {/* Only once there is a user: its request needs the identity header. */}
-        {current && <Sidebar />}
+        {current && <Sidebar canManageUsers={current.permissions.includes('manage_users')} />}
         <main id="main" ref={main} tabIndex={-1}>
         <ErrorMessage error={users.error} onRetry={() => users.refetch()} />
         {users.isPending && <p>Loading…</p>}
@@ -82,6 +83,7 @@ export default function App() {
               <Route path="/" element={<ProjectsPage />} />
               <Route path="/projects/:key" element={<ProjectPage />} />
               <Route path="/projects/:key/issues/:number" element={<IssuePage />} />
+              <Route path="/admin/users" element={<UsersPage currentId={current.id} />} />
               <Route path="*" element={<PageHeading title="Page not found" />} />
             </Routes>
           </CurrentUser>

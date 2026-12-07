@@ -2,7 +2,7 @@
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
-**Current state:** projects and issues can be listed, created and viewed, issues can be edited and listed by status, 25 a page, people can comment on them, and roles limit who may do what. The UI is dark mode only, plain CSS, works by keyboard and at phone width, and an issue's status can be changed without opening the edit form. It runs in Docker as one image.
+**Current state:** projects and issues can be listed, created and viewed, issues can be edited and listed by status, 25 a page, people can comment on them, and roles limit who may do what, changed by admins on a Users page. The UI is dark mode only, plain CSS, works by keyboard and at phone width, and an issue's status can be changed without opening the edit form. It runs in Docker as one image.
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 
@@ -27,7 +27,8 @@ Every log line of a request starts with that `request_id`.
 | Method and path | Purpose |
 |---|---|
 | `GET /api/health` | Can the app reach the database? |
-| `GET /api/users` | Users for the dropdown |
+| `GET /api/users` | Users, their permissions and the roles each may be given |
+| `PATCH /api/users/:id` | Change `role` (admins only) |
 | `GET /api/projects`, `GET /api/projects/:key` | Read projects |
 | `POST /api/projects` | Create from `key`, `name` (up to 100 characters) |
 | `GET /api/projects/:key/issues` | List, newest first; optional `status` and `page`. Adds `page`, `per_page` (25), `total` |
@@ -37,7 +38,7 @@ Every log line of a request starts with that `request_id`.
 | `GET /api/projects/:key/issues/:number/comments` | Comments, oldest first |
 | `POST /api/projects/:key/issues/:number/comments` | Comment with `body` (up to 10,000 characters) |
 
-Everything except health and users needs `X-User-Id`.
+Everything except health and reading users needs `X-User-Id`.
 
 ## Roles and permissions
 
@@ -45,9 +46,9 @@ Everything except health and users needs `X-User-Id`.
 |---|---|---|---|
 | read everything, comment | yes | yes | yes |
 | create and edit issues | no | yes | yes |
-| create projects | no | no | yes |
+| create projects, change roles | no | no | yes |
 
-The API enforces this and answers 403; in the UI, buttons you cannot use are greyed out and say why when pressed. Roles are global, so one person has the same role in every project. There is no screen for changing them yet. A test calls every write route as a viewer, so a new endpoint without a check fails.
+The API enforces this and answers 403; in the UI, buttons you cannot use are greyed out and say why when pressed. Roles are global, so one person has the same role in every project. Admins change them at `/admin/users`. There is always at least one admin: a role change locks the admin rows first, so two admins demoting each other at once cannot both succeed. A test calls every write route as a viewer, so a new endpoint without a check fails.
 
 ## Issue numbers
 
@@ -160,6 +161,14 @@ Pick **Vic Viewer** in the dropdown: the Edit and Create buttons are greyed out,
 curl -i -X PATCH -H 'X-User-Id: 4' -H 'Content-Type: application/json' \
   -d '{"status":"done","lock_version":0}' localhost:3000/api/projects/WEB/issues/1   # 403
 ```
+
+## Demo: change a role
+
+As **Ada Admin**, open **Users** and make Vic a member. Switch to Vic: the Edit buttons work. Switch back to restore the role.
+
+## Load
+
+On the Docker image with 100k issues (one process, 3 threads), the issue list serves 340 to 500 requests a second and 500 concurrent requests cause no errors. The assumed peak is 10 a second. There is no statement timeout, so 3 stuck queries stall every request. Details in `WALKTHROUGH.md`.
 
 ## Test it
 

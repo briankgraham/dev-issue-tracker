@@ -4,8 +4,16 @@ export const STATUSES = ['open', 'in_progress', 'done', 'canceled'] as const
 export const STATUS_LABELS = { open: 'Open', in_progress: 'In progress', done: 'Done', canceled: 'Canceled' }
 export const PRIORITY_LABELS = { low: 'Low', medium: 'Medium', high: 'High' }
 
-export type Permission = 'comment' | 'write_issues' | 'manage_projects'
-export type User = { id: number; name: string; role: string; permissions: Permission[] }
+export type Permission = 'comment' | 'write_issues' | 'manage_projects' | 'manage_users'
+export type User = {
+  id: number
+  name: string
+  email: string
+  role: string
+  permissions: Permission[]
+  // In the user list only: the roles the API will accept for this person.
+  assignable_roles: string[]
+}
 export type Project = { id: number; key: string; name: string }
 export type Issue = {
   id: number

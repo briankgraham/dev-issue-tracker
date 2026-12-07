@@ -10,7 +10,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
     expected = {
       @viewer => %i[comment],
       @member => %i[comment write_issues],
-      @admin => %i[comment write_issues manage_projects]
+      @admin => %i[comment write_issues manage_projects manage_users]
     }
 
     expected.each do |user, permissions|
@@ -83,7 +83,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
       path = route.path.spec.to_s.delete_suffix("(.:format)")
       next if !path.start_with?("/api/") || route.verb == "GET"
 
-      [ route.verb, path.gsub(/:\w*key/, "WEB").gsub(/:\w*number/, "1") ]
+      [ route.verb, path.gsub(/:\w*key/, "WEB").gsub(/:\w*number|:id\b/, "1") ]
     end
     allowed = [ [ "POST", "/api/projects/WEB/issues/1/comments" ] ]
     assert_operator writes.size, :>, allowed.size
@@ -97,7 +97,7 @@ class PermissionsTest < ActionDispatch::IntegrationTest
   test "the user list says what each user may do" do
     get "/api/users"
 
-    assert_equal [ %w[comment], %w[comment write_issues], %w[comment write_issues manage_projects] ],
+    assert_equal [ %w[comment], %w[comment write_issues], %w[comment write_issues manage_projects manage_users] ],
                  response.parsed_body["users"].pluck("permissions")
   end
 
