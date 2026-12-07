@@ -1,26 +1,52 @@
-import { useEffect, useState } from 'react'
-
-type Health = 'checking' | 'ok' | 'down'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link, Route, Routes } from 'react-router'
+import { api, getUserId, setUserId, type User } from './api'
+import ErrorMessage from './ErrorMessage'
+import IssuePage from './IssuePage'
+import ProjectPage from './ProjectPage'
+import ProjectsPage from './ProjectsPage'
 
 export default function App() {
-  const [health, setHealth] = useState<Health>('checking')
+  const users = useQuery({ queryKey: ['users'], queryFn: () => api<{ users: User[] }>('/users') })
+  const [chosenId, setChosenId] = useState(getUserId)
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    fetch('/api/health', { signal: controller.signal })
-      .then((response) => setHealth(response.ok ? 'ok' : 'down'))
-      .catch(() => {
-        if (!controller.signal.aborted) setHealth('down')
-      })
-
-    return () => controller.abort()
-  }, [])
+  const list = users.data?.users
+  // Fall back to the first user if none is stored or the stored one is gone.
+  const current = list?.find((user) => user.id === chosenId) ?? list?.[0]
+  // Stored during render so the pages below send the header on their first request.
+  if (current) setUserId(current.id)
 
   return (
-    <main>
-      <h1>Issue Tracker</h1>
-      <p role="status">API and database: {health}</p>
-    </main>
+    <>
+      <header>
+        <Link to="/">Issue Tracker</Link>
+        {current && (
+          <label>
+            Viewing as{' '}
+            <select value={current.id} onChange={(event) => setChosenId(Number(event.target.value))}>
+              {list?.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.name} ({user.role})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </header>
+      <main>
+        <ErrorMessage error={users.error} />
+        {users.isPending && <p>Loading…</p>}
+        {list?.length === 0 && <p>No users yet. Run the database seeds.</p>}
+        {current && (
+          <Routes>
+            <Route path="/" element={<ProjectsPage />} />
+            <Route path="/projects/:key" element={<ProjectPage />} />
+            <Route path="/projects/:key/issues/:number" element={<IssuePage />} />
+            <Route path="*" element={<p>Page not found.</p>} />
+          </Routes>
+        )}
+      </main>
+    </>
   )
 }

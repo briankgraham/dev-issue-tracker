@@ -1,0 +1,66 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
+import { api, type Project } from './api'
+import ErrorMessage from './ErrorMessage'
+
+export default function ProjectsPage() {
+  const projects = useQuery({
+    queryKey: ['projects'],
+    queryFn: () => api<{ projects: Project[] }>('/projects'),
+  })
+
+  return (
+    <>
+      <h1>Projects</h1>
+      <ErrorMessage error={projects.error} />
+      {projects.isPending && <p>Loading…</p>}
+      <ul>
+        {projects.data?.projects.map((project) => (
+          <li key={project.id}>
+            <Link to={`/projects/${project.key}`}>
+              {project.key}: {project.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <NewProjectForm />
+    </>
+  )
+}
+
+function NewProjectForm() {
+  const queryClient = useQueryClient()
+  const [key, setKey] = useState('')
+  const [name, setName] = useState('')
+
+  const create = useMutation({
+    mutationFn: () => api('/projects', { key, name }),
+    onSuccess: () => {
+      setKey('')
+      setName('')
+      return queryClient.invalidateQueries({ queryKey: ['projects'] })
+    },
+  })
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    create.mutate()
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <h2>New project</h2>
+      <label>
+        Key
+        <input value={key} onChange={(e) => setKey(e.target.value.toUpperCase())} maxLength={10} />
+      </label>
+      <label>
+        Name
+        <input value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <ErrorMessage error={create.error} />
+      <button disabled={create.isPending}>Create project</button>
+    </form>
+  )
+}

@@ -1,0 +1,53 @@
+export const PRIORITIES = ['low', 'medium', 'high'] as const
+
+export type User = { id: number; name: string; role: string }
+export type Project = { id: number; key: string; name: string }
+export type Issue = {
+  id: number
+  number: number
+  title: string
+  description: string
+  status: string
+  priority: (typeof PRIORITIES)[number]
+  assignee: { id: number; name: string } | null
+}
+
+export class ApiError extends Error {
+  status: number
+  details: Record<string, string[]>
+
+  constructor(status: number, message: string, details: Record<string, string[]> = {}) {
+    super(message)
+    this.status = status
+    this.details = details
+  }
+}
+
+// Mock identity. Per tab, so two tabs can act as two different users.
+const USER_KEY = 'userId'
+export const getUserId = () => Number(sessionStorage.getItem(USER_KEY)) || null
+export const setUserId = (id: number) => sessionStorage.setItem(USER_KEY, String(id))
+
+export async function api<T>(path: string, body?: object): Promise<T> {
+  const headers: Record<string, string> = {}
+  const userId = getUserId()
+  if (userId) headers['X-User-Id'] = String(userId)
+  if (body) headers['Content-Type'] = 'application/json'
+
+  const response = await fetch(`/api${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers,
+    body: body && JSON.stringify(body),
+  })
+  // A proxy or crashed server may answer with something that is not JSON.
+  const data = await response.json().catch(() => null)
+
+  if (!response.ok || !data) {
+    throw new ApiError(
+      response.status,
+      data?.error?.message ?? 'The server could not be reached',
+      data?.error?.details,
+    )
+  }
+  return data as T
+}
