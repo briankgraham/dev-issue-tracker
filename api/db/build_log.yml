@@ -876,7 +876,7 @@
       body: "i want us to continue UX improvments. One example is i see the viewiing as dropdown looks unstyled and lacks padding so text smashes."
 
 - title: "Issues cannot be searched across projects"
-  status: open
+  status: in_progress
   priority: medium
   found: "2026-12-07T21:49:24Z"
   description: >-
@@ -884,6 +884,10 @@
   comments:
     - at: "2026-12-07T21:49:24Z"
       body: "Also note in claude.md i want the ability to search issues globally."
+    - at: "2026-12-07T23:09:08Z"
+      body: "lets start the next step"
+    - at: "2026-12-07T23:09:53Z"
+      body: "search should also include autocomplete, does that change your design"
 
 - title: "Developers have no browsable API docs"
   status: open
