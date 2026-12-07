@@ -68,6 +68,21 @@ export class ApiError extends Error {
   }
 }
 
+// Longer than a healthy server ever takes: the database cancels a query after 5s.
+export const TIMEOUT_MS = 15_000
+
+// Not an ApiError: the server said nothing. A load can still be tried again by hand.
+export class TimeoutError extends Error {
+  // A write may have been saved with only the answer lost, so it must not read as a failure.
+  constructor(method: string) {
+    super(
+      method === 'GET'
+        ? 'The server took too long to answer'
+        : 'The server took too long to answer. Your change may still have been saved, so check before trying again.',
+    )
+  }
+}
+
 export const isConflict = (error: Error | null) => error instanceof ApiError && error.status === 409
 
 // Mock identity. Per tab, so two tabs can act as two different users.
@@ -85,15 +100,23 @@ export async function api<T>(
   if (userId) headers['X-User-Id'] = String(userId)
   if (body) headers['Content-Type'] = 'application/json'
 
+  // One limit for the whole exchange: the wait for an answer and the reading of it.
+  const signal = AbortSignal.timeout(TIMEOUT_MS)
+  // Whatever was waiting when the time ran out, say that it was the time.
+  const timedOut = (error: unknown) => {
+    throw signal.aborted ? new TimeoutError(method) : error
+  }
+
   const response = await fetch(`/api${path}`, {
     method,
     headers,
     body: body && JSON.stringify(body),
-  })
+    signal,
+  }).catch(timedOut)
   // A successful delete has nothing to send back.
   if (response.status === 204) return undefined as T
   // A proxy or crashed server may answer with something that is not JSON.
-  const data = await response.json().catch(() => null)
+  const data = await response.json().catch((error) => (signal.aborted ? timedOut(error) : null))
 
   if (!response.ok || !data) {
     throw new ApiError(

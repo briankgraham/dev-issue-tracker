@@ -947,3 +947,15 @@
   comments:
     - at: "2026-12-07T22:42:57Z"
       body: "1 - 3 build. also ensure loading indicators exist if anything requires some time from the API"
+
+- title: "A silent server leaves the page loading for ever"
+  status: done
+  priority: medium
+  found: "2026-12-07T22:56:52Z"
+  description: >-
+    Browser requests had no time limit. Claude pointed this out after adding the loading
+    indicators. They now give up after 15 seconds, and a save that times out says it may
+    still have gone through. Checked by pausing the app.
+  comments:
+    - at: "2026-12-07T22:56:52Z"
+      body: "add the timeout"
