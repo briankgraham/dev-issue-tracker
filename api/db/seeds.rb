@@ -1,9 +1,30 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Sample data for local use. Safe to run more than once.
+users = [
+  [ "Ada Admin", "ada@example.com", "admin" ],
+  [ "Mia Member", "mia@example.com", "member" ],
+  [ "Max Member", "max@example.com", "member" ],
+  [ "Vic Viewer", "vic@example.com", "viewer" ]
+].map do |name, email, role|
+  User.find_or_create_by!(email: email) { |user| user.assign_attributes(name: name, role: role) }
+end
+
+mia, max = users.values_at(1, 2)
+
+{
+  "WEB" => [ "Website", [
+    [ "Login button does nothing on Safari", "high", mia ],
+    [ "Add a dark mode", "low", nil ],
+    [ "Footer links are out of date", "medium", max ]
+  ] ],
+  "API" => [ "Public API", [
+    [ "Document the error format", "medium", nil ],
+    [ "Health check times out under load", "high", max ]
+  ] ]
+}.each do |key, (name, issues)|
+  project = Project.find_or_create_by!(key: key) { |p| p.name = name }
+  next if project.issues.exists?
+
+  issues.each do |title, priority, assignee|
+    project.issues.create!(title: title, priority: priority, assignee: assignee)
+  end
+end

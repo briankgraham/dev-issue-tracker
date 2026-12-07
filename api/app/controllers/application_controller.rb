@@ -1,2 +1,37 @@
 class ApplicationController < ActionController::API
+  before_action :require_current_user
+
+  rescue_from ActiveRecord::RecordInvalid do |error|
+    render_validation_error(error.record.errors.to_hash)
+  end
+
+  private
+    # Mock identity: the client says who it is. Only for local use, so it works
+    # only when MOCK_AUTH=true. Real auth would replace this one method.
+    def current_user
+      return @current_user if defined?(@current_user)
+
+      id = request.headers["X-User-Id"].to_s
+      @current_user = (User.find_by(id: id) if mock_auth? && id.match?(/\A\d+\z/))
+    end
+
+    def mock_auth?
+      ENV["MOCK_AUTH"] == "true"
+    end
+
+    def require_current_user
+      render_unauthorized unless current_user
+    end
+
+    def render_unauthorized
+      render_error(:unauthorized, "unauthorized", "Sign in required")
+    end
+
+    def render_validation_error(details)
+      render_error(:unprocessable_content, "validation_failed", "Validation failed", details)
+    end
+
+    def render_error(status, code, message, details = {})
+      render json: JsonErrors.payload(code, message, details), status: status
+    end
 end
