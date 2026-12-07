@@ -862,3 +862,46 @@
   comments:
     - at: "2026-12-07T21:34:47Z"
       body: "can we hot reload the docker rebuild flow"
+
+- title: "Dropdown text is crammed against the arrow"
+  status: done
+  priority: medium
+  found: "2026-12-07T21:49:24Z"
+  description: >-
+    The browser's own arrow sat against the right border of "Viewing as" and every other
+    dropdown. They now draw their own arrow with room around it. Checked in a browser at
+    full and phone width.
+  comments:
+    - at: "2026-12-07T21:49:24Z"
+      body: "i want us to continue UX improvments. One example is i see the viewiing as dropdown looks unstyled and lacks padding so text smashes."
+
+- title: "Issues cannot be searched across projects"
+  status: open
+  priority: medium
+  found: "2026-12-07T21:49:24Z"
+  description: >-
+    The only way to find an issue is to page through its project. Planned as step 12.
+  comments:
+    - at: "2026-12-07T21:49:24Z"
+      body: "Also note in claude.md i want the ability to search issues globally."
+
+- title: "Developers have no browsable API docs"
+  status: open
+  priority: medium
+  found: "2026-12-07T22:03:59Z"
+  description: >-
+    The API is only described by a table in the README, which had also missed the delete,
+    unarchive and history routes (now added). Swagger is planned as step 13.
+  comments:
+    - at: "2026-12-07T22:03:59Z"
+      body: "Next, i want a step in claudemd to support swagger for development and help devs understand whats available."
+
+- title: "The database indexes have not had a full review"
+  status: open
+  priority: medium
+  found: "2026-12-07T22:11:40Z"
+  description: >-
+    Plans have been measured for the issue list only. Planned as step 14.
+  comments:
+    - at: "2026-12-07T22:11:40Z"
+      body: "Also, make a step to review our DB indexes and make sure we are good."

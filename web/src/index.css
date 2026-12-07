@@ -269,6 +269,28 @@ textarea {
   resize: vertical;
 }
 
+/* The built-in arrow sits against the border and padding does not move it, so draw our own. */
+select {
+  appearance: none;
+  padding-right: 34px;
+  background: var(--field)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a2a6b2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+select:disabled {
+  cursor: default;
+}
+
+/* High contrast modes drop background images, which would leave no arrow. */
+@media (forced-colors: active) {
+  select {
+    appearance: auto;
+  }
+}
+
 input:read-only,
 textarea:read-only,
 select:disabled {

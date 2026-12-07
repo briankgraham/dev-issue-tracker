@@ -49,10 +49,13 @@ Every log line of a request starts with that `request_id`.
 | `PATCH /api/users/:id` | Change `role` (admins only) |
 | `GET /api/projects`, `GET /api/projects/:key` | Read projects |
 | `POST /api/projects` | Create from `key`, `name` (up to 100 characters) |
-| `GET /api/projects/:key/issues` | List, newest first; optional `status` and `page`. Adds `page`, `per_page` (25), `total`, and `counts` per status for the whole project |
+| `GET /api/projects/:key/issues` | List, newest first; optional `status` (`archived` is admins only) and `page`. Adds `page`, `per_page` (25), `total`, and `counts` per status for the whole project |
 | `GET /api/projects/:key/issues/:number` | Read one issue |
 | `POST /api/projects/:key/issues` | Create from `title` (up to 200 characters), `description` (up to 20,000), `priority` |
 | `PATCH /api/projects/:key/issues/:number` | Change `title`, `description`, `priority`, `status`, `assignee_id`; needs `lock_version` |
+| `DELETE /api/projects/:key/issues/:number` | Archive an issue (admins only); 204 |
+| `POST /api/projects/:key/issues/:number/unarchive` | Bring it back (admins only) |
+| `GET /api/projects/:key/issues/:number/history` | Who changed what and when (admins only) |
 | `GET /api/projects/:key/issues/:number/comments` | Comments, oldest first |
 | `POST /api/projects/:key/issues/:number/comments` | Comment with `body` (up to 10,000 characters) |
 | `DELETE /api/projects/:key/issues/:number/comments/:id` | Delete a comment (admins only); 204 |
@@ -67,7 +70,7 @@ Health checks sit outside the API and need no user: `GET /up` (Rails' built-in) 
 |---|---|---|---|
 | read everything, comment | yes | yes | yes |
 | create and edit issues | no | yes | yes |
-| create projects, change roles, delete comments | no | no | yes |
+| create projects, change roles, delete comments, archive and restore issues, see history | no | no | yes |
 
 The API enforces this and answers 403; in the UI, buttons you cannot use are greyed out and say why when pressed. Roles are global, so one person has the same role in every project. Admins change them at `/admin/users`. There is always at least one admin: role changes run one at a time and re-check who is asking, so two admins demoting each other at once cannot both succeed. A test calls every write route as a viewer, so a new endpoint without a check fails.
 
