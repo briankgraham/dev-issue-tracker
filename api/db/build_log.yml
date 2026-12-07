@@ -375,6 +375,8 @@
   comments:
     - at: "2026-12-07T19:18:48Z"
       body: "i want this in the walkthrough so i can explain later. but yes i understand. make sure we walkthrough offset pagination and its cost. Does postgres improve on this or do we need elasticsearch?"
+    - at: "2026-12-07T19:29:03Z"
+      body: "ok ensure thats in the walkthrough but whats the cost of doing a late join or keyset"
 
 - title: Step 6 had not been reviewed
   status: done
