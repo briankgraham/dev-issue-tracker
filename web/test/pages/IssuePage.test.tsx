@@ -33,6 +33,6 @@ test('Edit waits for a status save, so it cannot conflict with it', async () => 
   expect(screen.queryByLabelText('Title')).toBeNull()
 
   release()
-  await screen.findByText('Status changed to Done.')
+  await screen.findByText('Status changed to Resolved.')
   await waitFor(() => expect(button('Edit').getAttribute('aria-disabled')).toBeNull())
 })

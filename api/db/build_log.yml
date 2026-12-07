@@ -835,3 +835,15 @@
   comments:
     - at: "2026-12-07T21:26:53Z"
       body: "i dont like our react web directory. its flat and as it grows it will be painful. tests should be in their own dir. ideally isolated to the same dir name of the app counterpart."
+
+- title: "The project page does not look the way Brian wants"
+  status: done
+  priority: medium
+  found: "2026-12-07T21:29:39Z"
+  description: >-
+    Brian gave a screenshot to follow. The project page now has a count card for Open,
+    In progress and Resolved, and a card per issue; the app is named DevTrack. Tabs, New
+    issue, paging and the sidebar were kept. Checked in a browser at full and phone width.
+  comments:
+    - at: "2026-12-07T21:29:39Z"
+      body: "ok - this is now what i want the project view to look like"

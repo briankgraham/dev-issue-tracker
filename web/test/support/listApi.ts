@@ -20,7 +20,7 @@ export function open(path: string, saved: Promise<void> = Promise.resolve()) {
       const page = Number(query.get('page') ?? 1)
       const total = (query.get('status') ?? 'open') === 'open' ? 30 : 0
       const issue = { id: page, number: page, title: `On page ${page}`, status: 'open', priority: 'low', assignee: null }
-      return json({ issues: total && page <= 2 ? [issue] : [], page, per_page: 25, total })
+      return json({ issues: total && page <= 2 ? [issue] : [], page, per_page: 25, total, counts: { open: 30, in_progress: 5, done: 0, canceled: 0 } })
     }),
   )
   renderAt(path)

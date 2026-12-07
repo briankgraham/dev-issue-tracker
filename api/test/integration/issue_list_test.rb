@@ -25,6 +25,16 @@ class IssueListTest < ActionDispatch::IntegrationTest
     assert_equal [ [], 1, 25, 0 ], list(status: "canceled")
   end
 
+  test "counts every status in the project, whatever the filter or page" do
+    2.times { @project.issues.create!(title: "Bug") }
+    @project.issues.create!(title: "Bug", status: "done")
+    create_project(key: "API").issues.create!(title: "Elsewhere")
+
+    list(status: "done", page: 2)
+
+    assert_equal({ "open" => 2, "in_progress" => 0, "done" => 1, "canceled" => 0 }, response.parsed_body["counts"])
+  end
+
   test "refuses an unknown status or a malformed page" do
     [ "status=closed", "status=", "status[]=open", "page=0", "page=-1", "page=2abc", "page=", "page[]=1", "page=#{10**30}" ].each do |query|
       get "/api/projects/WEB/issues?#{query}", headers: @headers

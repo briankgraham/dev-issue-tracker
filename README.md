@@ -1,4 +1,4 @@
-# Issue Tracker
+# DevTrack
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
@@ -49,7 +49,7 @@ Every log line of a request starts with that `request_id`.
 | `PATCH /api/users/:id` | Change `role` (admins only) |
 | `GET /api/projects`, `GET /api/projects/:key` | Read projects |
 | `POST /api/projects` | Create from `key`, `name` (up to 100 characters) |
-| `GET /api/projects/:key/issues` | List, newest first; optional `status` and `page`. Adds `page`, `per_page` (25), `total` |
+| `GET /api/projects/:key/issues` | List, newest first; optional `status` and `page`. Adds `page`, `per_page` (25), `total`, and `counts` per status for the whole project |
 | `GET /api/projects/:key/issues/:number` | Read one issue |
 | `POST /api/projects/:key/issues` | Create from `title` (up to 200 characters), `description` (up to 20,000), `priority` |
 | `PATCH /api/projects/:key/issues/:number` | Change `title`, `description`, `priority`, `status`, `assignee_id`; needs `lock_version` |

@@ -17,6 +17,8 @@ module Api
       errors[:page] = [ "must be a whole number from 1" ] unless page.match?(PAGE_FORMAT)
       return render_validation_error(errors) if errors.any?
 
+      # One grouped query gives the summary cards and this list's total.
+      counts = Issue::STATUSES.index_with(0).merge(@project.issues.group(:status).count)
       issues = @project.issues
       issues = issues.where(status: status) if status
       page = page.to_i
@@ -25,7 +27,8 @@ module Api
         issues: issues.includes(:assignee).order(number: :desc).limit(PER_PAGE).offset((page - 1) * PER_PAGE),
         page: page,
         per_page: PER_PAGE,
-        total: issues.count
+        total: status ? counts[status] : counts.values.sum,
+        counts: counts
       }
     end
 

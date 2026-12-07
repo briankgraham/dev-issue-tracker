@@ -40,14 +40,12 @@ begin
     numbers = all.select(:number).order(number: :desc).limit(25).offset((number - 1) * 25)
     all.where(number: numbers).order(number: :desc).to_sql
   end
-  count = ->(scope) { scope.select("COUNT(*)").to_sql }
   queries = {
     "All, page 1" => page.(all, 1),
     "All, last page (800)" => page.(all, 800),
-    "All, count" => count.(all),
+    "Counts by status" => all.group(:status).select(:status, "COUNT(*)").to_sql,
     "In progress, page 1" => page.(in_progress, 1),
-    "In progress, last page" => page.(in_progress, (in_progress.count / 25.0).ceil),
-    "In progress, count" => count.(in_progress)
+    "In progress, last page" => page.(in_progress, (in_progress.count / 25.0).ceil)
   }
 
   explain = ->(sql) { db.select_values("EXPLAIN (ANALYZE, BUFFERS, COSTS OFF) #{sql}") }

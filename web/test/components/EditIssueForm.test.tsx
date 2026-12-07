@@ -57,7 +57,7 @@ test('a conflict keeps the draft, shows the newer values and can be overridden',
 
   expect(await screen.findByText('Someone else changed this')).toBeDefined()
   expect(screen.getByDisplayValue('My title')).toBeDefined()
-  expect(screen.getByRole('region', { name: 'Current values' }).textContent).toContain('Done')
+  expect(screen.getByRole('region', { name: 'Current values' }).textContent).toContain('Resolved')
   // A field left alone now shows the other person's value.
   expect(screen.getByLabelText<HTMLSelectElement>('Status').value).toBe('done')
   // The refetch did not move the form on to the newer version.

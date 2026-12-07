@@ -21,9 +21,9 @@ test('paging keeps the status, and changing status starts at page 1', async () =
 
   fireEvent.click(await screen.findByRole('link', { name: 'Next' }))
   expect(await screen.findByText('On page 2')).toBeDefined()
-  fireEvent.click(link('Done'))
+  fireEvent.click(link('Resolved'))
 
-  expect(await screen.findByText('No issues with status “Done”.')).toBeDefined()
+  expect(await screen.findByText('No issues with status “Resolved”.')).toBeDefined()
   expect(requests.slice(1)).toEqual([
     '/api/projects/WEB/issues?status=open&page=2',
     '/api/projects/WEB/issues?status=done',
@@ -45,7 +45,7 @@ test('the old rows stay while the next page loads', async () => {
 
   fireEvent.click(link('Next'))
 
-  await waitFor(() => expect(screen.getByRole('table').parentElement?.getAttribute('aria-busy')).toBe('true'))
+  await waitFor(() => expect(screen.getByRole('list', { name: 'Recent issues' }).getAttribute('aria-busy')).toBe('true'))
   expect(screen.getByText('On page 1')).toBeDefined()
   release()
   expect(await screen.findByText('On page 2')).toBeDefined()
@@ -56,10 +56,22 @@ test('an old row opened while paging leads back to its own page', async () => {
   await screen.findByText('On page 1')
   held(server)
   fireEvent.click(link('Next'))
-  await waitFor(() => expect(screen.getByRole('table').parentElement?.getAttribute('aria-busy')).toBe('true'))
+  await waitFor(() => expect(screen.getByRole('list', { name: 'Recent issues' }).getAttribute('aria-busy')).toBe('true'))
 
   fireEvent.click(link('On page 1'))
   await heading('Bug')
 
   expect(link('WEB').getAttribute('href')).toBe('/projects/WEB')
+})
+
+test('the summary shows the project\'s counts and keeps them while another tab loads', async () => {
+  open('/projects/WEB')
+  const summary = () => screen.getByLabelText('Issues by status').textContent
+  await screen.findByText('On page 1')
+  expect(summary()).toBe('Open30In progress5Resolved0')
+
+  fireEvent.click(link('Resolved'))
+
+  // Before the new tab has answered.
+  expect(summary()).toBe('Open30In progress5Resolved0')
 })

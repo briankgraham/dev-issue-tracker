@@ -1,7 +1,7 @@
 export const PRIORITIES = ['low', 'medium', 'high'] as const
 export const STATUSES = ['open', 'in_progress', 'done', 'canceled'] as const
 
-export const STATUS_LABELS = { open: 'Open', in_progress: 'In progress', done: 'Done', canceled: 'Canceled' }
+export const STATUS_LABELS = { open: 'Open', in_progress: 'In progress', done: 'Resolved', canceled: 'Canceled' }
 export const PRIORITY_LABELS = { low: 'Low', medium: 'Medium', high: 'High' }
 
 export type Permission = 'comment' | 'delete_comments' | 'write_issues' | 'manage_projects' | 'manage_users'
@@ -26,7 +26,8 @@ export type Issue = {
   lock_version: number
 }
 
-export type IssueList = { issues: Issue[]; page: number; per_page: number; total: number }
+export type StatusCounts = Record<Issue['status'], number>
+export type IssueList = { issues: Issue[]; page: number; per_page: number; total: number; counts: StatusCounts }
 
 export type Comment = {
   id: number

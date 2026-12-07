@@ -6,7 +6,7 @@ import { open } from '../support/trackerApi'
 test('focus and the tab title follow you to a new page, but not on first load or a filter', async () => {
   open('/projects/WEB')
   const first = await heading('Website')
-  expect(document.title).toBe('Website · Issue Tracker')
+  expect(document.title).toBe('Website · DevTrack')
   expect(document.activeElement).toBe(document.body)
 
   fireEvent.click(link('Open'))
@@ -17,7 +17,7 @@ test('focus and the tab title follow you to a new page, but not on first load or
   fireEvent.click(link('On page 1'))
   const issueHeading = await heading('Bug')
   await waitFor(() => expect(document.activeElement).toBe(issueHeading))
-  expect(document.title).toBe('WEB-1 Bug · Issue Tracker')
+  expect(document.title).toBe('WEB-1 Bug · DevTrack')
 
   // Switching user rebuilds the page; focus must stay with the dropdown.
   const viewer = screen.getByLabelText('Viewing as')

@@ -46,12 +46,15 @@ export default function App() {
       </a>
       <header className="topbar">
         <Link to="/" className="brand">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
-            <rect x="2" y="2" width="20" height="20" rx="6" />
-            <path d="M7 12.5l3.2 3.2L17 9" />
+          {/* A bug on a tile. */}
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="8" />
+            <path d="M12.5 12a3.5 3.5 0 0 1 7 0M11 13h10v5a5 5 0 0 1-10 0zM16 14v9M11 16H7.5M21 16h3.5M11.5 20.5L8.5 23M20.5 20.5l3 2.5M12.5 10l-2-2M19.5 10l2-2" />
           </svg>
-          Issue Tracker
+          DevTrack
         </Link>
+        {/* True while identity is mocked; remove it with the "Viewing as" list. */}
+        <span className="workspace">Demo workspace</span>
         {current && (
           <div className="viewer">
             <label>

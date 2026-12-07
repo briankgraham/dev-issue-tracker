@@ -67,7 +67,7 @@ test('a create that finishes after you leave does not bring you back', async () 
   const requests = open('/projects/WEB?status=done', new Promise<void>((resolve) => (finish = resolve)))
   await create()
 
-  fireEvent.click(screen.getByRole('link', { name: 'Issue Tracker' }))
+  fireEvent.click(screen.getByRole('link', { name: 'DevTrack' }))
   expect(await screen.findByRole('heading', { name: 'Projects', level: 1 })).toBeDefined()
   finish()
   await new Promise((resolve) => setTimeout(resolve, 20))

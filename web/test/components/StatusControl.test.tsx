@@ -12,7 +12,7 @@ test('status changes from the details panel, and only on Update', async () => {
   expect(server.sent).toEqual([])
   fireEvent.click(button('Update'))
 
-  expect(await screen.findByText('Status changed to Done.')).toBeDefined()
+  expect(await screen.findByText('Status changed to Resolved.')).toBeDefined()
   expect(server.sent).toEqual([{ status: 'done', lock_version: 0 }])
   expect(select.value).toBe('done')
   expect(screen.queryByRole('button', { name: 'Update' })).toBeNull()
@@ -41,6 +41,6 @@ test('a slow status save leaves focus where you have moved to', async () => {
 
   release()
 
-  await screen.findByText('Status changed to Done.')
+  await screen.findByText('Status changed to Resolved.')
   expect(document.activeElement).toBe(comment)
 })

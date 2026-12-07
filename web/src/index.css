@@ -1,19 +1,20 @@
 /* Dark only. Every colour is named here once; rules below use the names. */
 :root {
   color-scheme: dark; /* native controls, scrollbars and menus match */
-  --bg: #0e1116;
-  --bar: #12161d;
-  --surface: #171c25;
-  --raised: #222936;
-  --field: #0f131a;
-  --line: #2a313d;
-  --line-strong: #606d87;
+  --bg: #18191e;
+  --bar: #1d1e24;
+  --surface: #272a33;
+  --raised: #323642;
+  --field: #141519;
+  --line: #353945;
+  --line-strong: #737a90;
   --text: #e6e9ef;
-  --muted: #9aa4b5;
+  --muted: #a2a6b2;
   --accent: #579dff;
   --accent-hover: #85b8ff;
   --on-accent: #071120;
-  --active: #1d2a40;
+  --brand: #6366e8;
+  --active: #323650;
 
   font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg);
@@ -91,9 +92,9 @@ a:hover {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   color: var(--text);
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -102,15 +103,24 @@ a:hover {
 }
 
 .brand rect {
-  fill: var(--accent);
+  fill: var(--brand);
 }
 
 .brand path {
   fill: none;
-  stroke: var(--on-accent);
-  stroke-width: 2.6;
+  stroke: #fff;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.workspace {
+  margin-left: auto;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #1f3327;
+  color: #6fd383;
+  font-weight: 500;
 }
 
 .viewer {
@@ -521,11 +531,6 @@ tbody tr:hover {
   background: var(--raised);
 }
 
-/* The rows on screen are being replaced. */
-.table-card[aria-busy='true'] {
-  opacity: 0.6;
-}
-
 .table-card {
   container-type: inline-size;
 }
@@ -571,12 +576,7 @@ tbody tr:hover {
   }
 }
 
-td a {
-  color: var(--text);
-  font-weight: 500;
-}
-
-/* Titles wrap between words; only a very long word is broken. */
+/* Names wrap between words; only a very long word is broken. */
 td.title {
   min-width: 14rem;
 }
@@ -585,6 +585,103 @@ td.title {
   color: var(--muted);
   font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace;
   white-space: nowrap;
+}
+
+/* Project page: counts, then a card per issue */
+
+.section-title {
+  font-size: 20px;
+}
+
+.tile {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary dt {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.summary dd {
+  margin-top: 8px;
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.issue-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The rows on screen are being replaced. */
+.issue-cards[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+/* Key and status share the first line; title and priority take one each. */
+.issue-cards li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+}
+
+.issue-cards li:hover {
+  background: var(--raised);
+}
+
+.issue-cards .issue-key {
+  font: inherit;
+}
+
+/* Plain coloured text here, not a filled badge. */
+.issue-cards .badge {
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.issue-cards a {
+  grid-column: 1 / -1;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.issue-cards a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+/* The ring goes round the card, which is what gets clicked. */
+.issue-cards a:focus-visible {
+  outline: none;
+}
+
+.issue-cards a:focus-visible::after {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
+
+.issue-cards li > :last-child {
+  grid-column: 1 / -1;
 }
 
 /* Project list */
@@ -772,12 +869,12 @@ button.danger:hover {
 }
 
 .status-open {
-  background: #2b3342;
-  color: #cdd5e3;
+  background: #3d2226;
+  color: #f58a8a;
 }
 
 .status-in_progress {
-  background: #14325c;
+  background: #172f52;
   color: #9cc7ff;
 }
 
@@ -923,6 +1020,10 @@ button.danger:hover {
 
   main {
     padding: 20px 16px;
+  }
+
+  .summary {
+    gap: 8px;
   }
 }
 

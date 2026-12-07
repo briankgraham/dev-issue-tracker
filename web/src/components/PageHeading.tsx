@@ -10,7 +10,7 @@ export default function PageHeading({ title, children = title }: { title: string
   const seenRef = useContext(SeenPath)
 
   useEffect(() => {
-    document.title = `${title} · Issue Tracker`
+    document.title = `${title} · DevTrack`
   }, [title])
 
   useEffect(() => {

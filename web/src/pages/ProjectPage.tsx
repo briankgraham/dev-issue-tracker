@@ -1,14 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { api, STATUS_LABELS, type Issue, type IssueList, type Project } from '../services/api'
-import { Assignee, Priority, StatusBadge } from '../components/Badges'
+import { api, STATUS_LABELS, type Issue, type IssueList, type Project, type StatusCounts } from '../services/api'
 import { useCan } from '../context/currentUser'
 import BlockedButton from '../components/BlockedButton'
 import ErrorMessage from '../components/ErrorMessage'
+import IssueCards from '../components/IssueCards'
 import { Pager, StatusTabs } from '../components/IssueListControls'
 import { listSearch } from '../utils/listSearch'
 import NewIssue from '../components/NewIssue'
 import PageHeading from '../components/PageHeading'
+import StatusSummary from '../components/StatusSummary'
 
 export default function ProjectPage() {
   const { key = '' } = useParams()
@@ -34,6 +36,11 @@ export default function ProjectPage() {
       previous?.queryKey[1] === key && previous.queryKey[4] === status ? rows : undefined,
   })
 
+  // The counts are the project's, not the tab's: keep the last ones while another tab loads.
+  const [seen, setSeen] = useState<{ key: string; counts: StatusCounts }>()
+  const counts = issues.data?.counts
+  if (counts && (seen?.key !== key || seen.counts !== counts)) setSeen({ key, counts })
+
   // A failed refetch must not replace the page: that would discard a half-typed issue.
   if (!project.data) {
     if (!project.error) return <p>Loading…</p>
@@ -51,7 +58,12 @@ export default function ProjectPage() {
         <Link to="/">Projects</Link> / {key}
       </div>
       <PageHeading title={project.data.project.name} />
+      <p className="muted">Your team's issue tracking workspace</p>
       <ErrorMessage error={project.error} onRetry={() => project.refetch()} />
+      <StatusSummary counts={seen?.key === key ? seen.counts : undefined} />
+      <h2 id="issues-heading" className="section-title">
+        Recent issues
+      </h2>
       {canWrite ? (
         // Keyed so a half-typed issue never carries over to another project.
         <NewIssue
@@ -70,43 +82,12 @@ export default function ProjectPage() {
       {issues.isLoading && <p>Loading…</p>}
       {issues.data?.issues.length === 0 && <p className="card empty">{emptyText(status, issues.data.total)}</p>}
       {!!issues.data?.issues.length && (
-        <div className="card table-card" aria-busy={issues.isPlaceholderData}>
-          <table role="table">
-            <thead role="rowgroup">
-              <tr role="row">
-                <th role="columnheader">Issue</th>
-                <th role="columnheader">Title</th>
-                <th role="columnheader">Status</th>
-                <th role="columnheader">Priority</th>
-                <th role="columnheader">Assignee</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {issues.data.issues.map((issue) => (
-                <tr role="row" key={issue.id}>
-                  <td role="cell" className="issue-key">
-                    {key}-{issue.number}
-                  </td>
-                  <td role="cell" className="title">
-                    {/* The issue's breadcrumb returns to this tab and page. */}
-                    <Link to={`/projects/${key}/issues/${issue.number}`} state={{ list: listSearch(status, String(issues.data.page)) }}>
-                      {issue.title}
-                    </Link>
-                  </td>
-                  <td role="cell">
-                    <StatusBadge status={issue.status} />
-                  </td>
-                  <td role="cell">
-                    <Priority priority={issue.priority} />
-                  </td>
-                  <td role="cell">
-                    <Assignee user={issue.assignee} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <IssueCards
+          projectKey={key}
+          issues={issues.data.issues}
+          search={listSearch(status, String(issues.data.page))}
+          busy={issues.isPlaceholderData}
+        />
       )}
       {!!issues.data?.total && (
         <Pager status={status} page={issues.data.page} perPage={issues.data.per_page} total={issues.data.total} />
