@@ -6,6 +6,25 @@ A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and 
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 
+## Settings
+
+Everything the app reads from the environment. Development needs only `MOCK_AUTH`.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `MOCK_AUTH` | off | `true` lets the client say who it is. Local use only |
+| `DATABASE_URL` | none | the database, in production |
+| `SECRET_KEY_BASE` | none | Rails refuses to start in production without it |
+| `APP_HOSTS` | any | host names the production app answers to, comma separated |
+| `FORCE_SSL` | on | `false` turns off the HTTPS redirect in production |
+| `DB_HOST`, `DB_PORT` | `localhost`, `5433` | the database, in development and test |
+| `DB_STATEMENT_TIMEOUT`, `DB_LOCK_TIMEOUT` | `5s`, `3s` | longest query and lock wait; `0` for none |
+| `DB_METADATA_TABLE` | `true` | `false` only in Compose (see `config/database.yml`) |
+| `RAILS_MAX_THREADS` | `3` | request threads, and database connections |
+| `PORT` | `3000` | where Puma listens |
+| `RAILS_LOG_LEVEL` | `info` | production log level |
+| `APP_PORT`, `DB_PUBLISHED_PORT` | `8080`, `5433` | ports Compose publishes on this machine |
+
 ## Architecture
 
 ```

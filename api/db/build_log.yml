@@ -743,7 +743,7 @@
       body: "Ruby is written down in two places, so they can drift apart. That's a weak spot worth naming before an interviewer does. - should be fixed."
 
 - title: "The local app accepts requests for any host name"
-  status: open
+  status: done
   priority: high
   found: "2026-12-07T20:54:09Z"
   description: >-
@@ -752,7 +752,7 @@
     could point its own name at this machine and act as an admin (DNS rebinding).
 
 - title: "Settings are repeated across configuration files"
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T20:54:09Z"
   description: >-
@@ -764,22 +764,34 @@
       body: "ok so next - review this. is this as simple, patternized, consistent, and follow best practices for the most part? like one example - u had two versions of something. why? was it hardcoded? that seems bad."
 
 - title: "Settings from the environment are not listed anywhere"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T20:54:09Z"
   description: >-
     The README mentions MOCK_AUTH and none of the other variables the app reads.
 
 - title: "Leftover generator files in the configuration"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T20:54:09Z"
   description: >-
     Placeholder and unused entries from the Rails and Vite generators were kept.
 
 - title: "Readiness checks fill the production log"
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T20:54:09Z"
   description: >-
     Only /up is silenced; every /ready probe is logged.
+
+- title: "The test run could hang for ever"
+  status: done
+  priority: medium
+  found: "2026-12-07T21:17:22Z"
+  description: >-
+    Claude lowered the database pool to 3 and ran every check in one command without time
+    limits. A test with five threads waiting on each other never finished. Tests now have
+    their own pool, and waits between threads fail after 10 seconds.
+  comments:
+    - at: "2026-12-07T21:17:22Z"
+      body: "ur last commands took forever. stopped working."
