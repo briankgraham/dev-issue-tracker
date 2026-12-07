@@ -73,9 +73,9 @@ The author is the current user; the request cannot choose one. Comments cannot b
 
 ## Lists and indexes
 
-The API filters and pages; the tab and page are in the URL. The status filter uses an index on `(project_id, status, number)`. On 20,000 issues in a project, counting the in-progress ones went from 2.3 ms to 0.16 ms, and their last page from 3.2 ms to 0.36 ms.
+The API filters and pages; the tab and page are in the URL. The status filter uses an index on `(project_id, status, number)`. On 20,000 issues in a project, counting the in-progress ones went from 5.7 ms to 0.1 ms, and their last page from 8 ms to 1 ms.
 
-Offset pagination keeps page numbers, but page 800 takes about 21 ms against 0.03 ms for page 1. Keyset pagination would fix that and lose jumping to a page. Comments are not paginated.
+Offset pagination keeps page numbers, but page 800 takes about 24 ms against 0.03 ms for page 1. Keyset pagination would fix that and lose jumping to a page. Comments are not paginated.
 
 ## Run it
 
@@ -120,7 +120,7 @@ It creates 20 issues at once and prints their numbers. This adds real rows to th
 cd api && mise exec -- bin/rails runner script/query_plans.rb
 ```
 
-It adds 100k issues to the development database inside a transaction, prints the plans without and with the status index, and rolls back. The app waits while it runs.
+It copies the `issues` table into a temporary schema in the development database, fills it with 100k rows, prints plans without and with the status index and the cost by page depth, then drops the schema. The app's data is not touched.
 
 ## Demo: conflicting edits
 

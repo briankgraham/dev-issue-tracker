@@ -118,14 +118,15 @@ function NewIssueForm({ projectKey, onCreated }: { projectKey: string; onCreated
       setTitle('')
       setDescription('')
       setPriority('medium')
-      onCreated()
       return queryClient.invalidateQueries({ queryKey: ['projects', projectKey, 'issues'] })
     },
   })
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    create.mutate()
+    // Passed here, not to useMutation: this one is skipped if the form is gone by then,
+    // so a slow save can't pull someone back to the page they left.
+    create.mutate(undefined, { onSuccess: onCreated })
   }
 
   return (

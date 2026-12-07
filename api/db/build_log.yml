@@ -357,8 +357,7 @@
   found: "2026-12-07T19:15:20Z"
   description: >-
     Claude's mistake. Brian asked for it to be kept simple, and Claude still created a separate
-    database for the 100k test issues. It is dropped: the script now uses the app's own database,
-    inside a transaction that is rolled back.
+    database for the 100k test issues. It is dropped: the script now stays inside the app's own database.
   comments:
     - at: "2026-12-07T19:15:20Z"
       body: "oh, i mean keep it simple. we are mockign data from our real life experience."
@@ -371,7 +370,7 @@
   found: "2026-12-07T19:16:59Z"
   description: >-
     Seen in the step 6 query plans. Page 800 of 20,000 issues took about 21 ms against 0.03 ms
-    for page 1, because offset pagination reads every row before the page. Keyset pagination
+    for page 1, because offset pagination reads every row before the page. Measured later at about 24 ms. Keyset pagination
     would fix it but cannot jump to a page number. Not worth it yet.
   comments:
     - at: "2026-12-07T19:18:48Z"
@@ -388,36 +387,36 @@
       body: "have an agent run a code reiview on this"
 
 - title: A slow create can pull you back to the previous project
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:23:30Z"
   description: >-
-    Code review. From a filtered or later page, leaving before the save returns sends you back to the old list.
+    Code review. From a filtered or later page, leaving before the save returned sent you back to the old list. Fixed, with a test.
 
 - title: UI tests miss a broken list refresh
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:23:30Z"
   description: >-
-    Code review. The tests still pass if saving no longer refreshes the lists, or if the jump to All after creating is wrong.
+    Code review. The tests still passed if saving no longer refreshed the lists, or if the jump to All after creating was wrong. Tests added and checked by breaking the code.
 
 - title: The late join figures were overstated
-  status: open
+  status: done
   priority: medium
   found: "2026-12-07T19:23:30Z"
   description: >-
-    Code review, Claude's mistake. They were measured inside an uncommitted transaction. On committed data the reviewer measured about 1.9 ms at page 800, not 5.6 ms.
+    Code review, Claude's mistake. They were measured inside an uncommitted transaction. The script now measures committed data: about 2 ms at page 800, not 5.6 ms.
 
 - title: The query plan demo leaves bloated indexes behind
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T19:23:30Z"
   description: >-
-    Code review, Claude's mistake. Rows roll back but index space does not. Cleanup is also skipped on error, and there is no lock timeout.
+    Code review, Claude's mistake. Rows rolled back but 25 MB of index space did not. The script now works on a copy in a temporary schema, and the indexes were rebuilt.
 
 - title: Some step 6 text in the walkthrough is wrong or stale
-  status: open
+  status: done
   priority: low
   found: "2026-12-07T19:23:30Z"
   description: >-
-    Code review. Rows can be skipped when a status changes while paging, two statements are worded wrongly, and one code snippet is out of date.
+    Code review. It missed that rows can be skipped when a status changes while paging, worded two statements wrongly and had an old snippet. Corrected.

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from './App'
@@ -12,8 +12,8 @@ afterEach(() => {
 
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status })
 
-// A project of 30 open issues and nothing else.
-function open(path: string) {
+// A project of 30 open issues and nothing else. `saved` holds back the answer to a create.
+function open(path: string, saved: Promise<void> = Promise.resolve()) {
   const requests: string[] = []
   vi.stubGlobal(
     'fetch',
@@ -21,7 +21,10 @@ function open(path: string) {
       if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: ['write_issues'] }] })
       if (url === '/api/projects') return json({ projects: [] })
       if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
-      if (init.method === 'POST') return json({ issue: {} }, 201)
+      if (init.method === 'POST') {
+        await saved
+        return json({ issue: {} }, 201)
+      }
 
       requests.push(url)
       const query = new URL(url, 'http://test').searchParams
@@ -76,13 +79,44 @@ test('a page past the end offers the way back', async () => {
   expect(await screen.findByText('On page 2')).toBeDefined()
 })
 
-test('creating from a view that would hide the new issue goes to All', async () => {
-  const requests = open('/projects/WEB?status=done')
-  fireEvent.change(await screen.findByLabelText('Title'), { target: { value: 'Bug' } })
-
+function create() {
+  fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Bug' } })
   fireEvent.click(screen.getByRole('button', { name: 'Create issue' }))
+}
+
+test.each(['?status=done', '?page=2'])('creating from %s, which would hide the new issue, goes to All', async (search) => {
+  const requests = open(`/projects/WEB${search}`)
+  await screen.findByLabelText('Title')
+
+  create()
 
   expect(await screen.findByText('On page 1')).toBeDefined()
   expect(current('All')).toBe('page')
   expect(requests.at(-1)).toBe('/api/projects/WEB/issues')
+})
+
+test('creating where the new issue shows stays there and reloads the list', async () => {
+  const requests = open('/projects/WEB?status=open')
+  await screen.findByText('On page 1')
+
+  create()
+
+  await waitFor(() => expect(requests).toHaveLength(2))
+  expect(requests[1]).toBe('/api/projects/WEB/issues?status=open')
+  expect(current('Open')).toBe('page')
+})
+
+test('a create that finishes after you leave does not bring you back', async () => {
+  let finish = () => {}
+  const requests = open('/projects/WEB?status=done', new Promise<void>((resolve) => (finish = resolve)))
+  await screen.findByLabelText('Title')
+  create()
+
+  fireEvent.click(screen.getByRole('link', { name: 'Issue Tracker' }))
+  expect(await screen.findByRole('heading', { name: 'Projects', level: 1 })).toBeDefined()
+  finish()
+  await new Promise((resolve) => setTimeout(resolve, 20))
+
+  expect(screen.getByRole('heading', { name: 'Projects', level: 1 })).toBeDefined()
+  expect(requests).toHaveLength(1)
 })
