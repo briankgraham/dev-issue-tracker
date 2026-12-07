@@ -469,3 +469,14 @@
   description: >-
     Noticed while building step 7. The Next or Previous link disappears at the end of the list,
     taking focus with it.
+
+- title: An error shown on leaving a field moves the button below it
+  status: done
+  priority: low
+  found: "2026-12-07T19:44:04Z"
+  description: >-
+    Claude noted it after step 7. On the new project form, the error appears as you move to
+    click Create project, pushing the button down so the click can miss. Fixed by reserving the space; measured in the browser.
+  comments:
+    - at: "2026-12-07T19:44:04Z"
+      body: "fix the - An error appearing as you leave a field can push down the button you were about to click."

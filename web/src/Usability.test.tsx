@@ -200,6 +200,9 @@ test('new project fields are checked on leaving them, but not when never typed i
   const { server } = open('/')
   await screen.findByRole('link', { name: /WEB/ })
   const key = screen.getByLabelText('Key')
+  // Space for each error is there beforehand, so showing one moves nothing. jsdom has
+  // no layout; that the space is big enough was measured in a browser.
+  expect(document.querySelectorAll('.error-slot')).toHaveLength(2)
 
   fireEvent.blur(key)
   expect(screen.queryByRole('alert')).toBeNull()

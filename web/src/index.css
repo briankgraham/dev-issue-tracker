@@ -270,6 +270,22 @@ select:disabled {
   font-size: 12px;
 }
 
+/* Room for an error before there is one. The longest wraps to two lines in a narrow field. */
+.field {
+  container-type: inline-size;
+}
+
+.error-slot {
+  min-height: 1lh;
+  font-size: 12px;
+}
+
+@container (max-width: 419px) {
+  .error-slot {
+    min-height: 2lh;
+  }
+}
+
 .viewer select {
   width: auto;
 }

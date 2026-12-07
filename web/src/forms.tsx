@@ -3,23 +3,32 @@ import { ApiError } from './api'
 import ErrorMessage from './ErrorMessage'
 
 type Described = { 'aria-invalid'?: true; 'aria-describedby'?: string }
-type FieldProps = { label: string; name?: string; error?: string; children: (described: Described) => ReactNode }
+type FieldProps = {
+  label: string
+  name?: string
+  error?: string
+  // For a field checked on leaving it: holds the error's space open, so one appearing
+  // does not move the button someone is about to click.
+  reserve?: boolean
+  children: (described: Described) => ReactNode
+}
 
 // A labelled control with its error under it. The error is outside the <label>,
 // or it would become part of the control's name.
-export function Field({ label, name = label, error, children }: FieldProps) {
+export function Field({ label, name = label, error, reserve, children }: FieldProps) {
   const id = useId()
+  const message = error && (
+    <p id={id} role="alert" className="field-error">
+      {name} {error}
+    </p>
+  )
   return (
     <div className="field">
       <label>
         {label}
         {children(error ? { 'aria-invalid': true, 'aria-describedby': id } : {})}
       </label>
-      {error && (
-        <p id={id} role="alert" className="field-error">
-          {name} {error}
-        </p>
-      )}
+      {reserve ? <div className="error-slot">{message}</div> : message}
     </div>
   )
 }

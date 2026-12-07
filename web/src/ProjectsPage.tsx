@@ -93,6 +93,7 @@ function NewProjectForm({ projects }: { projects: Project[] }) {
       <h2>New project</h2>
       <Field
         label="Key"
+        reserve
         error={refused(create.error, 'key', create.variables?.key === key) ?? (left.key ? keyProblem(key, projects) : undefined)}
       >
         {(described) => (
@@ -111,6 +112,7 @@ function NewProjectForm({ projects }: { projects: Project[] }) {
       </Field>
       <Field
         label="Name"
+        reserve
         error={refused(create.error, 'name', create.variables?.name === name) ?? (left.name ? nameProblem(name) : undefined)}
       >
         {(described) => (
