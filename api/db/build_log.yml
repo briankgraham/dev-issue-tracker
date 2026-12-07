@@ -808,7 +808,7 @@
       body: "as an admin i should be able to delete comments"
 
 - title: "Admins cannot see an issue's history"
-  status: open
+  status: in_progress
   priority: medium
   found: "2026-12-07T21:22:55Z"
   description: >-
@@ -822,6 +822,8 @@
       body: "lets say soft delete and unarchive as part of it."
     - at: "2026-12-07T21:24:37Z"
       body: "no comments are permanent deletes. evertthing else good. add to claude md for next sesh"
+    - at: "2026-12-07T21:38:01Z"
+      body: "as an admin i should be able to view the history of a ticket. status changes, etc. timestamps, who did it"
 
 - title: "The web app's files are all in one folder"
   status: done
