@@ -48,7 +48,7 @@
   priority: medium
   found: "2026-12-07T18:16:06Z"
   description: >-
-    Added to the plan as step 7: layout, loading and error states, keyboard use, accessibility
+    Added to the plan as step 7 (layout and styling later moved to step 5): loading and error states, keyboard use, accessibility
     and narrow screens.
   comments:
     - at: "2026-12-07T18:16:06Z"
