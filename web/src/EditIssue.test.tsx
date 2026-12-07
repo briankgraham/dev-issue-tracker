@@ -29,6 +29,7 @@ function stubApi() {
     'fetch',
     vi.fn(async (url: string, init: RequestInit) => {
       if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member' }] })
+      if (url.endsWith('/comments')) return json({ comments: [] })
       if (init.method !== 'PATCH') return json({ issue })
 
       const { lock_version, ...changes } = JSON.parse(init.body as string)

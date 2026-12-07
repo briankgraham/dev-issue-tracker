@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, type Issue } from './api'
+import Comments from './Comments'
 import EditIssueForm from './EditIssueForm'
 import ErrorMessage from './ErrorMessage'
 
@@ -48,6 +49,8 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
           <button onClick={() => setEditing(true)}>Edit</button>
         </>
       )}
+      {/* Outside the choice above, so a draft survives switching into edit mode. */}
+      <Comments projectKey={key} number={number} />
     </>
   )
 }

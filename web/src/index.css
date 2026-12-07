@@ -48,3 +48,18 @@ form label {
 .description {
   white-space: pre-wrap;
 }
+
+.comments {
+  list-style: none;
+  padding: 0;
+}
+
+.comments li {
+  border-top: 1px solid #eee;
+  padding-top: 0.5rem;
+}
+
+.comments p {
+  /* A long URL or word would otherwise widen the page. */
+  overflow-wrap: anywhere;
+}

@@ -14,6 +14,13 @@ export type Issue = {
   lock_version: number
 }
 
+export type Comment = {
+  id: number
+  body: string
+  user: { id: number; name: string }
+  created_at: string
+}
+
 export class ApiError extends Error {
   status: number
   details: Record<string, string[]>
