@@ -1,0 +1,27 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  # Fail fast instead of tying up a request thread when Postgres is unreachable.
+  connect_timeout: 5
+
+# Matches the Postgres container in compose.yaml. Port 5433 avoids clashing
+# with a locally installed Postgres on 5432.
+local: &local
+  <<: *default
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5433) %>
+  username: postgres
+  password: postgres
+
+development:
+  <<: *local
+  database: issue_tracker_development
+
+test:
+  <<: *local
+  database: issue_tracker_test
+
+production:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"] %>
