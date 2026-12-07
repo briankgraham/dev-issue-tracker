@@ -2,7 +2,7 @@
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
-**Current state:** projects and issues can be listed, created and viewed, issues can be edited and listed by status, 25 a page, people can comment on them, and roles limit who may do what, changed by admins on a Users page. The UI is dark mode only, plain CSS, works by keyboard and at phone width, and an issue's status can be changed without opening the edit form. It runs in Docker as one image.
+**Current state:** projects and issues can be listed, created and viewed, issues can be edited, listed by status, 25 a page, and searched across projects, people can comment on them, and roles limit who may do what, changed by admins on a Users page. The UI is dark mode only, plain CSS, works by keyboard and at phone width, and an issue's status can be changed without opening the edit form. It runs in Docker as one image.
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 
@@ -45,6 +45,7 @@ Every log line of a request starts with that `request_id`.
 
 | Method and path | Purpose |
 |---|---|
+| `GET /api/issues?q=` | Search titles and issue keys in every project; needs a word of 3 or more characters; optional `page` |
 | `GET /api/users` | Users, their permissions and the roles each may be given |
 | `PATCH /api/users/:id` | Change `role` (admins only) |
 | `GET /api/projects`, `GET /api/projects/:key` | Read projects |
@@ -103,6 +104,10 @@ The author is the current user; the request cannot choose one. Comments cannot b
 The API filters and pages; the tab and page are in the URL. The status filter uses an index on `(project_id, status, number)`. On 20,000 issues in a project, counting the in-progress ones went from 5.7 ms to 0.1 ms, and their last page from 8 ms to 1 ms.
 
 Offset pagination keeps page numbers, but page 800 takes about 24 ms against 0.03 ms for page 1. Keyset pagination would fix that and lose jumping to a page. Comments are not paginated.
+
+## Search
+
+Titles are searched with a Postgres trigram index (`pg_trgm`), so part of a word is enough: every word typed must appear, in any order, and `WEB-12` goes straight to that issue. Deleted issues are left out. Suggestions wait for a 200 ms pause and cancel overtaken requests. On 100,000 issues a rare word takes under 1 ms and a word matching 20,000 about 28 ms. There is no relevance ranking or typo tolerance; Elasticsearch would add both, and a second copy of the data to keep in step.
 
 ## Run it
 
@@ -171,6 +176,14 @@ cd api && mise exec -- bin/rails runner script/query_plans.rb
 
 It copies the `issues` table into a temporary schema in the development database, fills it with 100k rows, prints plans without and with the status index and the cost by page depth, then drops the schema. The app's data is not touched.
 
+## Demo: search
+
+From any page, type part of a title in the top bar, then use the arrows and Enter. For the query plans on 100k issues, in a temporary schema as above:
+
+```sh
+cd api && mise exec -- bin/rails runner script/search_plans.rb
+```
+
 ## Demo: conflicting edits
 
 Open the same issue in two tabs and click **Edit** in both. Change the status in one and save, then change the title in the other and save. The second tab shows the conflict.
@@ -202,7 +215,7 @@ On the Docker image with 100k issues (one process, 3 threads), the issue list se
 cd api && mise exec -- bin/rails test
 cd web && npm test && npm run lint && npm run build
 
-# one browser test, on a throwaway copy of the app (ports 8090 and 5434)
+# browser tests, on a throwaway copy of the app (ports 8090 and 5434)
 cd web && npx playwright install chromium   # first time only
 cd web && npm run e2e
 ```

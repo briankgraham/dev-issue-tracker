@@ -5,6 +5,9 @@ class Issue < ApplicationRecord
   STATUSES = %w[open in_progress done canceled].freeze
   PRIORITIES = %w[low medium high].freeze
   MAX_DESCRIPTION_LENGTH = 20_000
+  # Shorter words give the trigram index nothing to look up.
+  MIN_SEARCH_WORD = 3
+  MAX_SEARCH_LENGTH = 100
   # Kept in history with the old and new value. The description is only noted as changed.
   RECORDED_VALUES = %w[title status priority].freeze
 
@@ -24,6 +27,33 @@ class Issue < ApplicationRecord
   scope :archived, -> { where.not(deleted_at: nil) }
   # Deleted issues do not exist for anyone who could not bring them back.
   scope :visible_to, ->(user) { user.can?(:delete_issues) ? all : kept }
+
+  # Search: every word somewhere in the title, in any order and any case; or the
+  # issue the text names.
+  def self.matching(text)
+    in_title = text.split.reduce(all) do |scope, word|
+      # "%" and "_" typed by a person mean themselves.
+      scope.where(arel_table[:title].matches("%#{sanitize_sql_like(word)}%"))
+    end
+    named = named_by(text)
+    named ? in_title.or(all.where(named)) : in_title
+  end
+
+  # The named issue first, then the most recently updated.
+  def self.best_first(text)
+    named = named_by(text)
+    scope = named ? order(Arel::Nodes::Grouping.new(named).desc) : all
+    scope.order(updated_at: :desc, id: :desc)
+  end
+
+  # The condition for "WEB-12", or nil. The project is looked up first so that both
+  # halves of the OR are on issues, where each can use an index.
+  def self.named_by(text)
+    key, number = text.match(Project::ISSUE_NAME_FORMAT)&.captures
+    project_id = key && Project.where(key: key.upcase).pick(:id)
+    arel_table[:project_id].eq(project_id).and(arel_table[:number].eq(number.to_i)) if project_id
+  end
+  private_class_method :named_by
 
   validates :title, presence: true, length: { maximum: 200 }
   validates :description, length: { maximum: MAX_DESCRIPTION_LENGTH }
@@ -67,6 +97,10 @@ class Issue < ApplicationRecord
       assignee: assignee && { id: assignee.id, name: assignee.name },
       lock_version:, created_at:, updated_at:, deleted_at:
     }
+  end
+
+  def as_search_result
+    { id:, number:, title:, status:, priority:, project: project.as_json }
   end
 
   private

@@ -135,6 +135,73 @@ a:hover {
   gap: 10px;
 }
 
+/* Search box and its suggestions */
+
+.search {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 440px;
+  margin-left: 12px;
+}
+
+.search-popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.search-popup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-popup li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+/* One highlight for the mouse and the arrow keys, with a bar so colour is not the only sign. */
+.search-popup li.highlighted {
+  background: var(--raised);
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.search-popup .title {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-popup .all {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.search-popup p:not(.hidden):not(:empty) {
+  padding: 8px 12px;
+}
+
+/* For screen readers only. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .layout {
   display: flex;
   flex-wrap: wrap;
@@ -1099,6 +1166,14 @@ button.secondary.saving:not(.waiting)::after {
 /* Narrow screens: the sidebar no longer fits beside the page, so it becomes a bar above it.
    780px is the two flex bases added together (220 + 560), where the layout wraps. */
 @media (max-width: 779px) {
+  /* A row of its own, under the name and "Viewing as". */
+  .search {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+
   .layout {
     flex-direction: column;
     flex-wrap: nowrap;

@@ -25,11 +25,12 @@ export function StatusTabs({ status }: { status: string | null }) {
   )
 }
 
-type Props = { status: string | null; page: number; perPage: number; total: number; busy: boolean }
+// `search` gives the query string for a page number, keeping whatever else the list has.
+type Props = { search: (page: string) => string; page: number; perPage: number; total: number; busy: boolean }
 
-export function Pager({ status, page, perPage, total, busy }: Props) {
+export function Pager({ search, page, perPage, total, busy }: Props) {
   const pages = Math.max(1, Math.ceil(total / perPage))
-  const to = (number: number) => ({ search: listSearch(status, String(number)) })
+  const to = (number: number) => ({ search: search(String(number)) })
 
   return (
     <nav aria-label="Pages" className="pager">

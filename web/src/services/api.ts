@@ -31,6 +31,10 @@ export type Issue = {
 export type StatusCounts = Record<Issue['status'], number>
 export type IssueList = { issues: Issue[]; page: number; per_page: number; total: number; counts: StatusCounts }
 
+// An issue as search returns it, from any project.
+export type SearchResult = Pick<Issue, 'id' | 'number' | 'title' | 'status' | 'priority'> & { project: Project }
+export type SearchResults = { issues: SearchResult[]; page: number; per_page: number; total: number }
+
 export type Comment = {
   id: number
   body: string
@@ -94,6 +98,8 @@ export async function api<T>(
   path: string,
   body?: object,
   method = body ? 'POST' : 'GET',
+  // Aborted when the answer is no longer wanted.
+  cancel?: AbortSignal,
 ): Promise<T> {
   const headers: Record<string, string> = {}
   const userId = getUserId()
@@ -101,10 +107,11 @@ export async function api<T>(
   if (body) headers['Content-Type'] = 'application/json'
 
   // One limit for the whole exchange: the wait for an answer and the reading of it.
-  const signal = AbortSignal.timeout(TIMEOUT_MS)
+  const limit = AbortSignal.timeout(TIMEOUT_MS)
+  const signal = cancel ? AbortSignal.any([limit, cancel]) : limit
   // Whatever was waiting when the time ran out, say that it was the time.
   const timedOut = (error: unknown) => {
-    throw signal.aborted ? new TimeoutError(method) : error
+    throw limit.aborted ? new TimeoutError(method) : error
   }
 
   const response = await fetch(`/api${path}`, {

@@ -91,7 +91,7 @@ export default function ProjectPage() {
         />
       )}
       {!!issues.data?.total && (
-        <Pager status={status} page={issues.data.page} perPage={issues.data.per_page} total={issues.data.total} busy={issues.isPlaceholderData} />
+        <Pager search={(number) => listSearch(status, number)} page={issues.data.page} perPage={issues.data.per_page} total={issues.data.total} busy={issues.isPlaceholderData} />
       )}
     </>
   )

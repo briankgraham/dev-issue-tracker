@@ -26,6 +26,36 @@ test('create an issue, comment on it, change its status, and reload', async ({ p
   await expect(page.getByText('Seen it too')).toBeVisible()
 })
 
+// Real key presses: a component test cannot show that letters survive typing or that
+// Enter submits the form, and both once broke.
+test('search for an issue from another page, by keyboard', async ({ page }) => {
+  const word = `findme${Date.now()}`
+
+  await page.goto('/projects/WEB')
+  await page.getByRole('button', { name: 'New issue' }).click()
+  await page.getByLabel('Title').fill(`Search ${word}`)
+  await page.getByRole('button', { name: 'Create issue' }).click()
+  await expect(page.getByRole('link', { name: `Search ${word}` })).toBeVisible()
+
+  await page.goto('/')
+  const box = page.getByRole('combobox', { name: 'Search issues' })
+  await box.pressSequentially(word, { delay: 30 })
+  await expect(box).toHaveValue(word)
+
+  await box.press('Enter')
+  await expect(page).toHaveURL(`/search?q=${word}`)
+  await expect(page.getByRole('link', { name: `Search ${word}` })).toBeVisible()
+
+  // Typing again brings the suggestions back; pick the first with the arrows.
+  // Focus alone leaves the cursor where the page put it, so go to the end first.
+  await box.press('End')
+  await box.press('Backspace')
+  await expect(page.getByRole('option', { name: new RegExp(word) })).toBeVisible()
+  await box.press('ArrowDown')
+  await box.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: `Search ${word}` })).toBeVisible()
+})
+
 test('the app refuses a host name it does not know', async ({ request }) => {
   const response = await request.get('/api/users', { headers: { Host: 'attacker.example' } })
 

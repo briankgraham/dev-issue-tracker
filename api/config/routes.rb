@@ -7,6 +7,8 @@ Rails.application.routes.draw do
 
   namespace :api do
     resources :users, only: %i[index update], constraints: { id: /\d+/ }
+    # Search across projects. One issue is still addressed under its project.
+    get "issues", to: "search#index"
 
     # Only well-formed keys reach a lookup: a NUL byte in one would be a 500.
     resources :projects, only: %i[index show create], param: :key, constraints: { key: Project::KEY_FORMAT_IN_URL } do

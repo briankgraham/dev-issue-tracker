@@ -876,11 +876,11 @@
       body: "i want us to continue UX improvments. One example is i see the viewiing as dropdown looks unstyled and lacks padding so text smashes."
 
 - title: "Issues cannot be searched across projects"
-  status: in_progress
+  status: done
   priority: medium
   found: "2026-12-07T21:49:24Z"
   description: >-
-    The only way to find an issue is to page through its project. Planned as step 12.
+    The only way to find an issue was to page through its project. Step 12 added search with suggestions across projects. Checked in a browser.
   comments:
     - at: "2026-12-07T21:49:24Z"
       body: "Also note in claude.md i want the ability to search issues globally."
@@ -896,6 +896,8 @@
       body: "no i want to understand first. so whats the diff between that and es reverse indexes? what are the tradeoffs between other options in postgres, how does it manage heavy writes, does it needs 429 retries, etc"
     - at: "2026-12-07T23:24:36Z"
       body: "what about ilike with an index"
+    - at: "2026-12-07T23:28:16Z"
+      body: "ok lets go with your proposal and build it."
 
 - title: "Developers have no browsable API docs"
   status: open
@@ -982,3 +984,24 @@
   comments:
     - at: "2026-12-07T23:07:56Z"
       body: "discuss how we prevent that? couldnt we update the UI to handle that better as well?"
+
+- title: "Typing in the search box drops letters"
+  status: done
+  priority: high
+  found: "2026-12-07T23:36:06Z"
+  description: >-
+    Typing "the" left "te". Claude wired the new box so that it updated one step behind the keys. Found in Chrome while checking step 12; the component tests had passed. Fixed and checked again.
+
+- title: "Enter in the search box does nothing"
+  status: done
+  priority: high
+  found: "2026-12-07T23:36:06Z"
+  description: >-
+    With nothing highlighted, Enter should show every result, but the library cancelled it. Claude's test submitted the form directly and so missed it. Fixed, and a browser test now presses the keys.
+
+- title: "The results page also fetches suggestions"
+  status: done
+  priority: low
+  found: "2026-12-07T23:36:06Z"
+  description: >-
+    Opening /search sent a second request for a list nobody had opened. Found by a component test while building step 12. Fixed.

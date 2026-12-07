@@ -9,6 +9,8 @@ import IssuePage from './pages/IssuePage'
 import PageHeading from './components/PageHeading'
 import ProjectPage from './pages/ProjectPage'
 import ProjectsPage from './pages/ProjectsPage'
+import SearchBox from './components/SearchBox'
+import SearchPage from './pages/SearchPage'
 import { SeenPath } from './context/seenPath'
 import Sidebar from './components/Sidebar'
 import UsersPage from './pages/UsersPage'
@@ -56,6 +58,8 @@ export default function App() {
         </Link>
         {/* True while identity is mocked; remove it with the "Viewing as" list. */}
         <span className="workspace">Demo workspace</span>
+        {/* Like the sidebar, only once there is a user to send. */}
+        {current && <SearchBox />}
         {current && (
           <div className="viewer">
             <label>
@@ -87,6 +91,7 @@ export default function App() {
               <Route path="/" element={<ProjectsPage />} />
               <Route path="/projects/:key" element={<ProjectPage />} />
               <Route path="/projects/:key/issues/:number" element={<IssuePage />} />
+              <Route path="/search" element={<SearchPage />} />
               <Route path="/admin/users" element={<UsersPage currentId={current.id} />} />
               <Route path="*" element={<PageHeading title="Page not found" />} />
             </Routes>
