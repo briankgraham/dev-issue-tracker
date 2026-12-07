@@ -2,7 +2,7 @@
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
-**Current state:** projects and issues can be listed, created and viewed, and issues can be edited. Comments and permissions are not built yet.
+**Current state:** projects and issues can be listed, created and viewed, issues can be edited, and people can comment on them. Permissions are not built yet.
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 
@@ -31,6 +31,8 @@ Every API error is JSON with one shape:
 | `GET /api/projects/:key/issues`, `.../issues/:number` | Read issues |
 | `POST /api/projects/:key/issues` | Create from `title`, `description`, `priority` |
 | `PATCH /api/projects/:key/issues/:number` | Change `title`, `description`, `priority`, `status`, `assignee_id`; needs `lock_version` |
+| `GET /api/projects/:key/issues/:number/comments` | Comments, oldest first |
+| `POST /api/projects/:key/issues/:number/comments` | Comment with `body` (up to 10,000 characters) |
 
 Everything except health and users needs `X-User-Id`.
 
@@ -53,6 +55,10 @@ Every issue has a `lock_version`. An edit sends back the version it started from
 - If a save succeeds but the response is lost, retrying it reports a conflict.
 
 Checking each field's old value would remove the false conflicts, at the cost of hand-written locking code. An edit lease would warn people earlier, but needs expiry and a way to break it.
+
+## Comments
+
+The author is the current user; the request cannot choose one. Comments cannot be edited or deleted. Posting one does not change the issue, so it never causes an edit conflict. The thread is not live: other people's comments appear when you return to the tab or post your own.
 
 ## Run it
 
@@ -84,6 +90,10 @@ It creates 20 issues at once and prints their numbers. This adds real rows to th
 ## Demo: conflicting edits
 
 Open the same issue in two tabs and click **Edit** in both. Change the status in one and save, then change the title in the other and save. The second tab shows the conflict.
+
+## Demo: a discussion
+
+Open the same issue in two tabs and pick a different user in each. Post in one, switch to the other, and reply.
 
 ## Test it
 
