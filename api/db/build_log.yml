@@ -888,6 +888,14 @@
       body: "lets start the next step"
     - at: "2026-12-07T23:09:53Z"
       body: "search should also include autocomplete, does that change your design"
+    - at: "2026-12-07T23:20:10Z"
+      body: "hold on why does that app only handle 3 requests at a time?"
+    - at: "2026-12-07T23:21:13Z"
+      body: "why trigram search"
+    - at: "2026-12-07T23:22:06Z"
+      body: "no i want to understand first. so whats the diff between that and es reverse indexes? what are the tradeoffs between other options in postgres, how does it manage heavy writes, does it needs 429 retries, etc"
+    - at: "2026-12-07T23:24:36Z"
+      body: "what about ilike with an index"
 
 - title: "Developers have no browsable API docs"
   status: open
