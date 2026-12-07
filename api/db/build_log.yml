@@ -820,3 +820,5 @@
       body: "next step to add to claude.md - an admin role view where you can view the history of an issue. lets say, status changes and dates, when created, deleted, unarchived"
     - at: "2026-12-07T21:24:04Z"
       body: "lets say soft delete and unarchive as part of it."
+    - at: "2026-12-07T21:24:37Z"
+      body: "no comments are permanent deletes. evertthing else good. add to claude md for next sesh"
