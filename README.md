@@ -39,7 +39,7 @@ Every log line of a request starts with that `request_id`.
 
 Everything except reading users needs `X-User-Id`.
 
-The health check is not part of the API. It has its own port (3001, `HEALTH_PORT`) and threads, so it answers at once even when every request thread is busy: `curl localhost:3001` while developing. It runs `SELECT 1`: 200, or 503 if the database cannot be reached. It listens on 127.0.0.1 unless `HEALTH_HOST` says otherwise.
+Health checks sit outside the API and need no user: `GET /up` (Rails' built-in) says the process is alive and touches nothing else; `GET /ready` runs `SELECT 1` and answers 503 if the database cannot be reached. Point restarts at `/up` and traffic routing at `/ready`.
 
 ## Roles and permissions
 

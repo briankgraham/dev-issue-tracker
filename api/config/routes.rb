@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  # Health checks. /up: is the process alive? It must not depend on anything else,
+  # or a database outage would get healthy app servers restarted.
+  # /ready: can it serve requests? That needs the database.
+  get "up", to: "rails/health#show", as: :rails_health_check
+  get "ready", to: "readiness#show"
+
   namespace :api do
     resources :users, only: %i[index update], constraints: { id: /\d+/ }
 

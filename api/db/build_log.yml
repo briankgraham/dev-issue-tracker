@@ -630,15 +630,27 @@
     with 3 requests waiting on the database even the health check waits.
 
 - title: "The health check waited behind other requests"
-  status: done
+  status: canceled
   priority: high
   found: "2026-12-07T20:07:30Z"
   description: >-
     Found load testing: with every request thread busy the health check waited in line, so a busy
-    app looked dead. It now has its own port and threads, and database statements and lock waits
-    time out.
+    app looked dead. Database statements and lock waits now time out, which limits the wait. A
+    separate health port ended the waiting but was removed to follow common practice, so a check
+    can still wait while every thread is busy.
   comments:
     - at: "2026-12-07T20:13:32Z"
       body: "missing timeouts? also, a health check should never rely on a delay like that, its horrible"
     - at: "2026-12-07T20:14:54Z"
       body: "thats fine. but still , tell me why we want a delay on a health check? i dont think ur right"
+
+- title: "Health checks should follow common practice"
+  status: done
+  priority: high
+  found: "2026-12-07T20:24:01Z"
+  description: >-
+    Claude had built a custom health server on its own port. Replaced with the usual pair: /up for
+    liveness, without the database, and /ready for readiness, with it.
+  comments:
+    - at: "2026-12-07T20:24:01Z"
+      body: "i need you to follow best practice. dont assume its ok if its not common and what everyone does. this is a standard part of any api."
