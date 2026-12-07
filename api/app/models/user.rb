@@ -6,6 +6,7 @@ class User < ApplicationRecord
   # Who may do what. Reading needs no entry: every signed-in user can.
   PERMISSIONS = {
     comment: %w[viewer member admin],
+    delete_comments: %w[admin],
     write_issues: %w[member admin],
     manage_projects: %w[admin],
     manage_users: %w[admin]

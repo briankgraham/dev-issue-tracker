@@ -105,6 +105,51 @@ class CommentsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "an admin can delete anyone's comment, and the issue is untouched" do
+    target = @issue.comments.create!(user: @mia, body: "remove me")
+    kept = @issue.comments.create!(user: @vic, body: "keep me")
+    before = @issue.reload.values_at(:lock_version, :updated_at)
+
+    delete "#{@path}/#{target.id}", headers: headers_for(create_user(role: "admin"))
+
+    assert_response :no_content
+    assert_equal [ kept ], Comment.all.to_a
+    assert_equal before, @issue.reload.values_at(:lock_version, :updated_at)
+  end
+
+  test "members and viewers cannot delete, even their own comment" do
+    [ @mia, @vic ].each do |user|
+      own = @issue.comments.create!(user: user, body: "mine")
+
+      delete "#{@path}/#{own.id}", headers: headers_for(user)
+
+      assert_response :forbidden, user.role
+      assert Comment.exists?(own.id), user.role
+    end
+  end
+
+  test "deleting needs sign in" do
+    comment = @issue.comments.create!(user: @mia, body: "hi")
+
+    delete "#{@path}/#{comment.id}"
+
+    assert_response :unauthorized
+    assert Comment.exists?(comment.id)
+  end
+
+  test "a comment that is gone, or on another issue, is a 404" do
+    admin = create_user(role: "admin")
+    elsewhere = @issue.project.issues.create!(title: "Other").comments.create!(user: @mia, body: "elsewhere")
+    gone = @issue.comments.create!(user: @mia, body: "gone").tap(&:destroy!)
+
+    [ elsewhere.id, gone.id, "#{elsewhere.id}abc", "9" * 30 ].each do |id|
+      delete "#{@path}/#{id}", headers: headers_for(admin)
+
+      assert_response :not_found, id.to_s
+    end
+    assert Comment.exists?(elsewhere.id)
+  end
+
   private
     def headers_for(user) = { "X-User-Id" => user.id.to_s }
 

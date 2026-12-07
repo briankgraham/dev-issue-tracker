@@ -55,6 +55,7 @@ Every log line of a request starts with that `request_id`.
 | `PATCH /api/projects/:key/issues/:number` | Change `title`, `description`, `priority`, `status`, `assignee_id`; needs `lock_version` |
 | `GET /api/projects/:key/issues/:number/comments` | Comments, oldest first |
 | `POST /api/projects/:key/issues/:number/comments` | Comment with `body` (up to 10,000 characters) |
+| `DELETE /api/projects/:key/issues/:number/comments/:id` | Delete a comment (admins only); 204 |
 
 Everything except reading users needs `X-User-Id`.
 
@@ -66,7 +67,7 @@ Health checks sit outside the API and need no user: `GET /up` (Rails' built-in) 
 |---|---|---|---|
 | read everything, comment | yes | yes | yes |
 | create and edit issues | no | yes | yes |
-| create projects, change roles | no | no | yes |
+| create projects, change roles, delete comments | no | no | yes |
 
 The API enforces this and answers 403; in the UI, buttons you cannot use are greyed out and say why when pressed. Roles are global, so one person has the same role in every project. Admins change them at `/admin/users`. There is always at least one admin: role changes run one at a time and re-check who is asking, so two admins demoting each other at once cannot both succeed. A test calls every write route as a viewer, so a new endpoint without a check fails.
 
@@ -92,7 +93,7 @@ Checking each field's old value would remove the false conflicts, at the cost of
 
 ## Comments
 
-The author is the current user; the request cannot choose one. Comments cannot be edited or deleted. Posting one does not change the issue, so it never causes an edit conflict. The thread is not live: other people's comments appear when you return to the tab or post your own.
+The author is the current user; the request cannot choose one. Comments cannot be edited. An admin can delete one, after confirming; it is removed for good, and the log records who did it. Posting one does not change the issue, so it never causes an edit conflict. The thread is not live: other people's comments appear when you return to the tab or post your own.
 
 ## Lists and indexes
 

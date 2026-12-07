@@ -721,6 +721,37 @@ dd {
   padding: 12px;
 }
 
+.comment-actions {
+  margin-top: 6px;
+}
+
+.comment-actions .actions {
+  align-items: center;
+}
+
+.comment-actions button {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.comment-actions .error {
+  margin-top: 8px;
+}
+
+button.danger,
+button.danger:hover,
+button.danger.saving[aria-disabled='true'],
+button.danger.saving[aria-disabled='true']:hover {
+  background: #ff8f8f;
+  color: var(--on-accent);
+  border: 1px solid #ff8f8f;
+}
+
+button.danger:hover {
+  background: #ffc2c2;
+  border-color: #ffc2c2;
+}
+
 /* Badges, priority and avatars */
 
 .inline {

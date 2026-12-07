@@ -795,3 +795,14 @@
   comments:
     - at: "2026-12-07T21:17:22Z"
       body: "ur last commands took forever. stopped working."
+
+- title: "Admins cannot delete comments"
+  status: done
+  priority: medium
+  found: "2026-12-07T21:19:47Z"
+  description: >-
+    Comments were append-only, so removing one meant using the database. Admins can
+    now delete a comment, after confirming.
+  comments:
+    - at: "2026-12-07T21:19:47Z"
+      body: "as an admin i should be able to delete comments"

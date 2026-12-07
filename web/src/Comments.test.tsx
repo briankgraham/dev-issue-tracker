@@ -29,15 +29,23 @@ const comment = (id: number, body: string) => ({
   created_at: '2026-12-07T10:00:00Z',
 })
 
-function stubApi({ holdFirstLoad = false } = {}) {
+function stubApi({ holdFirstLoad = false, permissions = ['comment', 'write_issues'] } = {}) {
   const comments: ReturnType<typeof comment>[] = []
-  const server = { failPosts: false, releaseFirstLoad: () => {} }
+  const server = { failPosts: false, deleteStatus: 204, deleted: [] as string[], releaseFirstLoad: () => {} }
   let loads = 0
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init: RequestInit) => {
-      if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: ['comment', 'write_issues'] }] })
+      if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions }] })
       if (url === '/api/projects') return json({ projects: [] })
+      if (init.method === 'DELETE') {
+        server.deleted.push(url)
+        if (server.deleteStatus === 500) return json({ error: { message: 'Something went wrong' } }, 500)
+        const at = comments.findIndex((c) => url.endsWith(`/comments/${c.id}`))
+        comments.splice(at, 1)
+        if (server.deleteStatus === 404) return json({ error: { message: 'Not found' } }, 404)
+        return new Response(null, { status: 204 })
+      }
       if (!url.endsWith('/comments')) return json({ issue })
 
       if (init.method === 'POST') {
@@ -116,4 +124,62 @@ test('posting before the comments have loaded still shows the new one', async ()
   server.releaseFirstLoad()
   await waitFor(async () => expect((await box()).value).toBe(''))
   expect(screen.getByRole('listitem').textContent).toContain('Quick reply')
+})
+
+const admin = ['comment', 'delete_comments', 'write_issues']
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+
+test('an admin deletes a comment after confirming; cancelling keeps it', async () => {
+  const { server, comments } = stubApi({ permissions: admin })
+  comments.push(comment(1, 'Remove me'), comment(2, 'Keep me'))
+  openIssue()
+  await screen.findByText('Remove me')
+  const first = () => screen.getAllByRole('button', { name: /^Delete comment by Mia/ })[0]
+
+  fireEvent.click(first())
+  expect(document.activeElement?.textContent).toBe('Cancel')
+  press('Cancel')
+  expect(server.deleted).toEqual([])
+  expect(document.activeElement).toBe(first())
+
+  fireEvent.click(first())
+  screen.getByRole('button', { name: 'Delete comment' }).focus()
+  press('Delete comment')
+
+  expect(await screen.findByText('Comment deleted.')).toBeDefined()
+  expect(screen.queryByText('Remove me')).toBeNull()
+  expect(screen.getByText('Keep me')).toBeDefined()
+  expect(server.deleted).toEqual(['/api/projects/WEB/issues/1/comments/1'])
+  expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Comments' }))
+})
+
+test('a failed delete keeps the comment; one already deleted just disappears', async () => {
+  const { server, comments } = stubApi({ permissions: admin })
+  comments.push(comment(1, 'Remove me'))
+  openIssue()
+  await screen.findByText('Remove me')
+  press(/^Delete comment by Mia/)
+
+  server.deleteStatus = 500
+  press('Delete comment')
+  expect(await screen.findByText('Something went wrong')).toBeDefined()
+  expect(screen.getByText('Remove me')).toBeDefined()
+
+  server.deleteStatus = 404
+  press('Delete comment')
+  expect(await screen.findByText('Comment deleted.')).toBeDefined()
+  expect(screen.queryByText('Remove me')).toBeNull()
+})
+
+test('someone who is not an admin is told why they cannot delete', async () => {
+  const { server, comments } = stubApi()
+  comments.push(comment(1, 'Stays'))
+  openIssue()
+  await screen.findByText('Stays')
+
+  press(/^Delete comment by Mia/)
+
+  expect(screen.getByText('Only admins can delete comments.')).toBeDefined()
+  expect(screen.queryByRole('button', { name: 'Delete comment' })).toBeNull()
+  expect(server.deleted).toEqual([])
 })

@@ -4,7 +4,7 @@ export const STATUSES = ['open', 'in_progress', 'done', 'canceled'] as const
 export const STATUS_LABELS = { open: 'Open', in_progress: 'In progress', done: 'Done', canceled: 'Canceled' }
 export const PRIORITY_LABELS = { low: 'Low', medium: 'Medium', high: 'High' }
 
-export type Permission = 'comment' | 'write_issues' | 'manage_projects' | 'manage_users'
+export type Permission = 'comment' | 'delete_comments' | 'write_issues' | 'manage_projects' | 'manage_users'
 export type User = {
   id: number
   name: string
@@ -70,6 +70,8 @@ export async function api<T>(
     headers,
     body: body && JSON.stringify(body),
   })
+  // A successful delete has nothing to send back.
+  if (response.status === 204) return undefined as T
   // A proxy or crashed server may answer with something that is not JSON.
   const data = await response.json().catch(() => null)
 

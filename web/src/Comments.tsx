@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { api, type Comment } from './api'
 import { Avatar } from './Badges'
+import BlockedButton from './BlockedButton'
+import { useCan } from './currentUser'
+import DeleteComment from './DeleteComment'
 import ErrorMessage from './ErrorMessage'
 import { Field, FormError, Notice, SaveButton } from './forms'
 import { refused } from './refused'
@@ -12,6 +15,9 @@ export default function Comments({ projectKey, number }: { projectKey: string; n
   const path = `/projects/${projectKey}/issues/${number}/comments`
   const [draft, setDraft] = useState('')
   const [posted, setPosted] = useState(false)
+  const [deleted, setDeleted] = useState(false)
+  const section = useRef<HTMLElement>(null)
+  const canDelete = useCan('delete_comments')
 
   const comments = useQuery({ queryKey, queryFn: () => api<{ comments: Comment[] }>(path) })
   const post = useMutation({
@@ -31,28 +37,53 @@ export default function Comments({ projectKey, number }: { projectKey: string; n
     event.preventDefault()
     if (post.isPending) return
     setPosted(false)
+    setDeleted(false)
     post.mutate(draft)
   }
 
   const list = comments.data?.comments
 
   return (
-    <section tabIndex={-1} aria-labelledby="comments-heading" className="comments-section">
+    <section ref={section} tabIndex={-1} aria-labelledby="comments-heading" className="comments-section">
       <h2 id="comments-heading">Comments</h2>
       <ErrorMessage error={comments.error} onRetry={() => comments.refetch()} />
       {comments.isPending && <p>Loading comments…</p>}
       {list?.length === 0 && <p>No comments yet.</p>}
+      <Notice>{deleted && 'Comment deleted.'}</Notice>
       <ol className="comments">
-        {list?.map((comment) => (
-          <li key={comment.id}>
-            <Avatar user={comment.user} />
-            <div>
-              <strong>{comment.user.name}</strong>{' '}
-              <time dateTime={comment.created_at}>{new Date(comment.created_at).toLocaleString()}</time>
-              <p className="description card">{comment.body}</p>
-            </div>
-          </li>
-        ))}
+        {list?.map((comment) => {
+          const when = new Date(comment.created_at).toLocaleString()
+          const name = `Delete comment by ${comment.user.name}, ${when}`
+          return (
+            <li key={comment.id}>
+              <Avatar user={comment.user} />
+              <div>
+                <strong>{comment.user.name}</strong>{' '}
+                <time dateTime={comment.created_at}>{when}</time>
+                <p className="description card">{comment.body}</p>
+                {canDelete ? (
+                  <DeleteComment
+                    name={name}
+                    path={`${path}/${comment.id}`}
+                    id={comment.id}
+                    queryKey={queryKey}
+                    onStart={() => {
+                      setPosted(false)
+                      setDeleted(false)
+                    }}
+                    onDeleted={(hadFocus) => {
+                      setDeleted(true)
+                      // The button is gone with its comment.
+                      if (hadFocus) section.current?.focus()
+                    }}
+                  />
+                ) : (
+                  <BlockedButton className="comment-actions" label="Delete" name={name} reason="Only admins can delete comments." />
+                )}
+              </div>
+            </li>
+          )
+        })}
       </ol>
       <form onSubmit={submit}>
         <Field label="Add a comment" name="Comment" error={refused(post.error, 'body', post.variables === draft)}>

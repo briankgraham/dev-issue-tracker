@@ -1,6 +1,7 @@
 module Api
   class CommentsController < ApplicationController
     require_permission :comment, only: :create
+    require_permission :delete_comments, only: :destroy
     before_action :set_issue
 
     def index
@@ -12,6 +13,15 @@ module Api
       # The author is whoever is signed in, never something the body says.
       comment = @issue.comments.create!(params.permit(:body).merge(user: current_user))
       render json: { comment: comment }, status: :created
+    end
+
+    # The row is removed for good, so the log keeps who did it.
+    def destroy
+      # Through the issue, so an id from another issue is a 404.
+      comment = @issue.comments.find(params[:id])
+      comment.destroy!
+      logger.info("User #{current_user.id} deleted comment #{comment.id} by user #{comment.user_id}")
+      head :no_content
     end
 
     private
