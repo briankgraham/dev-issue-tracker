@@ -23,7 +23,7 @@ class DatabaseTimeoutsTest < ActiveSupport::TestCase
         release.pop
       end
     end
-    holding.pop
+    assert holding.pop(timeout: 10), "the other connection never took the lock"
 
     Project.transaction do
       # Shorter than the real setting, to keep the test quick.

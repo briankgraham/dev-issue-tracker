@@ -41,7 +41,7 @@ class AdminRolesTest < ActionDispatch::IntegrationTest
         sleep 0.5 # the request below passes its first check, then waits
       end
     end
-    demoted.pop
+    assert demoted.pop(timeout: 10), "the first change never happened"
 
     patch "/api/users/#{@bo.id}", params: { role: "admin" }, headers: { "X-User-Id" => @bo.id.to_s }, as: :json
 

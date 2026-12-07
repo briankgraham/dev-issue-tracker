@@ -1,7 +1,8 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  # One per request thread, so the default matches config/puma.rb.
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 3) %>
   # A query or lock wait that runs this long is cancelled, which frees its thread.
   # Set to 0 for a migration that needs longer.
   variables:
@@ -26,6 +27,8 @@ development:
 test:
   <<: *local
   database: issue_tracker_test
+  # The concurrency tests hold more connections at once than a server has threads.
+  max_connections: 10
 
 production:
   <<: *default

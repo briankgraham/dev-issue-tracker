@@ -11,17 +11,7 @@ jobs:
     defaults:
       run:
         working-directory: api
-    services:
-      db:
-        image: postgres:18
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U postgres"
-          --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DB_PORT: 5432
       RAILS_ENV: test
     steps:
       - uses: actions/checkout@v7
@@ -29,6 +19,8 @@ jobs:
         with:
           working-directory: api
           bundler-cache: true
+      # The same Postgres as on a development machine.
+      - run: docker compose up -d --wait db
       - run: bin/rubocop
       - run: bin/brakeman --no-pager
       - run: bin/bundler-audit check --update
