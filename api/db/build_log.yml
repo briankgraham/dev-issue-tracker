@@ -654,3 +654,72 @@
   comments:
     - at: "2026-12-07T20:24:01Z"
       body: "i need you to follow best practice. dont assume its ok if its not common and what everyone does. this is a standard part of any api."
+
+- title: "A demoted admin can make themselves admin again"
+  status: open
+  priority: high
+  found: "2026-12-07T20:34:59Z"
+  description: >-
+    Found in code review and reproduced. The permission is checked before the role change
+    waits for its locks, and not checked again. A request sent while being demoted completes
+    afterwards, even one restoring the sender's own admin role.
+
+- title: "Some secret parameters are no longer hidden in logs"
+  status: open
+  priority: high
+  found: "2026-12-07T20:34:59Z"
+  description: >-
+    Found in code review and reproduced. Claude's own mistake: sparing project_key replaced a
+    filter that ignored case with one that does not, so API_KEY is now logged in clear text.
+
+- title: "db:reset fails after Compose creates the database"
+  status: open
+  priority: medium
+  found: "2026-12-07T20:34:59Z"
+  description: >-
+    Found in code review and reproduced. With DB_METADATA_TABLE=false no environment is
+    recorded, so db:reset stops with NoEnvironmentInSchemaError. Claude had written that
+    db:reset still works.
+
+- title: "A valid demotion can be refused as the only admin"
+  status: open
+  priority: low
+  found: "2026-12-07T20:34:59Z"
+  description: >-
+    Found in code review and reproduced. A change waiting for the admin locks does not see
+    someone promoted while it waited. The comment saying these locks cannot deadlock is also
+    doubtful with three changes at once; that part was not reproduced.
+    The walkthrough already noted the refusal as something a retry fixes.
+
+- title: "A database timeout answers 500"
+  status: open
+  priority: low
+  found: "2026-12-07T20:34:59Z"
+  description: >-
+    Found in code review and reproduced. A lock wait that hits the timeout shows Something
+    went wrong, as if the app had a bug. 503 may be the convention; check before changing.
+
+- title: "A dropped database network can still hang requests"
+  status: open
+  priority: medium
+  found: "2026-12-07T20:34:59Z"
+  description: >-
+    Found in code review, not reproduced. Statement and lock timeouts are enforced by the
+    server and the connect timeout only covers new connections, so a silently dropped open
+    connection can hold a request thread far longer than 5 seconds.
+
+- title: "The Users page can show the same error twice"
+  status: open
+  priority: low
+  found: "2026-12-07T20:34:59Z"
+  description: >-
+    Found in code review by reading the code. The app shell and the page both show the error
+    from the same users query.
+
+- title: "A browser test that cannot start the app loses the logs"
+  status: open
+  priority: low
+  found: "2026-12-07T20:34:59Z"
+  description: >-
+    Found in code review by reading the script. set -e exits when the containers fail to
+    start, before the logs are printed, and cleanup then removes them.
