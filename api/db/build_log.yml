@@ -905,3 +905,45 @@
   comments:
     - at: "2026-12-07T22:11:40Z"
       body: "Also, make a step to review our DB indexes and make sure we are good."
+
+- title: "The status count cards cannot be clicked"
+  status: done
+  priority: medium
+  found: "2026-12-07T22:42:57Z"
+  description: >-
+    Each card now filters the list, like its tab. Checked in a browser.
+  comments:
+    - at: "2026-12-07T22:42:57Z"
+      body: "1 - 3 build. also ensure loading indicators exist if anything requires some time from the API"
+
+- title: "Delete looks the same as Edit"
+  status: done
+  priority: medium
+  found: "2026-12-07T22:42:57Z"
+  description: >-
+    Delete is now red before it is pressed, for issues and comments. Checked in a browser.
+  comments:
+    - at: "2026-12-07T22:42:57Z"
+      body: "1 - 3 build. also ensure loading indicators exist if anything requires some time from the API"
+
+- title: "History times show seconds"
+  status: done
+  priority: low
+  found: "2026-12-07T22:42:57Z"
+  description: >-
+    History and comment times now stop at minutes.
+  comments:
+    - at: "2026-12-07T22:42:57Z"
+      body: "1 - 3 build. also ensure loading indicators exist if anything requires some time from the API"
+
+- title: "Waiting on the API is easy to miss"
+  status: done
+  priority: medium
+  found: "2026-12-07T22:42:57Z"
+  description: >-
+    Loading was plain text, the sidebar showed nothing, and a saving button only dimmed.
+    Page loads, saves, paging and Try again now show a spinner. Checked in a browser
+    with the API slowed.
+  comments:
+    - at: "2026-12-07T22:42:57Z"
+      body: "1 - 3 build. also ensure loading indicators exist if anything requires some time from the API"

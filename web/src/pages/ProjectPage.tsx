@@ -11,6 +11,7 @@ import { listSearch } from '../utils/listSearch'
 import NewIssue from '../components/NewIssue'
 import PageHeading from '../components/PageHeading'
 import StatusSummary from '../components/StatusSummary'
+import Loading from '../components/Loading'
 
 export default function ProjectPage() {
   const { key = '' } = useParams()
@@ -43,7 +44,7 @@ export default function ProjectPage() {
 
   // A failed refetch must not replace the page: that would discard a half-typed issue.
   if (!project.data) {
-    if (!project.error) return <p>Loading…</p>
+    if (!project.error) return <Loading />
     return (
       <>
         <PageHeading title="Couldn't load this project" />
@@ -60,7 +61,7 @@ export default function ProjectPage() {
       <PageHeading title={project.data.project.name} />
       <p className="muted">Your team's issue tracking workspace</p>
       <ErrorMessage error={project.error} onRetry={() => project.refetch()} />
-      <StatusSummary counts={seen?.key === key ? seen.counts : undefined} />
+      <StatusSummary status={status} counts={seen?.key === key ? seen.counts : undefined} />
       <h2 id="issues-heading" className="section-title">
         Recent issues
       </h2>
@@ -79,7 +80,7 @@ export default function ProjectPage() {
       )}
       <StatusTabs status={status} />
       <ErrorMessage error={issues.error} onRetry={() => issues.refetch()} />
-      {issues.isLoading && <p>Loading…</p>}
+      {issues.isLoading && <Loading />}
       {issues.data?.issues.length === 0 && <p className="card empty">{emptyText(status, issues.data.total)}</p>}
       {!!issues.data?.issues.length && (
         <IssueCards
@@ -90,7 +91,7 @@ export default function ProjectPage() {
         />
       )}
       {!!issues.data?.total && (
-        <Pager status={status} page={issues.data.page} perPage={issues.data.per_page} total={issues.data.total} />
+        <Pager status={status} page={issues.data.page} perPage={issues.data.per_page} total={issues.data.total} busy={issues.isPlaceholderData} />
       )}
     </>
   )

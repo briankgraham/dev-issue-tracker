@@ -10,6 +10,7 @@ import { Field, FormError, Notice, SaveButton } from '../components/forms'
 import PageHeading from '../components/PageHeading'
 import { refused } from '../utils/refused'
 import { useProjects } from '../hooks/useProjects'
+import Loading from '../components/Loading'
 
 export default function ProjectsPage() {
   const canManage = useCan('manage_projects')
@@ -19,7 +20,7 @@ export default function ProjectsPage() {
     <>
       <PageHeading title="Projects" />
       <ErrorMessage error={projects.error} onRetry={() => projects.refetch()} />
-      {projects.isPending && <p>Loading…</p>}
+      {projects.isPending && <Loading />}
       <ul className="projects">
         {projects.data?.projects.map((project) => (
           <li key={project.id}>

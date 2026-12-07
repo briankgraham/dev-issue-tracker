@@ -71,7 +71,7 @@ export default function DeleteComment({ name, path, id, queryKey, onStart, onDel
         <button
           ref={opener}
           type="button"
-          className="secondary"
+          className="secondary destructive"
           aria-label={name}
           onClick={() => {
             onStart()

@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { api, PRIORITY_LABELS, STATUS_LABELS, type HistoryEvent } from '../services/api'
 import ErrorMessage from './ErrorMessage'
+import Loading from './Loading'
+import { formatTime } from '../utils/formatTime'
 
 export default function History({ projectKey, number }: { projectKey: string; number: string }) {
   const { data, error, isPending, refetch } = useQuery({
@@ -13,12 +15,12 @@ export default function History({ projectKey, number }: { projectKey: string; nu
     <section aria-labelledby="history-heading" className="history-section">
       <h2 id="history-heading">History</h2>
       <ErrorMessage error={error} onRetry={() => refetch()} />
-      {isPending && <p>Loading history…</p>}
+      {isPending && <Loading label="Loading history…" />}
       {data?.events.length === 0 && <p>Nothing recorded yet.</p>}
       <ol className="history">
         {data?.events.map((event) => (
           <li key={event.id}>
-            <time dateTime={event.created_at}>{new Date(event.created_at).toLocaleString()}</time>
+            <time dateTime={event.created_at}>{formatTime(event.created_at)}</time>
             <span>
               <strong>{event.user?.name ?? 'Who not recorded'}</strong> {describe(event)}
             </span>

@@ -1,7 +1,9 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { button, heading, json, renderAt } from '../support/app'
 import { open } from '../support/trackerApi'
+import ErrorMessage from '../../src/components/ErrorMessage'
 
 test('explains when the API cannot be reached', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Bad gateway', { status: 502 })))
@@ -35,4 +37,30 @@ test('a failed load can be tried again', async () => {
   expect(await heading('Website')).toBeDefined()
   // The button is gone; focus is at the start of the content, not the top of the document.
   expect(document.activeElement).toBe(screen.getByRole('main'))
+})
+
+test('Try again shows it is working until the answer arrives', async () => {
+  let answer = () => {}
+  let loads = 0
+  const slow = new Promise<void>((resolve) => (answer = resolve))
+  const load = async () => {
+    if (loads++ > 0) await slow
+    throw new Error('Still down')
+  }
+  function Failing() {
+    const query = useQuery({ queryKey: ['x'], queryFn: load, retry: false, initialData: 'old' })
+    return <ErrorMessage error={query.error} onRetry={() => query.refetch()} />
+  }
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Failing />
+    </QueryClientProvider>,
+  )
+  await screen.findByText('Still down')
+
+  fireEvent.click(button('Try again'))
+
+  expect(button('Try again').getAttribute('aria-disabled')).toBe('true')
+  answer()
+  await waitFor(() => expect(button('Try again').getAttribute('aria-disabled')).toBeNull())
 })

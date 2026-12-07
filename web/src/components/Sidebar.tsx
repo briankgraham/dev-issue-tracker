@@ -2,6 +2,7 @@ import { NavLink } from 'react-router'
 import { ProjectIcon } from './Badges'
 import BlockedButton from './BlockedButton'
 import { useProjects } from '../hooks/useProjects'
+import Loading from './Loading'
 
 export default function Sidebar({ canManageUsers }: { canManageUsers: boolean }) {
   const projects = useProjects()
@@ -10,6 +11,7 @@ export default function Sidebar({ canManageUsers }: { canManageUsers: boolean })
     <div className="sidebar">
       <nav aria-label="Projects">
         <h2>Projects</h2>
+        {projects.isPending && <Loading label="Loading projects…" />}
         {/* No alert here: the page beside it reports errors, and one is enough. */}
         {projects.error && !projects.data && <p className="muted">Couldn't load projects.</p>}
         {projects.data?.projects.map((project) => (

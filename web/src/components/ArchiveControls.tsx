@@ -58,7 +58,7 @@ export default function ArchiveControls({ projectKey, number, archived }: Props)
           key="delete"
           ref={opener}
           type="button"
-          className="secondary"
+          className="secondary destructive"
           autoFocus={acted}
           onClick={() => {
             change.reset()

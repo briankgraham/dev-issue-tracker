@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { ApiError } from '../services/api'
+import { SaveButton } from './SaveButton'
 
 // `assignee_id` and `lock_version` are names from the API, not words for people.
 const words = (field: string) => {
@@ -7,7 +9,8 @@ const words = (field: string) => {
 }
 
 // Pass `onRetry` for a failed load.
-export default function ErrorMessage({ error, onRetry }: { error: Error | null; onRetry?: () => void }) {
+export default function ErrorMessage({ error, onRetry }: { error: Error | null; onRetry?: () => unknown }) {
+  const [retrying, setRetrying] = useState(false)
   if (!error) return null
 
   const details = error instanceof ApiError ? Object.entries(error.details) : []
@@ -35,18 +38,22 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
         </p>
       )}
       {onRetry && retryable && (
-        <button
+        <SaveButton
           type="button"
           className="secondary"
-          onClick={(event) => {
+          pending={retrying}
+          onClick={async (event) => {
+            if (retrying) return
             // This button goes when the retry works. Focus moves to the part of the page
             // around it, which stays.
             event.currentTarget.closest<HTMLElement>('[tabindex="-1"]')?.focus()
-            onRetry()
+            setRetrying(true)
+            await onRetry()
+            setRetrying(false)
           }}
         >
           Try again
-        </button>
+        </SaveButton>
       )}
     </div>
   )

@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { STATUS_LABELS, STATUSES } from '../services/api'
 import { useCan } from '../context/currentUser'
 import { listSearch } from '../utils/listSearch'
+import Loading from './Loading'
 
 // Links, not buttons: the choice lives in the URL, so refresh, bookmarks and Back work.
 export function StatusTabs({ status }: { status: string | null }) {
@@ -24,9 +25,9 @@ export function StatusTabs({ status }: { status: string | null }) {
   )
 }
 
-type Props = { status: string | null; page: number; perPage: number; total: number }
+type Props = { status: string | null; page: number; perPage: number; total: number; busy: boolean }
 
-export function Pager({ status, page, perPage, total }: Props) {
+export function Pager({ status, page, perPage, total, busy }: Props) {
   const pages = Math.max(1, Math.ceil(total / perPage))
   const to = (number: number) => ({ search: listSearch(status, String(number)) })
 
@@ -35,6 +36,8 @@ export function Pager({ status, page, perPage, total }: Props) {
       <span className="muted">
         Page {page} of {pages} · {total} {total === 1 ? 'issue' : 'issues'}
       </span>
+      {/* Beside Next and Previous, which is where the press was. */}
+      {busy && <Loading />}
       {/* From past the end, Previous goes to the last page that has issues. */}
       {page > 1 && <Link to={to(Math.min(page - 1, pages))}>Previous</Link>}
       {page < pages && <Link to={to(page + 1)}>Next</Link>}

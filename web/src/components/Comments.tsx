@@ -8,6 +8,8 @@ import DeleteComment from './DeleteComment'
 import ErrorMessage from './ErrorMessage'
 import { Field, FormError, Notice, SaveButton } from './forms'
 import { refused } from '../utils/refused'
+import Loading from './Loading'
+import { formatTime } from '../utils/formatTime'
 
 type Props = { projectKey: string; number: string; archived: boolean }
 
@@ -49,19 +51,19 @@ export default function Comments({ projectKey, number, archived }: Props) {
     <section ref={section} tabIndex={-1} aria-labelledby="comments-heading" className="comments-section">
       <h2 id="comments-heading">Comments</h2>
       <ErrorMessage error={comments.error} onRetry={() => comments.refetch()} />
-      {comments.isPending && <p>Loading comments…</p>}
+      {comments.isPending && <Loading label="Loading comments…" />}
       {list?.length === 0 && <p>No comments yet.</p>}
       <Notice>{deleted && 'Comment deleted.'}</Notice>
       <ol className="comments">
         {list?.map((comment) => {
-          const when = new Date(comment.created_at).toLocaleString()
-          const name = `Delete comment by ${comment.user.name}, ${when}`
+          // With seconds, so two comments in one minute still have different button names.
+          const name = `Delete comment by ${comment.user.name}, ${new Date(comment.created_at).toLocaleString()}`
           return (
             <li key={comment.id}>
               <Avatar user={comment.user} />
               <div>
                 <strong>{comment.user.name}</strong>{' '}
-                <time dateTime={comment.created_at}>{when}</time>
+                <time dateTime={comment.created_at}>{formatTime(comment.created_at)}</time>
                 <p className="description card">{comment.body}</p>
                 {archived ? null : canDelete ? (
                   <DeleteComment

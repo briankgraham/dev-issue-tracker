@@ -373,6 +373,17 @@ button[aria-disabled='true']:hover {
   cursor: not-allowed;
 }
 
+/* Red before the press, so deleting never looks like editing. Filled red is the second press. */
+button.secondary.destructive {
+  color: #ff9d9d;
+  border-color: #a8545c;
+}
+
+button.secondary.destructive:hover {
+  background: #3d2226;
+  border-color: #ff8f8f;
+}
+
 /* Saving: unavailable for a moment, unlike the dashed "not allowed" look. */
 button.saving[aria-disabled='true'],
 button.saving[aria-disabled='true']:hover {
@@ -520,7 +531,7 @@ button.secondary.saving[aria-disabled='true']:hover {
   gap: 16px;
 }
 
-.pager span {
+.pager > span {
   margin-right: auto;
 }
 
@@ -622,17 +633,34 @@ td.title {
 }
 
 .summary {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.summary dt {
-  font-size: 14px;
-  font-weight: 400;
+.summary a {
+  display: block;
+  height: 100%;
+  border: 1px solid transparent;
+  color: var(--muted);
 }
 
-.summary dd {
+.summary a:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.summary a[aria-current] {
+  border-color: var(--accent);
+}
+
+.summary .count {
+  display: block;
   margin-top: 8px;
+  color: var(--text);
   font-size: 32px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -902,6 +930,68 @@ button.danger.saving[aria-disabled='true']:hover {
 button.danger:hover {
   background: #ffc2c2;
   border-color: #ffc2c2;
+}
+
+/* Waiting on the API */
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  /* Not shown for the first 200ms. */
+  animation: appear 0s 0.2s backwards;
+}
+
+.spinner,
+button.saving:not(.waiting)::after {
+  width: 14px;
+  height: 14px;
+  border: 2px solid;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* Over the label, which keeps its space, so the button does not change width. */
+button.saving:not(.waiting) {
+  position: relative;
+}
+
+button.saving:not(.waiting)[aria-disabled='true'],
+button.saving:not(.waiting)[aria-disabled='true']:hover {
+  color: transparent;
+}
+
+button.saving:not(.waiting)::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 7px);
+  left: calc(50% - 7px);
+  color: var(--on-accent);
+}
+
+button.secondary.saving:not(.waiting)::after {
+  color: var(--text);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  button.saving:not(.waiting)::after {
+    animation-duration: 2s;
+  }
 }
 
 /* Badges, priority and avatars */

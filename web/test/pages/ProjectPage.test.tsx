@@ -47,6 +47,7 @@ test('the old rows stay while the next page loads', async () => {
 
   await waitFor(() => expect(screen.getByRole('list', { name: 'Recent issues' }).getAttribute('aria-busy')).toBe('true'))
   expect(screen.getByText('On page 1')).toBeDefined()
+  expect(screen.getByText('Loading…')).toBeDefined()
   release()
   expect(await screen.findByText('On page 2')).toBeDefined()
 })
@@ -68,10 +69,22 @@ test('the summary shows the project\'s counts and keeps them while another tab l
   open('/projects/WEB')
   const summary = () => screen.getByLabelText('Issues by status').textContent
   await screen.findByText('On page 1')
-  expect(summary()).toBe('Open30In progress5Resolved0')
+  expect(summary()?.replaceAll(' ', '')).toBe('Open30Inprogress5Resolved0')
 
   fireEvent.click(link('Resolved'))
 
   // Before the new tab has answered.
-  expect(summary()).toBe('Open30In progress5Resolved0')
+  expect(summary()?.replaceAll(' ', '')).toBe('Open30Inprogress5Resolved0')
+})
+
+test('a count card filters the list, like its tab', async () => {
+  const requests = open('/projects/WEB')
+  await screen.findByText('On page 1')
+
+  fireEvent.click(screen.getByRole('link', { name: /^Resolved ?0$/ }))
+
+  expect(await screen.findByText('No issues with status “Resolved”.')).toBeDefined()
+  expect(requests.at(-1)).toBe('/api/projects/WEB/issues?status=done')
+  expect(current('Resolved')).toBe('page')
+  expect(screen.getByRole('link', { name: /^Resolved ?0$/ }).getAttribute('aria-current')).toBe('true')
 })

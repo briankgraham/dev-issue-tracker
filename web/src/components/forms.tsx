@@ -1,6 +1,8 @@
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { ApiError } from '../services/api'
 import ErrorMessage from './ErrorMessage'
+
+export { SaveButton } from './SaveButton'
 
 type Described = { 'aria-invalid'?: true; 'aria-describedby'?: string }
 type FieldProps = {
@@ -38,13 +40,6 @@ export function FormError({ error, fields }: { error: Error | null; fields: stri
   const named = error instanceof ApiError ? Object.keys(error.details) : []
   if (named.length > 0 && named.every((field) => fields.includes(field))) return null
   return <ErrorMessage error={error} />
-}
-
-// aria-disabled, not disabled, while saving: disabling the focused button drops keyboard focus.
-// It can still be pressed, so the form must ignore a second submit.
-export function SaveButton({ pending, className, ...props }: { pending: boolean } & ComponentProps<'button'>) {
-  const classes = [className, pending && 'saving'].filter(Boolean).join(' ')
-  return <button {...props} aria-disabled={pending || undefined} className={classes || undefined} />
 }
 
 // Always in the page, so screen readers announce what appears in it.

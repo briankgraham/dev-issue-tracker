@@ -12,6 +12,7 @@ import ProjectsPage from './pages/ProjectsPage'
 import { SeenPath } from './context/seenPath'
 import Sidebar from './components/Sidebar'
 import UsersPage from './pages/UsersPage'
+import Loading from './components/Loading'
 
 export default function App() {
   const users = useQuery({ queryKey: ['users'], queryFn: () => api<{ users: User[] }>('/users') })
@@ -76,7 +77,7 @@ export default function App() {
         {current && <Sidebar canManageUsers={current.permissions.includes('manage_users')} />}
         <main id="main" ref={main} tabIndex={-1}>
         <ErrorMessage error={users.error} onRetry={() => users.refetch()} />
-        {users.isPending && <p>Loading…</p>}
+        {users.isPending && <Loading />}
         {list?.length === 0 && <p>No users yet. Run the database seeds.</p>}
         {current && (
           <CurrentUser value={current}>

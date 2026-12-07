@@ -14,6 +14,7 @@ import { Notice, SaveButton } from '../components/forms'
 import PageHeading from '../components/PageHeading'
 import StatusControl from '../components/StatusControl'
 import { useReturnFocus } from '../hooks/useReturnFocus'
+import Loading from '../components/Loading'
 
 export default function IssuePage() {
   const { key = '', number = '' } = useParams()
@@ -39,7 +40,7 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
 
   // A failed refetch must not replace the page: that would discard an open edit.
   if (!data) {
-    if (!error) return <p>Loading…</p>
+    if (!error) return <Loading />
     return (
       <>
         <PageHeading title="Couldn't load this issue" />
@@ -83,7 +84,8 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
                       <SaveButton
                         ref={editButton}
                         type="button"
-                        className="secondary"
+                        // Held while the status saves; that button shows the spinner.
+                        className="secondary waiting"
                         pending={savingStatus}
                         onClick={() => {
                           if (savingStatus) return

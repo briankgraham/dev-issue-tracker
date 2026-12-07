@@ -31,6 +31,8 @@ test('says who did what, with labels rather than stored values', async () => {
 
   const lines = (await screen.findAllByRole('listitem')).map((line) => line.querySelector('span')?.textContent)
 
+  // Hours and minutes only.
+  expect(document.querySelector('time')?.textContent).not.toMatch(/\d:\d\d:\d\d/)
   expect(lines).toEqual([
     'Who not recorded created the issue',
     'Ada status: Open → Resolved, assignee: none → Max, description edited',
