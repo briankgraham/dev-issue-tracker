@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, type Issue } from './api'
 import Comments from './Comments'
+import { useCan } from './currentUser'
 import EditIssueForm from './EditIssueForm'
 import ErrorMessage from './ErrorMessage'
 
@@ -14,6 +15,7 @@ export default function IssuePage() {
 
 function IssueView({ projectKey: key, number }: { projectKey: string; number: string }) {
   const [editing, setEditing] = useState(false)
+  const canWrite = useCan('write_issues')
   const { data, error } = useQuery({
     queryKey: ['projects', key, 'issues', number],
     queryFn: () => api<{ issue: Issue }>(`/projects/${encodeURIComponent(key)}/issues/${encodeURIComponent(number)}`),
@@ -46,7 +48,7 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
             <dd>{issue.assignee?.name ?? 'Unassigned'}</dd>
           </dl>
           <p className="description">{issue.description || 'No description.'}</p>
-          <button onClick={() => setEditing(true)}>Edit</button>
+          {canWrite ? <button onClick={() => setEditing(true)}>Edit</button> : <p>Viewers can't edit issues.</p>}
         </>
       )}
       {/* Outside the choice above, so a draft survives switching into edit mode. */}

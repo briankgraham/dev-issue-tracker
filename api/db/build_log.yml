@@ -29,16 +29,19 @@
       body: "ran localhost. white page. seeing this - GET http://localhost:5173/node_modules/.vite/deps/react.js?v=52d0447e net::ERR_ABORTED 504 (Outdated Optimize Dep)"
 
 - title: Viewers can edit issues (no permission checks yet)
-  status: in_progress
+  status: done
   priority: high
   found: "2026-12-07T17:46:03Z"
   description: >-
-    Roles are stored but not enforced. Planned for step 4: a plain can? method, checked in the API.
+    Roles were stored but not enforced. Fixed in step 4: a plain can? method, checked in the API,
+    which answers 403. Verified with tests and a direct request as a viewer.
   comments:
     - at: "2026-12-07T17:46:03Z"
       body: "I want to avoid any auth for now. We can handle that separately but i believe an SSO version of that will be much better than rolling out our own auth. But lets add a step where we mock user permissions."
     - at: "2026-12-07T18:52:17Z"
       body: "Read CLAUDE.md and start step 4 (roles and permissions). Propose the design first."
+    - at: "2026-12-07T18:57:01Z"
+      body: "choices - yes viewers can be assignable. and now build step 4"
 
 - title: The UI needs a UX pass
   status: open
@@ -249,3 +252,39 @@
   comments:
     - at: "2026-12-07T18:47:50Z"
       body: "ok great. heres a fun one - as we go through this (maybe add to claude.md) - any issues we face....we should mock out and represent in the app. as a user i can show my interviewers how you and I built through a project with this app as an example. Create ur own namespace for it so we only add the real issues there. And adjust the statuses as needed, add comments, just like we would in real life. Comments are what i say to you, issues are what u find, mark as completed when of course its completed"
+
+- title: Permissions that differ per project
+  status: open
+  priority: low
+  found: "2026-12-07T18:57:01Z"
+  description: >-
+    Roles are global. Wanted eventually: a different role in each project.
+  comments:
+    - at: "2026-12-07T18:57:01Z"
+      body: "keep note in claude that we want a feature to eventually have per project permissions. but yes thats good for now."
+
+- title: An admin page to change users' roles
+  status: open
+  priority: medium
+  found: "2026-12-07T18:57:01Z"
+  description: >-
+    Roles can only be changed with seeds or the console. Planned as step 8.
+  comments:
+    - at: "2026-12-07T18:57:01Z"
+      body: "also add a set for an admin page to change roles, etc for users."
+
+- title: A draft typed as one user could be posted as another
+  status: done
+  priority: medium
+  found: "2026-12-07T18:58:29Z"
+  description: >-
+    Switching "Viewing as" kept what was typed and sent it as the new user. Switching now
+    starts the page afresh.
+
+- title: PUT is accepted for issue updates and acts like PATCH
+  status: open
+  priority: low
+  found: "2026-12-07T18:58:29Z"
+  description: >-
+    Claude's mistake in the walkthrough, which said only PATCH existed. Rails also routes PUT
+    to the same action. It has the same permission and version checks.

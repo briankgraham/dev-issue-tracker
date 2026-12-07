@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, PRIORITIES, type Issue, type Project } from './api'
+import { useCan } from './currentUser'
 import ErrorMessage from './ErrorMessage'
 
 export default function ProjectPage() {
   const { key = '' } = useParams()
+  const canWrite = useCan('write_issues')
   // From the URL, so encoded: a "?" in it must not change which endpoint is called.
   const path = `/projects/${encodeURIComponent(key)}`
   const project = useQuery({
@@ -56,7 +58,7 @@ export default function ProjectPage() {
         </table>
       )}
       {/* Keyed so a half-typed issue never carries over to another project. */}
-      <NewIssueForm key={key} projectKey={key} />
+      {canWrite ? <NewIssueForm key={key} projectKey={key} /> : <p>Viewers can't create issues.</p>}
     </>
   )
 }

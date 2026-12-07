@@ -2,7 +2,7 @@
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
-**Current state:** projects and issues can be listed, created and viewed, issues can be edited, and people can comment on them. Permissions are not built yet.
+**Current state:** projects and issues can be listed, created and viewed, issues can be edited, people can comment on them, and roles limit who may do what.
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 
@@ -35,6 +35,16 @@ Every API error is JSON with one shape:
 | `POST /api/projects/:key/issues/:number/comments` | Comment with `body` (up to 10,000 characters) |
 
 Everything except health and users needs `X-User-Id`.
+
+## Roles and permissions
+
+| May | viewer | member | admin |
+|---|---|---|---|
+| read everything, comment | yes | yes | yes |
+| create and edit issues | no | yes | yes |
+| create projects | no | no | yes |
+
+The API enforces this and answers 403; the UI only hides what you cannot use. Roles are global, so one person has the same role in every project. There is no screen for changing them yet. A test calls every write route as a viewer, so a new endpoint without a check fails.
 
 ## Issue numbers
 
@@ -104,6 +114,15 @@ Open the same issue in two tabs and click **Edit** in both. Change the status in
 ## Demo: a discussion
 
 Open the same issue in two tabs and pick a different user in each. Post in one, switch to the other, and reply.
+
+## Demo: permissions
+
+Pick **Vic Viewer** in the dropdown: the edit and create controls are gone. Then try anyway (`4` is Vic's id on a freshly seeded database; check `/api/users`):
+
+```sh
+curl -i -X PATCH -H 'X-User-Id: 4' -H 'Content-Type: application/json' \
+  -d '{"status":"done","lock_version":0}' localhost:3000/api/projects/WEB/issues/1   # 403
+```
 
 ## Test it
 

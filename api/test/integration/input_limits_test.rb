@@ -2,7 +2,7 @@ require "test_helper"
 
 class InputLimitsTest < ActionDispatch::IntegrationTest
   setup do
-    @headers = { "X-User-Id" => create_user.id.to_s }
+    @headers = { "X-User-Id" => create_user(role: "admin").id.to_s }
     @project = create_project
   end
 

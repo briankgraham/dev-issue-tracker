@@ -9,6 +9,12 @@ class ApplicationController < ActionController::API
     render_error(:conflict, "conflict", "Someone else changed this since you opened it")
   end
 
+  # Declare above any record lookup, so a refused request loads nothing.
+  def self.require_permission(permission, **options)
+    before_action(-> { render_forbidden unless current_user.can?(permission) }, **options)
+  end
+  private_class_method :require_permission
+
   private
     # Mock identity: the client says who it is. Only for local use, so it works
     # only when MOCK_AUTH=true. Real auth would replace this one method.
@@ -29,6 +35,10 @@ class ApplicationController < ActionController::API
 
     def render_unauthorized
       render_error(:unauthorized, "unauthorized", "Sign in required")
+    end
+
+    def render_forbidden
+      render_error(:forbidden, "forbidden", "You don't have permission to do that")
     end
 
     def render_validation_error(details)

@@ -2,7 +2,7 @@ require "test_helper"
 
 class ProjectsAndIssuesTest < ActionDispatch::IntegrationTest
   setup do
-    @headers = { "X-User-Id" => create_user.id.to_s }
+    @headers = { "X-User-Id" => create_user(role: "admin").id.to_s }
   end
 
   test "creates a project and lists it" do
@@ -99,6 +99,6 @@ class ProjectsAndIssuesTest < ActionDispatch::IntegrationTest
     get "/api/users"
 
     assert_response :ok
-    assert_equal [ "member" ], response.parsed_body["users"].pluck("role")
+    assert_equal [ "admin" ], response.parsed_body["users"].pluck("role")
   end
 end

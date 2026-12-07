@@ -1,5 +1,6 @@
 module Api
   class CommentsController < ApplicationController
+    require_permission :comment, only: :create
     before_action :set_issue
 
     def index

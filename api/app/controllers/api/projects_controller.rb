@@ -1,5 +1,7 @@
 module Api
   class ProjectsController < ApplicationController
+    require_permission :manage_projects, only: :create
+
     def index
       render json: { projects: Project.order(:key) }
     end

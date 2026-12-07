@@ -9,7 +9,8 @@ count = Integer(ARGV.fetch(1, "20"))
 
 users = Net::HTTP.get_response(URI("#{base}/api/users"))
 abort "GET /api/users returned #{users.code}. Is the API running with MOCK_AUTH=true?" unless users.code == "200"
-user = JSON.parse(users.body).fetch("users").first or abort "No users. Run bin/rails db:seed."
+user = JSON.parse(users.body).fetch("users").find { it["permissions"].include?("write_issues") }
+abort "No user who can create issues. Run bin/rails db:seed." unless user
 
 headers = { "Content-Type" => "application/json", "X-User-Id" => user["id"].to_s }
 numbers = count.times.map do |i|

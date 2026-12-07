@@ -1,5 +1,6 @@
 module Api
   class IssuesController < ApplicationController
+    require_permission :write_issues, only: %i[create update]
     before_action :set_project
 
     def index

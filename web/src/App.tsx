@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, Route, Routes } from 'react-router'
 import { api, getUserId, setUserId, type User } from './api'
+import { CurrentUser } from './currentUser'
 import ErrorMessage from './ErrorMessage'
 import IssuePage from './IssuePage'
 import ProjectPage from './ProjectPage'
@@ -39,12 +40,16 @@ export default function App() {
         {users.isPending && <p>Loading…</p>}
         {list?.length === 0 && <p>No users yet. Run the database seeds.</p>}
         {current && (
-          <Routes>
-            <Route path="/" element={<ProjectsPage />} />
-            <Route path="/projects/:key" element={<ProjectPage />} />
-            <Route path="/projects/:key/issues/:number" element={<IssuePage />} />
-            <Route path="*" element={<p>Page not found.</p>} />
-          </Routes>
+          <CurrentUser value={current}>
+            {/* Keyed so switching user starts the page afresh: a draft typed as one
+                person must not be sent as another. */}
+            <Routes key={current.id}>
+              <Route path="/" element={<ProjectsPage />} />
+              <Route path="/projects/:key" element={<ProjectPage />} />
+              <Route path="/projects/:key/issues/:number" element={<IssuePage />} />
+              <Route path="*" element={<p>Page not found.</p>} />
+            </Routes>
+          </CurrentUser>
         )}
       </main>
     </>

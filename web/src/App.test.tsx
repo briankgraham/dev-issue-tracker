@@ -26,7 +26,7 @@ function renderAt(path: string) {
 
 function stubApi() {
   const fetch = vi.fn(async (url: string, init: RequestInit) => {
-    if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member' }] })
+    if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: ['comment', 'write_issues'] }] })
     if (init.method === 'POST') {
       const error = { message: 'Validation failed', details: { title: ["can't be blank"] } }
       return json({ error }, 422)
@@ -60,7 +60,7 @@ test.each([
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
-      if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member' }] })
+      if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: ['comment', 'write_issues'] }] })
       if (down) return json({ error: { message: 'Something went wrong' } }, 500)
       if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
       if (url.endsWith('/comments')) return json({ comments: [] })
@@ -82,7 +82,7 @@ test.each([
 test.each(['/projects/%3F', '/projects/WEB/issues/%3F'])('%s asks for that record, not a list', async (page) => {
   const fetch = vi.fn(async (url: string) =>
     url === '/api/users'
-      ? json({ users: [{ id: 7, name: 'Mia', role: 'member' }] })
+      ? json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: ['comment', 'write_issues'] }] })
       : json({ error: { message: 'Resource not found' } }, 404),
   )
   vi.stubGlobal('fetch', fetch)

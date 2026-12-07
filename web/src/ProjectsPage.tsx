@@ -2,9 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api, type Project } from './api'
+import { useCan } from './currentUser'
 import ErrorMessage from './ErrorMessage'
 
 export default function ProjectsPage() {
+  const canManage = useCan('manage_projects')
   const projects = useQuery({
     queryKey: ['projects'],
     queryFn: () => api<{ projects: Project[] }>('/projects'),
@@ -24,7 +26,7 @@ export default function ProjectsPage() {
           </li>
         ))}
       </ul>
-      <NewProjectForm />
+      {canManage ? <NewProjectForm /> : <p>Only admins can create projects.</p>}
     </>
   )
 }
