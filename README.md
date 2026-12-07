@@ -2,7 +2,7 @@
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
-**Current state:** projects and issues can be listed, created and viewed. Editing, comments and permissions are not built yet.
+**Current state:** projects and issues can be listed, created and viewed, and issues can be edited. Comments and permissions are not built yet.
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 
@@ -30,6 +30,7 @@ Every API error is JSON with one shape:
 | `POST /api/projects` | Create from `key`, `name` |
 | `GET /api/projects/:key/issues`, `.../issues/:number` | Read issues |
 | `POST /api/projects/:key/issues` | Create from `title`, `description`, `priority` |
+| `PATCH /api/projects/:key/issues/:number` | Change `title`, `description`, `priority`, `status`, `assignee_id`; needs `lock_version` |
 
 Everything except health and users needs `X-User-Id`.
 
@@ -42,6 +43,16 @@ Each project numbers its issues from 1 (`WEB-1`, `WEB-2`). The project row holds
 - A unique index on `(project_id, number)` is the backstop.
 
 The cost is that creates within one project run one at a time. That is fine at this size. A Postgres sequence per project would not block, but leaves gaps and needs a new sequence for every project. `MAX(number) + 1` gives two requests the same number.
+
+## Concurrent edits
+
+Every issue has a `lock_version`. An edit sends back the version it started from, and the write only happens if that is still current (`UPDATE ... WHERE id = ? AND lock_version = ?`). Otherwise the API answers 409 and nothing changes. The page keeps what you typed, shows the issue as it is now, and lets you save over it or discard yours. Only the fields you changed are sent.
+
+- Nothing stays locked while someone is typing, so there is no abandoned lock to clean up.
+- The version covers the whole issue, so two people changing different fields still conflict.
+- If a save succeeds but the response is lost, retrying it reports a conflict.
+
+Checking each field's old value would remove the false conflicts, at the cost of hand-written locking code. An edit lease would warn people earlier, but needs expiry and a way to break it.
 
 ## Run it
 
@@ -69,6 +80,10 @@ cd api && mise exec -- ruby script/concurrent_creates.rb WEB 20
 ```
 
 It creates 20 issues at once and prints their numbers. This adds real rows to the development database.
+
+## Demo: conflicting edits
+
+Open the same issue in two tabs and click **Edit** in both. Change the status in one and save, then change the title in the other and save. The second tab shows the conflict.
 
 ## Test it
 
