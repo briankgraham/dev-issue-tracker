@@ -959,3 +959,14 @@
   comments:
     - at: "2026-12-07T22:56:52Z"
       body: "add the timeout"
+
+- title: "Retrying a slow create can make a duplicate"
+  status: open
+  priority: medium
+  found: "2026-12-07T23:07:56Z"
+  description: >-
+    If creating an issue or posting a comment times out after the server saved it, pressing
+    again saves a second one. Idempotency keys and clearer UI are under discussion.
+  comments:
+    - at: "2026-12-07T23:07:56Z"
+      body: "discuss how we prevent that? couldnt we update the UI to handle that better as well?"
