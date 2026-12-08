@@ -101,6 +101,25 @@ test('leave the new project dialog with Escape, then create a project in it', as
   await expect(page.getByRole('main').getByRole('link', { name: 'E2E Browser test' }).first()).toBeVisible()
 })
 
+// Only the build splits the dialog into its own file.
+test('the dialog is fetched on the first press, and its absence is reported', async ({ page }) => {
+  let asked = 0
+  await page.route('**/assets/NewProjectDialog-*.js', (route) => {
+    asked += 1
+    return route.abort()
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Viewing as' }).selectOption({ index: 0 })
+  await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible()
+  expect(asked).toBe(0)
+
+  await page.getByRole('button', { name: 'New project' }).click()
+
+  await expect(page.getByRole('alert')).toContainText("Couldn't open the form")
+  await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible()
+  expect(asked).toBe(1)
+})
+
 // Only the built image has the server that compresses.
 test('the built app gzips its script and the API', async ({ request }) => {
   const html = await (await request.get('/', { headers: { Accept: 'text/html' } })).text()

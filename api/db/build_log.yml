@@ -1244,10 +1244,21 @@
 - title: "Files are grouped by kind, so a component's own code is spread across folders"
   status: done
   priority: medium
-  found: "2026-12-08T01:46:00Z"
+  found: "2026-12-08T01:41:00Z"
   description: >-
     Requested by Brian. Give each component its own folder, and keep styles, hooks and
     child components that nothing else uses beside the code that uses them.
   comments:
-    - at: "2026-12-08T01:46:00Z"
+    - at: "2026-12-08T01:41:00Z"
       body: "next - we need to organize the css module files. they need to be purposefully added into directories that make sense. For example, any component that has specific styles, should always be in a components directory like /src/components/button/cssfile. Actually, all code should follow this. for example what if they have unshared hooks, maybe colocating is better"
+
+- title: "Everyone downloads the new project dialog, though only admins open it"
+  status: done
+  priority: low
+  found: "2026-12-08T01:39:50Z"
+  description: >-
+    Claude noticed after building it: the dialog added about 9 kB gzipped to the one script
+    every page loads, and the build warns it is over 500 kB. Load it only when opened.
+  comments:
+    - at: "2026-12-08T01:44:30Z"
+      body: "thats fine. yes load dialong only when opened."
