@@ -83,7 +83,7 @@ export default function Comments({ projectKey, number, archived }: Props) {
                     }}
                   />
                 ) : (
-                  <BlockedButton className="comment-actions" label="Delete" name={name} reason="Only admins can delete comments." />
+                  <BlockedButton size="compact-xs" className="comment-actions" label="Delete" name={name} reason="Only admins can delete comments." />
                 )}
               </div>
             </li>

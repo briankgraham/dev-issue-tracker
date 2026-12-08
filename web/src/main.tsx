@@ -6,8 +6,14 @@ import { BrowserRouter } from 'react-router'
 import { retry } from './services/retry'
 import App from './App.tsx'
 import { cssVariables, theme } from './theme'
-// The layered build, so index.css overrides it while both exist.
-import '@mantine/core/styles.layer.css'
+// Mantine's CSS, one file per component in use: add its file here with a new component, or it
+// shows unstyled. The layered builds, so our CSS overrides them.
+import '@mantine/core/styles/baseline.layer.css'
+import '@mantine/core/styles/default-css-variables.layer.css'
+import '@mantine/core/styles/global.layer.css'
+import '@mantine/core/styles/UnstyledButton.layer.css'
+import '@mantine/core/styles/Button.layer.css'
+import '@mantine/core/styles/Loader.layer.css'
 import './index.css'
 
 const queryClient = new QueryClient({

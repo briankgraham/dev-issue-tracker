@@ -40,7 +40,7 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
       {onRetry && retryable && (
         <SaveButton
           type="button"
-          className="secondary"
+          variant="default"
           pending={retrying}
           onClick={async (event) => {
             if (retrying) return

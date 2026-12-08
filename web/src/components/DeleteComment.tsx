@@ -1,3 +1,4 @@
+import { Button } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { api, ApiError, type Comment } from '../services/api'
@@ -47,16 +48,18 @@ export default function DeleteComment({ name, path, id, queryKey, onStart, onDel
           <span>Delete this comment? This can't be undone.</span>
           <SaveButton
             type="button"
-            className="danger"
+            color="red"
+            size="compact-xs"
             pending={remove.isPending}
             onClick={() => !remove.isPending && remove.mutate()}
           >
             Delete comment
           </SaveButton>
           {/* Focused first, so pressing Enter twice does not delete. */}
-          <button
+          <Button
             type="button"
-            className="secondary"
+            variant="default"
+            size="compact-xs"
             autoFocus
             onClick={() => {
               if (remove.isPending) return
@@ -65,13 +68,15 @@ export default function DeleteComment({ name, path, id, queryKey, onStart, onDel
             }}
           >
             Cancel
-          </button>
+          </Button>
         </div>
       ) : (
-        <button
+        <Button
           ref={opener}
           type="button"
-          className="secondary destructive"
+          variant="outline"
+          color="red.4" // a bare "red" outline is almost white in dark mode
+          size="compact-xs"
           aria-label={name}
           onClick={() => {
             onStart()
@@ -79,7 +84,7 @@ export default function DeleteComment({ name, path, id, queryKey, onStart, onDel
           }}
         >
           Delete
-        </button>
+        </Button>
       )}
       <ErrorMessage error={remove.error} />
     </div>

@@ -1,0 +1,55 @@
+/* What Mantine's Button does not do for us. Applied to every Button by theme.ts. */
+.root {
+  align-self: flex-start; /* not stretched across a form */
+}
+
+.root[data-variant='default'] {
+  background: var(--raised);
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.root[data-variant='default']:hover {
+  border-color: var(--muted);
+}
+
+/* Cancel and the like while a save is running. The rules above would hide Mantine's own look. */
+.root:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Not permitted: looks unavailable but stays focusable and pressable, to give the reason. */
+.root[aria-disabled='true']:not([data-saving], [data-waiting]),
+.root[aria-disabled='true']:not([data-saving], [data-waiting]):hover {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Saving, or held while something else saves: unavailable for a moment. */
+.root[data-saving],
+.root[data-waiting] {
+  opacity: 0.6;
+  cursor: progress;
+  transform: none;
+}
+
+/* The spinner sits over the label, which keeps its space and its name for screen readers. */
+.root[data-saving] .text {
+  opacity: 0;
+}
+
+.spinner {
+  position: absolute;
+  top: calc(50% - 7px);
+  left: calc(50% - 7px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner::after {
+    animation-duration: 2s;
+  }
+}

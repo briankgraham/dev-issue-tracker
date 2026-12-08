@@ -1,3 +1,4 @@
+import { Button } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, isConflict, PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, STATUSES, type Issue, type User } from '../services/api'
@@ -202,17 +203,17 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
             >
               Save mine anyway
             </SaveButton>
-            <button type="button" className="secondary" disabled={save.isPending} onClick={() => onDone()}>
+            <Button type="button" variant="default" disabled={save.isPending} onClick={() => onDone()}>
               Discard mine
-            </button>
+            </Button>
           </div>
         </>
       ) : (
         <div className="actions">
           <SaveButton pending={save.isPending}>Save</SaveButton>
-          <button type="button" className="secondary" disabled={save.isPending} onClick={() => onDone()}>
+          <Button type="button" variant="default" disabled={save.isPending} onClick={() => onDone()}>
             Cancel
-          </button>
+          </Button>
         </div>
       )}
     </form>

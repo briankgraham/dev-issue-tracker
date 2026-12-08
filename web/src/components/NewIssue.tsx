@@ -1,3 +1,4 @@
+import { Button } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -25,7 +26,7 @@ export default function NewIssue({ projectKey, onCreated }: { projectKey: string
           }}
         />
       ) : (
-        <button
+        <Button
           ref={button}
           type="button"
           onClick={() => {
@@ -34,7 +35,7 @@ export default function NewIssue({ projectKey, onCreated }: { projectKey: string
           }}
         >
           New issue
-        </button>
+        </Button>
       )}
       <Notice>
         {created && (
@@ -122,9 +123,9 @@ function NewIssueForm({ projectKey, onCreated, onCancel }: Props) {
       <FormError error={create.error} fields={['title', 'description', 'priority']} />
       <div className="actions">
         <SaveButton pending={create.isPending}>Create issue</SaveButton>
-        <button type="button" className="secondary" disabled={create.isPending} onClick={onCancel}>
+        <Button type="button" variant="default" disabled={create.isPending} onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   )

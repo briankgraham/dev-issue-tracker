@@ -1,4 +1,5 @@
-import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core'
+import { Button, createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core'
+import buttonClasses from './Button.module.css'
 
 // Dark only. The app's colours are named here once.
 const colors = {
@@ -30,8 +31,14 @@ const dark: MantineColorsTuple = [
   colors.raised, colors.surface, colors.bg, colors.bar, colors.field,
 ]
 
+// For delete buttons and errors. 4 is the filled red.
+const red: MantineColorsTuple = [
+  '#fff0f0', '#ffe0e0', '#ffc2c2', '#ffa9a9', '#ff8f8f',
+  '#f57676', '#d95c60', '#a8545c', '#7a343b', '#33191c',
+]
+
 export const theme = createTheme({
-  colors: { accent, dark },
+  colors: { accent, dark, red },
   primaryColor: 'accent',
   primaryShade: 4,
   // Dark text on the accent, which white would not contrast with enough.
@@ -42,6 +49,7 @@ export const theme = createTheme({
   fontSizes: { md: '0.875rem' },
   lineHeights: { md: '1.5' },
   defaultRadius: '0.375rem',
+  components: { Button: Button.extend({ classNames: buttonClasses }) },
 })
 
 // The old stylesheet reads these names (--bg and so on) until it is gone.

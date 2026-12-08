@@ -1,3 +1,4 @@
+import { Mantine } from '../support/mantine'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
@@ -55,6 +56,7 @@ test('Try again shows it is working until the answer arrives', async () => {
     <QueryClientProvider client={new QueryClient()}>
       <Failing />
     </QueryClientProvider>,
+    { wrapper: Mantine },
   )
   await screen.findByText('Still down')
 

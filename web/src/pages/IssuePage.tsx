@@ -85,7 +85,8 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
                         ref={editButton}
                         type="button"
                         // Held while the status saves; that button shows the spinner.
-                        className="secondary waiting"
+                        variant="default"
+                        waiting
                         pending={savingStatus}
                         onClick={() => {
                           if (savingStatus) return

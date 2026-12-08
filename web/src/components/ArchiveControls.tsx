@@ -1,3 +1,4 @@
+import { Button } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../services/api'
@@ -36,13 +37,13 @@ export default function ArchiveControls({ projectKey, number, archived }: Props)
       ) : confirming ? (
         <div role="group" aria-label="Delete issue" className="actions">
           <span>Delete this issue? It moves to Archived, where it can be brought back.</span>
-          <SaveButton type="button" className="danger" pending={change.isPending} onClick={run}>
+          <SaveButton type="button" color="red" pending={change.isPending} onClick={run}>
             Delete issue
           </SaveButton>
           {/* Focused first, so pressing Enter twice does not delete. */}
-          <button
+          <Button
             type="button"
-            className="secondary"
+            variant="default"
             autoFocus
             onClick={() => {
               if (change.isPending) return
@@ -51,14 +52,15 @@ export default function ArchiveControls({ projectKey, number, archived }: Props)
             }}
           >
             Cancel
-          </button>
+          </Button>
         </div>
       ) : (
-        <button
+        <Button
           key="delete"
           ref={opener}
           type="button"
-          className="secondary destructive"
+          variant="outline"
+          color="red.4" // a bare "red" outline is almost white in dark mode
           autoFocus={acted}
           onClick={() => {
             change.reset()
@@ -66,7 +68,7 @@ export default function ArchiveControls({ projectKey, number, archived }: Props)
           }}
         >
           Delete
-        </button>
+        </Button>
       )}
       <ErrorMessage error={change.error} />
     </div>

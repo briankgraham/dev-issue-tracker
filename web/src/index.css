@@ -382,68 +382,6 @@ select:disabled {
   width: auto;
 }
 
-button {
-  align-self: flex-start;
-  padding: 7px 14px;
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-button:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-button.secondary {
-  background: var(--raised);
-  color: var(--text);
-  border-color: var(--line-strong);
-}
-
-button.secondary:hover {
-  border-color: var(--muted);
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-/* Looks unavailable but stays focusable and pressable, to give the reason. */
-button[aria-disabled='true'],
-button[aria-disabled='true']:hover {
-  background: var(--surface);
-  color: var(--muted);
-  border: 1px dashed var(--line-strong);
-  cursor: not-allowed;
-}
-
-/* Red before the press, so deleting never looks like editing. Filled red is the second press. */
-button.secondary.destructive {
-  color: #ff9d9d;
-  border-color: #a8545c;
-}
-
-button.secondary.destructive:hover {
-  background: #3d2226;
-  border-color: #ff8f8f;
-}
-
-/* Saving: unavailable for a moment, unlike the dashed "not allowed" look. */
-button.saving[aria-disabled='true'],
-button.saving[aria-disabled='true']:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 1px solid var(--accent);
-  opacity: 0.6;
-  cursor: progress;
-}
-
 /* Out of the layout while empty, so it adds no gap, but still there for screen readers. */
 .notice:empty {
   position: absolute;
@@ -497,13 +435,6 @@ main:focus,
 
 .error button {
   margin-top: 8px;
-}
-
-button.secondary.saving[aria-disabled='true'],
-button.secondary.saving[aria-disabled='true']:hover {
-  background: var(--raised);
-  color: var(--text);
-  border-color: var(--line-strong);
 }
 
 .blocked p:not(:empty) {
@@ -926,11 +857,6 @@ dd {
   align-items: center;
 }
 
-.comment-actions button {
-  padding: 3px 10px;
-  font-size: 12px;
-}
-
 .comment-actions .error {
   margin-top: 8px;
 }
@@ -968,20 +894,6 @@ dd {
   gap: 8px;
 }
 
-button.danger,
-button.danger:hover,
-button.danger.saving[aria-disabled='true'],
-button.danger.saving[aria-disabled='true']:hover {
-  background: #ff8f8f;
-  color: var(--on-accent);
-  border: 1px solid #ff8f8f;
-}
-
-button.danger:hover {
-  background: #ffc2c2;
-  border-color: #ffc2c2;
-}
-
 /* Waiting on the API */
 
 .loading {
@@ -993,36 +905,13 @@ button.danger:hover {
   animation: appear 0s 0.2s backwards;
 }
 
-.spinner,
-button.saving:not(.waiting)::after {
+.spinner {
   width: 14px;
   height: 14px;
   border: 2px solid;
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
-}
-
-/* Over the label, which keeps its space, so the button does not change width. */
-button.saving:not(.waiting) {
-  position: relative;
-}
-
-button.saving:not(.waiting)[aria-disabled='true'],
-button.saving:not(.waiting)[aria-disabled='true']:hover {
-  color: transparent;
-}
-
-button.saving:not(.waiting)::after {
-  content: '';
-  position: absolute;
-  top: calc(50% - 7px);
-  left: calc(50% - 7px);
-  color: var(--on-accent);
-}
-
-button.secondary.saving:not(.waiting)::after {
-  color: var(--text);
 }
 
 @keyframes spin {
@@ -1038,8 +927,7 @@ button.secondary.saving:not(.waiting)::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner,
-  button.saving:not(.waiting)::after {
+  .spinner {
     animation-duration: 2s;
   }
 }
