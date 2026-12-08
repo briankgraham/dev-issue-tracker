@@ -9,3 +9,4 @@ web/dist/
 web/test-results/
 CLAUDE.md
 WALKTHROUGH.md
+api/coverage/

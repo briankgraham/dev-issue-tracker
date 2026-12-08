@@ -5,6 +5,7 @@
 api/config/*.key
 api/log
 api/tmp
+api/coverage
 api/vendor/bundle
 web/node_modules
 web/dist
