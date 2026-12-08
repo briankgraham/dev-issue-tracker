@@ -170,6 +170,14 @@ cd api && mise exec -- ruby script/concurrent_creates.rb WEB 20
 
 It creates 20 issues at once and prints their numbers. This adds real rows to the development database.
 
+## Demo: every query against the indexes
+
+```sh
+cd api && MOCK_AUTH=true mise exec -- bin/rails runner --skip-executor script/index_review.rb
+```
+
+It sends a request to every endpoint against large temporary copies of the tables, explains each query Rails ran and counts which indexes were used, then drops the copies.
+
 ## Demo: query plans on 100k issues
 
 ```sh

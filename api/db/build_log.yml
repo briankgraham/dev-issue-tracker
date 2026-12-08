@@ -1057,3 +1057,23 @@
   comments:
     - at: "2026-12-08T00:08:34Z"
       body: "yes of course build-1 should match 10, 19, etc."
+
+- title: "Check that the database indexes fit the queries"
+  status: in_progress
+  priority: medium
+  found: "2026-12-08T00:13:11Z"
+  description: >-
+    Step 14. Account for every index and every query the app runs, with query plans on
+    large data. Changes are agreed before they are made.
+  comments:
+    - at: "2026-12-08T00:13:11Z"
+      body: "yes lets go through that and verify. we will review Puma next."
+
+- title: "Three indexes are used by no query"
+  status: open
+  priority: low
+  found: "2026-12-08T00:15:00Z"
+  description: >-
+    The index review found nothing uses the indexes on issues.assignee_id, comments.user_id
+    or issue_events.user_id. They would only matter if users were deleted or issues listed
+    by assignee. Claude recommends keeping them; not decided.
