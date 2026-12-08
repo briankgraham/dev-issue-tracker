@@ -1,13 +1,11 @@
 import { Button } from '@mantine/core'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, startTransition, Suspense, useState } from 'react'
 import { Link } from 'react-router'
 import type { Project } from '@/services/api'
 import BlockedButton from '@/components/BlockedButton/BlockedButton'
 import { useCan } from '@/context/currentUser'
 import { Notice } from '@/components/forms/forms'
-import Loading from '@/components/Loading/Loading'
 import LoadBoundary from './LoadBoundary/LoadBoundary'
-import classes from './NewProject.module.css'
 
 // Its own file in the build, fetched on the first press: few people open it.
 const NewProjectDialog = lazy(() => import('./NewProjectDialog/NewProjectDialog'))
@@ -31,13 +29,17 @@ export default function NewProject({ projects }: { projects: Project[] }) {
   // One element: the page's heading row spreads its children apart, so a second one
   // appearing would push the button along.
   return (
-    <div className={classes.root}>
+    <div>
       <Button
         type="button"
         onClick={() => {
           setCreated(undefined)
-          setWanted(true)
-          setOpen(true)
+          // A transition: React leaves the page as it is until the dialog's file has arrived,
+          // instead of showing the fallback below.
+          startTransition(() => {
+            setWanted(true)
+            setOpen(true)
+          })
         }}
       >
         {PLUS}New project
@@ -49,15 +51,10 @@ export default function NewProject({ projects }: { projects: Project[] }) {
           </>
         )}
       </Notice>
-      {wanted && (
-        <LoadBoundary>
-          <Suspense
-            fallback={
-              <div className={classes.opening}>
-                <Loading label="Opening…" />
-              </div>
-            }
-          >
+      {/* The Suspense boundary is there before the press: only then can a transition hold it. */}
+      <LoadBoundary>
+        <Suspense fallback={null}>
+          {wanted && (
             <NewProjectDialog
               opened={open}
               projects={projects}
@@ -67,9 +64,9 @@ export default function NewProject({ projects }: { projects: Project[] }) {
                 setCreated(project)
               }}
             />
-          </Suspense>
-        </LoadBoundary>
-      )}
+          )}
+        </Suspense>
+      </LoadBoundary>
     </div>
   )
 }

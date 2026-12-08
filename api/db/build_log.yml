@@ -1284,3 +1284,14 @@
   comments:
     - at: "2026-12-08T01:50:34Z"
       body: "Weird quirk when hitting the new project button. It moves when clicked the first time"
+
+- title: "\"Opening…\" flashes when New project is first pressed"
+  status: done
+  priority: low
+  found: "2026-12-08T01:53:02Z"
+  description: >-
+    Reported by Brian. Claude's mistake: React keeps a loading placeholder up for about 300ms
+    once shown, so this one blinked even when the dialog's file arrived at once.
+  comments:
+    - at: "2026-12-08T01:53:02Z"
+      body: "better but theres a weird opening loading indicator with it."

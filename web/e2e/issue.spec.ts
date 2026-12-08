@@ -120,9 +120,8 @@ test('the dialog is fetched on the first press, and its absence is reported', as
   expect(asked).toBe(1)
 })
 
-// The file is held back, as on a slow network: the placeholder shown meanwhile must not
-// move anything. A component test cannot see this, because jsdom has no layout.
-test('pressing New project moves neither the button nor the cards', async ({ page }) => {
+// The file is held back, as on a slow network: nothing may appear or move meanwhile. A component test cannot see this, because jsdom has no layout.
+test('while the dialog loads, nothing appears or moves', async ({ page }) => {
   let release = () => {}
   const held = new Promise<void>((resolve) => (release = resolve))
   await page.route('**/assets/NewProjectDialog-*.js', async (route) => {
@@ -136,8 +135,14 @@ test('pressing New project moves neither the button nor the cards', async ({ pag
   await expect(cards).toBeVisible()
   const before = [await button.boundingBox(), await cards.boundingBox()]
 
+  const text = await page.getByRole('main').innerText()
+
+  const asked = page.waitForRequest('**/assets/NewProjectDialog-*.js')
   await button.click()
-  await expect(page.getByText('Opening…')).toBeVisible()
+  await asked
+  // Longer than the 200ms after which a loading indicator would show itself.
+  await page.waitForTimeout(500)
+  expect(await page.getByRole('main').innerText()).toBe(text)
   expect([await button.boundingBox(), await cards.boundingBox()]).toEqual(before)
 
   release()
