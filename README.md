@@ -93,3 +93,5 @@ cd web && npm test && npm run lint && npm run build
 cd web && npx playwright install chromium   # first time only
 cd web && npm run e2e
 ```
+
+The API and UI tests also measure coverage, with HTML reports in `api/coverage/` and `web/coverage/`. CI fails below 95% of lines or 90% of branches for the API, and 90% of lines or 85% of branches for the UI.

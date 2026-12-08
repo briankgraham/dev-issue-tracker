@@ -51,4 +51,6 @@ end
 group :test do
   # Checks the tests' requests and responses against openapi.yaml.
   gem "openapi_first", "~> 3.2"
+  # Which lines and branches the tests run.
+  gem "simplecov", require: false
 end

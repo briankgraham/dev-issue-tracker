@@ -1,3 +1,5 @@
+# First, for tests run without bin/rails.
+require_relative "simplecov_setup"
 ENV["RAILS_ENV"] ||= "test"
 ENV["MOCK_AUTH"] = "true"
 require_relative "../config/environment"
