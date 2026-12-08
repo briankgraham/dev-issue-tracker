@@ -1070,10 +1070,24 @@
       body: "yes lets go through that and verify. we will review Puma next."
 
 - title: "Three indexes are used by no query"
-  status: open
+  status: canceled
   priority: low
   found: "2026-12-08T00:15:00Z"
   description: >-
     The index review found nothing uses the indexes on issues.assignee_id, comments.user_id
     or issue_events.user_id. They would only matter if users were deleted or issues listed
-    by assignee. Claude recommends keeping them; not decided.
+    by assignee. Decided to keep them: indexing foreign keys is the usual practice.
+  comments:
+    - at: "2026-12-08T00:17:00Z"
+      body: "yes"
+
+- title: "Review how many Puma processes the app runs"
+  status: in_progress
+  priority: medium
+  found: "2026-12-08T00:17:00Z"
+  description: >-
+    One process with 3 threads. When all three are stuck, health checks wait too. Measure
+    more processes and agree a change before making it.
+  comments:
+    - at: "2026-12-08T00:13:11Z"
+      body: "yes lets go through that and verify. we will review Puma next."
