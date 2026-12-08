@@ -18,7 +18,10 @@ WORKDIR /app
 ENV RAILS_ENV=production \
     BUNDLE_DEPLOYMENT=1 \
     BUNDLE_PATH=/usr/local/bundle \
-    BUNDLE_WITHOUT=development:test
+    BUNDLE_WITHOUT=development:test \
+    HTTP_PORT=3000 \
+    TARGET_PORT=3001 \
+    LOG_REQUESTS=false
 
 FROM base AS gems
 # Compiler and headers for gems with C code (pg, puma). Not in the final image.
@@ -38,4 +41,6 @@ RUN useradd --system --uid 1000 --create-home rails && mkdir -p tmp log && chown
 USER rails
 EXPOSE 3000
 ENTRYPOINT ["bin/docker-entrypoint"]
-CMD ["bin/rails", "server", "-b", "0.0.0.0"]
+# Thruster listens on HTTP_PORT, gzips what it sends, and passes requests to Puma
+# on TARGET_PORT, which only it can reach. Its request log is off: Rails has one.
+CMD ["bin/thrust", "bin/rails", "server", "-b", "127.0.0.1"]

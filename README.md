@@ -22,7 +22,8 @@ Everything the app reads from the environment. Development needs only `MOCK_AUTH
 | `DB_METADATA_TABLE` | `true` | `false` only in Compose (see `config/database.yml`) |
 | `RAILS_MAX_THREADS` | `3` | request threads, and database connections, per process |
 | `WEB_CONCURRENCY` | unset (one process); `2` in Compose | Puma processes |
-| `PORT` | `3000` | where Puma listens |
+| `PORT` | `3000` | where Puma listens (the image sets it from `TARGET_PORT`) |
+| `HTTP_PORT`, `TARGET_PORT` | `3000`, `3001` in the image | where Thruster listens, and Puma behind it |
 | `RAILS_LOG_LEVEL` | `info` | production log level |
 | `APP_PORT`, `DB_PUBLISHED_PORT` | `8080`, `5433` | ports Compose publishes on this machine |
 
@@ -32,7 +33,7 @@ Everything the app reads from the environment. Development needs only `MOCK_AUTH
 Browser (React) -> Vite dev server -- /api/* --> Rails -> PostgreSQL
 ```
 
-In development Vite serves the React app and proxies `/api` to Rails. In the Docker image there is no Vite: Rails serves the built files itself, so there is one origin either way.
+In development Vite serves the React app and proxies `/api` to Rails. In the Docker image there is no Vite: Rails serves the built files itself, so there is one origin either way. In front of Rails, [Thruster](https://github.com/basecamp/thruster) gzips responses.
 
 Every API error is JSON with one shape:
 

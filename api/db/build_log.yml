@@ -1113,7 +1113,7 @@
       body: "check previous work to ensure complete"
 
 - title: "Look into server-side rendering or hybrid approaches"
-  status: in_progress
+  status: done
   priority: medium
   found: "2026-12-08T00:29:00Z"
   description: >-
@@ -1124,6 +1124,8 @@
       body: "lets go with mantine. also add a step to look into server side rendering or hybrid approaches."
     - at: "2026-12-08T01:20:00Z"
       body: "next step on our list"
+    - at: "2026-12-08T01:25:00Z"
+      body: "just run step 16 and add prod compression gzip, whatever you know"
 
 - title: "The whole app is downloaded as one script and one stylesheet"
   status: done
@@ -1178,13 +1180,13 @@
     test and why are unknown, and Claude committed despite the failure.
 
 - title: "The production build sends everything uncompressed"
-  status: open
+  status: done
   priority: high
   found: "2026-12-08T01:20:30Z"
   description: >-
     Step 17. Files are minified, but the script and styles go out as 550 kB where 158 kB
     gzipped would do, and API answers are not compressed either. On an emulated slow
-    phone network a first visit took 3.7s, against 1.7s with the files compressed.
+    phone network a first visit took 3.7s. With Thruster added and the next entry fixed, 1.6s.
   comments:
     - at: "2026-12-08T01:21:40Z"
       body: "also, ensure we have a prod build that minifies and has a solid build if you get my drift. add to list if that isnt happening"
@@ -1198,7 +1200,7 @@
     scripts are copied into the image; and no test, lint or scan has to pass to build it.
 
 - title: "The issue list waits for the project before loading"
-  status: open
+  status: done
   priority: low
   found: "2026-12-08T01:20:30Z"
   description: >-

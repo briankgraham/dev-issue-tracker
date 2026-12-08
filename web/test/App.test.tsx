@@ -32,7 +32,10 @@ test.each([
   expect(screen.getByDisplayValue('Half typed')).toBeDefined()
 })
 
-test.each(['/projects/%3F', '/projects/WEB/issues/%3F'])('%s asks for that record, not a list', async (page) => {
+test.each([
+  ['/projects/%3F', '/api/projects/%3F'],
+  ['/projects/WEB/issues/%3F', '/api/projects/WEB/issues/%3F'],
+])('%s asks for that record, not a list', async (page, record) => {
   const fetch = vi.fn(async (url: string) =>
     url === '/api/users'
       ? json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: ['comment', 'write_issues'] }] })
@@ -42,7 +45,10 @@ test.each(['/projects/%3F', '/projects/WEB/issues/%3F'])('%s asks for that recor
   renderAt(page)
 
   expect(await screen.findByText('Resource not found')).toBeDefined()
-  expect(fetch.mock.calls.map(([url]) => url).at(-1)).toMatch(/%3F$/)
+  const asked = fetch.mock.calls.map(([url]) => String(url))
+  expect(asked).toContain(record)
+  // A bare "?" would have turned part of a path into a query.
+  expect(asked.filter((url) => url.includes('?'))).toEqual([])
 })
 
 test('the skip link moves focus past the header and projects', async () => {

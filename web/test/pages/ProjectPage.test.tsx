@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
-import { expect, test } from 'vitest'
-import { heading, link } from '../support/app'
+import { expect, test, vi } from 'vitest'
+import { heading, json, link, renderAt } from '../support/app'
 import { open } from '../support/listApi'
 import { held, open as openTracker } from '../support/trackerApi'
 
@@ -14,6 +14,24 @@ test('the URL chooses the status and page', async () => {
   expect(current('Open')).toBe('page')
   expect(current('All')).toBeNull()
   expect(screen.queryByRole('link', { name: 'Next' })).toBeNull()
+})
+
+test('the issues are asked for without waiting for the project', async () => {
+  const requests: string[] = []
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      requests.push(url)
+      if (url === '/api/users') return json({ users: [{ id: 7, name: 'Mia', role: 'member', permissions: [] }] })
+      if (url === '/api/projects') return json({ projects: [] })
+      // Neither answers: both must already have been sent.
+      return new Promise<Response>(() => {})
+    }),
+  )
+  renderAt('/projects/WEB')
+
+  await waitFor(() => expect(requests).toContain('/api/projects/WEB/issues'))
+  expect(requests).toContain('/api/projects/WEB')
 })
 
 test('paging keeps the status, and changing status starts at page 1', async () => {

@@ -32,7 +32,6 @@ export default function ProjectPage() {
     // Under 'issues', so saving an issue refreshes every list as well.
     queryKey: ['projects', key, 'issues', 'list', status, page],
     queryFn: () => api<IssueList>(`${path}/issues${search}`),
-    enabled: project.isSuccess,
     // Keeps the rows while another page loads. Never another project's or status's rows.
     placeholderData: (rows, previous) =>
       previous?.queryKey[1] === key && previous.queryKey[4] === status ? rows : undefined,

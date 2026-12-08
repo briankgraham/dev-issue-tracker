@@ -56,6 +56,18 @@ test('search for an issue from another page, by keyboard', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: `Search ${word}` })).toBeVisible()
 })
 
+// Only the built image has the server that compresses.
+test('the built app gzips its script and the API', async ({ request }) => {
+  const html = await (await request.get('/', { headers: { Accept: 'text/html' } })).text()
+  const script = html.match(/\/assets\/[^"]+\.js/)![0]
+  const user = (await (await request.get('/api/users')).json()).users[0]
+
+  for (const path of [script, '/api/projects/WEB/issues']) {
+    const response = await request.get(path, { headers: { 'Accept-Encoding': 'gzip', 'X-User-Id': String(user.id) } })
+    expect(response.headers()['content-encoding'], path).toBe('gzip')
+  }
+})
+
 test('the app refuses a host name it does not know', async ({ request }) => {
   const response = await request.get('/api/users', { headers: { Host: 'attacker.example' } })
 
