@@ -118,7 +118,7 @@ paths:
       summary: List projects
       responses:
         "200":
-          description: All projects, by key
+          description: All projects, by key, each with its number of issues per status. Archived issues are not counted.
           content:
             application/json:
               schema:
@@ -128,7 +128,7 @@ paths:
                 properties:
                   projects:
                     type: array
-                    items: { $ref: "#/components/schemas/Project" }
+                    items: { $ref: "#/components/schemas/ProjectWithCounts" }
         "401": { $ref: "#/components/responses/Unauthorized" }
     post:
       tags: [Projects]
@@ -573,6 +573,23 @@ components:
         id: { type: integer }
         key: { type: string }
         name: { type: string }
+    ProjectWithCounts:
+      type: object
+      additionalProperties: false
+      required: [id, key, name, counts]
+      properties:
+        id: { type: integer }
+        key: { type: string }
+        name: { type: string }
+        counts:
+          type: object
+          additionalProperties: false
+          required: [open, in_progress, done, canceled]
+          properties:
+            open: { type: integer }
+            in_progress: { type: integer }
+            done: { type: integer }
+            canceled: { type: integer }
     Issue:
       type: object
       additionalProperties: false

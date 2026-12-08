@@ -14,7 +14,7 @@ export function open(path: string) {
     'fetch',
     vi.fn(async (url: string, init: RequestInit) => {
       if (url === '/api/users') return json({ users: [mia] })
-      if (url === '/api/projects') return json({ projects: [project] })
+      if (url === '/api/projects') return json({ projects: [{ ...project, counts: { open: 0, in_progress: 0, done: 0, canceled: 0 } }] })
       if (url.startsWith('/api/issues?')) {
         searches.push({ url, signal: init.signal! })
         if (server.down) return json({ error: { message: 'Something went wrong' } }, 500)

@@ -15,6 +15,8 @@ export type User = {
   assignable_roles: string[]
 }
 export type Project = { id: number; key: string; name: string }
+// As the project list sends it.
+export type ProjectSummary = Project & { counts: StatusCounts }
 export type Issue = {
   id: number
   number: number

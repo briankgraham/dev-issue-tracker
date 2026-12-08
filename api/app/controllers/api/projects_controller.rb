@@ -3,7 +3,14 @@ module Api
     require_permission :manage_projects, only: :create
 
     def index
-      render json: { projects: Project.order(:key) }
+      # One grouped query for all projects, not one per project.
+      counts = Issue.kept.group(:project_id, :status).count
+      projects = Project.order(:key).map do |project|
+        by_status = Issue::STATUSES.index_with { counts.fetch([ project.id, it ], 0) }
+        project.as_json.merge(counts: by_status)
+      end
+
+      render json: { projects: projects }
     end
 
     def show

@@ -80,3 +80,14 @@ test('the dialog cannot be closed or sent twice while saving', async () => {
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect(server.sent).toHaveLength(1)
 })
+
+test('each project card shows its counts, and a count opens that list', async () => {
+  open('/')
+  const count = await screen.findByRole('link', { name: 'Open 4 in Website' })
+  expect(screen.getByRole('link', { name: 'In progress 1 in Website' })).toBeDefined()
+  expect(screen.getByText('7 issues in all')).toBeDefined()
+
+  fireEvent.click(count)
+
+  expect(await screen.findByRole('link', { name: 'Open', current: 'page' })).toBeDefined()
+})

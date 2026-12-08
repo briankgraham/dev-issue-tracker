@@ -1,9 +1,8 @@
-import { Paper, Text } from '@mantine/core'
-import { Link } from 'react-router'
-import { IssueKey, ProjectIcon } from '@/components/Badges/Badges'
+import { Text } from '@mantine/core'
 import ErrorMessage from '@/components/ErrorMessage/ErrorMessage'
 import Loading from '@/components/Loading/Loading'
 import NewProject from './NewProject/NewProject'
+import ProjectCards from './ProjectCards/ProjectCards'
 import PageHeading from '@/components/PageHeading/PageHeading'
 import { useProjects } from '@/hooks/useProjects'
 import classes from './ProjectsPage.module.css'
@@ -21,19 +20,7 @@ export default function ProjectsPage() {
       <ErrorMessage error={projects.error} onRetry={() => projects.refetch()} />
       {projects.isPending && <Loading />}
       {list?.length === 0 && <Text c="dimmed">No projects yet.</Text>}
-      {!!list?.length && (
-        <Paper component="ul" p={0} className={classes.projects} aria-label="All projects">
-          {list.map((project) => (
-            <li key={project.id}>
-              <Link to={`/projects/${project.key}`}>
-                <ProjectIcon project={project} />
-                <IssueKey>{project.key}</IssueKey>
-                <span>{project.name}</span>
-              </Link>
-            </li>
-          ))}
-        </Paper>
-      )}
+      {!!list?.length && <ProjectCards projects={list} />}
     </>
   )
 }

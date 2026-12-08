@@ -101,4 +101,19 @@ class ProjectsAndIssuesTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_equal [ "admin" ], response.parsed_body["users"].pluck("role")
   end
+
+  test "the project list counts each project's issues by status, leaving out archived ones" do
+    web = Project.create!(key: "WEB", name: "Website")
+    Project.create!(key: "API", name: "Public API")
+    web.issues.create!(title: "a")
+    web.issues.create!(title: "b")
+    web.issues.create!(title: "c", status: "done")
+    web.issues.create!(title: "gone", deleted_at: Time.current)
+
+    get "/api/projects", headers: @headers
+
+    counts = response.parsed_body["projects"].to_h { [ it["key"], it["counts"] ] }
+    assert_equal({ "open" => 2, "in_progress" => 0, "done" => 1, "canceled" => 0 }, counts["WEB"])
+    assert_equal({ "open" => 0, "in_progress" => 0, "done" => 0, "canceled" => 0 }, counts["API"])
+  end
 end

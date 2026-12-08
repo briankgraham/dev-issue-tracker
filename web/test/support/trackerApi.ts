@@ -24,7 +24,7 @@ export function open(path: string) {
         Object.assign(issue, changes, { lock_version: lock_version + 1 })
         return json({ issue })
       }
-      if (url === '/api/projects') return json({ projects: [{ id: 1, key: 'WEB', name: 'Website' }] })
+      if (url === '/api/projects') return json({ projects: [{ id: 1, key: 'WEB', name: 'Website', counts: { open: 4, in_progress: 1, done: 0, canceled: 2 } }] })
       if (server.down) return json({ error: { message: 'Something went wrong' } }, 500)
       if (url === '/api/projects/WEB') return json({ project: { id: 1, key: 'WEB', name: 'Website' } })
       if (url.endsWith('/comments')) return json({ comments: [] })
