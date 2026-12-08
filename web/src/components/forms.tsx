@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ApiError } from '../services/api'
 import ErrorMessage from './ErrorMessage'
+import classes from './forms.module.css'
 
 export { SaveButton } from './SaveButton'
 
@@ -14,7 +15,7 @@ export function FormError({ error, fields }: { error: Error | null; fields: stri
 // Always in the page, so screen readers announce what appears in it.
 export function Notice({ children }: { children?: ReactNode }) {
   return (
-    <p role="status" className="notice">
+    <p role="status" className={classes.notice}>
       {children}
     </p>
   )

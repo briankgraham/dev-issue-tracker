@@ -1,6 +1,7 @@
 import {
   Button,
   createTheme,
+  Group,
   Input,
   NativeSelect,
   Paper,
@@ -69,6 +70,7 @@ export const theme = createTheme({
   defaultRadius: '0.375rem',
   components: {
     Button: Button.extend({ classNames: buttonClasses }),
+    Group: Group.extend({ defaultProps: { gap: 8 } }),
     Input: Input.extend({ classNames: { wrapper: inputClasses.wrapper, input: inputClasses.input } }),
     InputWrapper: Input.Wrapper.extend({ classNames: { label: inputClasses.label, error: inputClasses.error } }),
     NativeSelect: NativeSelect.extend({ defaultProps: { rightSection: chevron } }),

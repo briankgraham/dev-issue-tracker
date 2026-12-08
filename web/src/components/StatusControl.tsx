@@ -1,4 +1,4 @@
-import { NativeSelect } from '@mantine/core'
+import { Group, NativeSelect, Stack, Text } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { api, isConflict, STATUS_LABELS, STATUSES, type Issue } from '../services/api'
@@ -49,9 +49,9 @@ export default function StatusControl({ projectKey, number, issue }: { projectKe
   const status = choice?.status ?? issue.status
 
   return (
-    <>
+    <Stack gap={8}>
       {/* Saved by a button, not on change: arrow keys can change a closed select. */}
-      <div className="status-control">
+      <Group>
         <NativeSelect
           ref={select}
           aria-label="Status"
@@ -74,10 +74,12 @@ export default function StatusControl({ projectKey, number, issue }: { projectKe
             Update
           </SaveButton>
         )}
-      </div>
+      </Group>
       <ErrorMessage error={save.error} />
-      {isConflict(save.error) && <p className="muted">The latest is shown. Choose again if you still want to.</p>}
+      {isConflict(save.error) && <Text component="p" c="dimmed">
+          The latest is shown. Choose again if you still want to.
+        </Text>}
       <Notice>{notice}</Notice>
-    </>
+    </Stack>
   )
 }

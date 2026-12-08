@@ -17,7 +17,14 @@ import '@mantine/core/styles/Loader.layer.css'
 import '@mantine/core/styles/Paper.layer.css'
 import '@mantine/core/styles/Input.layer.css'
 import '@mantine/core/styles/VisuallyHidden.layer.css'
-import './index.css'
+import '@mantine/core/styles/Group.layer.css'
+import '@mantine/core/styles/Stack.layer.css'
+import '@mantine/core/styles/Text.layer.css'
+import '@mantine/core/styles/Badge.layer.css'
+import '@mantine/core/styles/Avatar.layer.css'
+import '@mantine/core/styles/Alert.layer.css'
+import '@mantine/core/styles/Table.layer.css'
+import './global.css'
 
 const queryClient = new QueryClient({
   defaultOptions: {

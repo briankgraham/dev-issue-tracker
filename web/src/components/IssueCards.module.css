@@ -1,0 +1,62 @@
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The rows on screen are being replaced. */
+.cards[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+/* Key and status share the first line; title and priority take one each. */
+.cards li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.cards li:hover {
+  background: var(--raised);
+}
+
+.cards li > :first-child {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.cards li > :last-child {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.cards a {
+  grid-column: 1 / -1;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.cards a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+/* The ring goes round the card, which is what gets clicked. */
+.cards a:focus-visible {
+  outline: none;
+}
+
+.cards a:focus-visible::after {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}

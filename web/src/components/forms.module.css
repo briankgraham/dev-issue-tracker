@@ -16,3 +16,26 @@
     min-height: 102px;
   }
 }
+
+/* Out of the layout while empty, so it adds no gap, but still there for screen readers. */
+.notice:empty {
+  position: absolute;
+}
+
+.notice:not(:empty) {
+  color: #7fe0aa;
+}
+
+.conflict {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: #2b2413;
+  border: 1px solid #6b5720;
+  border-radius: 8px;
+}
+
+.conflict > p {
+  color: #f7dc8f;
+}

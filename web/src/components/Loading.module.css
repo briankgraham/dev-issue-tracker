@@ -1,0 +1,20 @@
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  /* Not shown for the first 200ms, so a fast answer does not make it flash. */
+  animation: appear 0s 0.2s backwards;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner::after {
+    animation-duration: 2s;
+  }
+}

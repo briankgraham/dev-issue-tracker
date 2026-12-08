@@ -1,4 +1,4 @@
-import { NativeSelect } from '@mantine/core'
+import { Group, NativeSelect, Paper, Stack, Table, Text } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { api, ApiError, type User } from '../services/api'
@@ -7,6 +7,7 @@ import { useCan } from '../context/currentUser'
 import ErrorMessage from '../components/ErrorMessage'
 import { Notice, SaveButton } from '../components/forms'
 import PageHeading from '../components/PageHeading'
+import classes from './UsersPage.module.css'
 
 const label = (role: string) => role.charAt(0).toUpperCase() + role.slice(1)
 
@@ -19,25 +20,27 @@ export default function UsersPage({ currentId }: { currentId: number }) {
     <>
       <PageHeading title="Users" />
       {!canManage ? (
-        <p className="card empty">Only admins can manage users.</p>
+        <Paper component="p" p={28} c="dimmed" ta="center">
+          Only admins can manage users.
+        </Paper>
       ) : (
-        <div className="card table-card">
+        <Paper p={0} className={classes.card}>
           {/* Roles spelled out: the narrow layout changes `display`, which can drop them. */}
-          <table role="table">
-            <thead role="rowgroup">
-              <tr role="row">
-                <th role="columnheader">Name</th>
-                <th role="columnheader">Email</th>
-                <th role="columnheader">Role</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
+          <Table role="table" horizontalSpacing={16} verticalSpacing={12} borderColor="var(--line)" highlightOnHover highlightOnHoverColor="var(--raised)">
+            <Table.Thead role="rowgroup">
+              <Table.Tr role="row">
+                <Table.Th role="columnheader">Name</Table.Th>
+                <Table.Th role="columnheader">Email</Table.Th>
+                <Table.Th role="columnheader">Role</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody role="rowgroup">
               {users.data?.users.map((user) => (
                 <UserRow key={user.id} user={user} isSelf={user.id === currentId} />
               ))}
-            </tbody>
-          </table>
-        </div>
+            </Table.Tbody>
+          </Table>
+        </Paper>
       )}
     </>
   )
@@ -73,50 +76,58 @@ function UserRow({ user, isSelf }: { user: User; isSelf: boolean }) {
   const role = choice && user.assignable_roles.includes(choice) ? choice : user.role
 
   return (
-    <tr role="row">
-      <td role="cell" className="title">
-        <span className="inline">
+    <Table.Tr role="row">
+      <Table.Td role="cell" className={classes.name}>
+        <Group component="span" display="inline-flex">
           <Avatar user={user} />
           {user.name}
-          {isSelf && <span className="muted">(you)</span>}
-        </span>
-      </td>
-      <td role="cell">{user.email}</td>
-      <td role="cell">
-        {user.assignable_roles.length < 2 ? (
-          <>
-            {label(user.role)}
-            <p className="muted">The only admin. Make someone else an admin to change this.</p>
-          </>
-        ) : (
-          <div className="status-control">
-            <NativeSelect
-              ref={select}
-              aria-label={`Role of ${user.name}`}
-              value={role}
-              onChange={(event) => {
-                if (save.isPending) return
-                save.reset()
-                setNotice('')
-                setChoice(event.target.value)
-              }}
-            >
-              {user.assignable_roles.map((value) => (
-                <option key={value} value={value}>
-                  {label(value)}
-                </option>
-              ))}
-            </NativeSelect>
-            {role !== user.role && (
-              <SaveButton ref={update} type="button" pending={save.isPending} onClick={() => !save.isPending && save.mutate(role)}>
-                Update
-              </SaveButton>
-            )}
-          </div>
-        )}
-        <ErrorMessage error={save.error} />
-        <Notice>{notice}</Notice>
-      </td>
-    </tr>
+          {isSelf && (
+            <Text span c="dimmed">
+              (you)
+            </Text>
+          )}
+        </Group>
+      </Table.Td>
+      <Table.Td role="cell">{user.email}</Table.Td>
+      <Table.Td role="cell">
+        <Stack gap={8} align="flex-start">
+          {user.assignable_roles.length < 2 ? (
+            <>
+              {label(user.role)}
+              <Text component="p" c="dimmed">
+                The only admin. Make someone else an admin to change this.
+              </Text>
+            </>
+          ) : (
+            <Group>
+              <NativeSelect
+                ref={select}
+                aria-label={`Role of ${user.name}`}
+                value={role}
+                onChange={(event) => {
+                  if (save.isPending) return
+                  save.reset()
+                  setNotice('')
+                  setChoice(event.target.value)
+                }}
+              >
+                {user.assignable_roles.map((value) => (
+                  <option key={value} value={value}>
+                    {label(value)}
+                  </option>
+                ))}
+              </NativeSelect>
+              {role !== user.role && (
+                <SaveButton ref={update} type="button" pending={save.isPending} onClick={() => !save.isPending && save.mutate(role)}>
+                  Update
+                </SaveButton>
+              )}
+            </Group>
+          )}
+          <ErrorMessage error={save.error} />
+          <Notice>{notice}</Notice>
+        </Stack>
+      </Table.Td>
+    </Table.Tr>
   )
 }

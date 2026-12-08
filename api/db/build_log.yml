@@ -1096,7 +1096,7 @@
       body: "sure update it"
 
 - title: "Move the styling to an existing style library"
-  status: in_progress
+  status: done
   priority: medium
   found: "2026-12-08T00:26:00Z"
   description: >-
@@ -1107,6 +1107,10 @@
       body: "i want us to move to a more maintable CSS approach. i think we should use an existing style library. give me some recommendations."
     - at: "2026-12-08T00:29:00Z"
       body: "lets go with mantine. also add a step to look into server side rendering or hybrid approaches."
+    - at: "2026-12-08T00:56:11Z"
+      body: "just do the rest"
+    - at: "2026-12-08T01:09:45Z"
+      body: "check previous work to ensure complete"
 
 - title: "Look into server-side rendering or hybrid approaches"
   status: open
@@ -1153,3 +1157,11 @@
   found: "2026-12-08T00:51:00Z"
   description: >-
     Claude's styling of the secondary button overrode Mantine's disabled look.
+
+- title: "Dropdowns got a double arrow and the search box lost its clear button"
+  status: done
+  priority: low
+  found: "2026-12-08T01:13:45Z"
+  description: >-
+    Mantine's defaults, noticed in screenshots while moving the forms. Both put back as
+    they were.

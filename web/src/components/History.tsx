@@ -3,6 +3,7 @@ import { api, PRIORITY_LABELS, STATUS_LABELS, type HistoryEvent } from '../servi
 import ErrorMessage from './ErrorMessage'
 import Loading from './Loading'
 import { formatTime } from '../utils/formatTime'
+import classes from './History.module.css'
 
 export default function History({ projectKey, number }: { projectKey: string; number: string }) {
   const { data, error, isPending, refetch } = useQuery({
@@ -12,12 +13,12 @@ export default function History({ projectKey, number }: { projectKey: string; nu
   })
 
   return (
-    <section aria-labelledby="history-heading" className="history-section">
+    <section aria-labelledby="history-heading">
       <h2 id="history-heading">History</h2>
       <ErrorMessage error={error} onRetry={() => refetch()} />
       {isPending && <Loading label="Loading history…" />}
       {data?.events.length === 0 && <p>Nothing recorded yet.</p>}
-      <ol className="history">
+      <ol className={classes.history}>
         {data?.events.map((event) => (
           <li key={event.id}>
             <time dateTime={event.created_at}>{formatTime(event.created_at)}</time>

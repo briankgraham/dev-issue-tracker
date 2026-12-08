@@ -1,0 +1,52 @@
+/* Details sit beside the issue, or between it and the comments when narrow. */
+.page {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.grid {
+  display: grid;
+  gap: 20px 28px;
+  grid-template-areas: 'body' 'side' 'comments' 'history';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container (min-width: 720px) {
+  .grid {
+    grid-template-areas: 'body side' 'comments side' 'history side';
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
+}
+
+.body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.details {
+  grid-area: side;
+}
+
+.details dl {
+  margin-top: 14px;
+}
+
+.comments,
+.history {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.comments {
+  grid-area: comments;
+}
+
+.history {
+  grid-area: history;
+}

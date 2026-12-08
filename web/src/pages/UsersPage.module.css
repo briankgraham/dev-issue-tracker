@@ -1,0 +1,52 @@
+.card {
+  overflow-x: auto;
+  container-type: inline-size;
+}
+
+.card th {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+/* Names wrap between words; only a very long word is broken. */
+.name {
+  min-width: 196px;
+}
+
+/* Too narrow for columns: each user is a block of its own. Headings stay for screen readers. */
+@container (max-width: 599px) {
+  .card table,
+  .card tbody {
+    display: block;
+  }
+
+  .card thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .card tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 12px 16px;
+  }
+
+  .card tbody td {
+    padding: 0;
+  }
+
+  .card td.name {
+    order: -1;
+    width: 100%;
+    min-width: 0;
+  }
+}

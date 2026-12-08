@@ -6,7 +6,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api, type SearchResult, type SearchResults } from '../services/api'
 import { useDebounced } from '../hooks/useDebounced'
 import { MAX_LENGTH, searchable, searchQuery } from '../utils/search'
-import { StatusBadge } from './Badges'
+import { IssueKey, StatusBadge } from './Badges'
 import classes from './SearchBox.module.css'
 
 const SUGGESTIONS = 8
@@ -132,9 +132,9 @@ export default function SearchBox() {
                   <span className={classes.all}>See all results</span>
                 ) : (
                   <>
-                    <span className="issue-key">
+                    <IssueKey>
                       {option.project.key}-{option.number}
-                    </span>
+                    </IssueKey>
                     <span className={classes.title}>{option.title}</span>
                     <StatusBadge status={option.status} />
                   </>

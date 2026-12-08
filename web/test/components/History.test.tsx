@@ -1,3 +1,4 @@
+import { Mantine } from '../support/mantine'
 import { render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { expect, test, vi } from 'vitest'
@@ -27,6 +28,7 @@ test('says who did what, with labels rather than stored values', async () => {
     <QueryClientProvider client={new QueryClient()}>
       <History projectKey="WEB" number="1" />
     </QueryClientProvider>,
+    { wrapper: Mantine },
   )
 
   const lines = (await screen.findAllByRole('listitem')).map((line) => line.querySelector('span')?.textContent)

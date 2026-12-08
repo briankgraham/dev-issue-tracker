@@ -1,3 +1,4 @@
+import { Text } from '@mantine/core'
 import { NavLink } from 'react-router'
 import { ProjectIcon } from './Badges'
 import BlockedButton from './BlockedButton'
@@ -14,7 +15,11 @@ export default function Sidebar({ canManageUsers }: { canManageUsers: boolean })
         <h2>Projects</h2>
         {projects.isPending && <Loading label="Loading projects…" />}
         {/* No alert here: the page beside it reports errors, and one is enough. */}
-        {projects.error && !projects.data && <p className="muted">Couldn't load projects.</p>}
+        {projects.error && !projects.data && (
+          <Text component="p" c="dimmed">
+            Couldn't load projects.
+          </Text>
+        )}
         {projects.data?.projects.map((project) => (
           <NavLink key={project.id} to={`/projects/${project.key}`}>
             <ProjectIcon project={project} />

@@ -1,0 +1,39 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Focused only by script, as a starting point. */
+.section:focus {
+  outline: none;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comments:empty {
+  display: none;
+}
+
+.comments li {
+  display: flex;
+  gap: 12px;
+}
+
+.comments li > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.comments time {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}

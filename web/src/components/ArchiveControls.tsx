@@ -1,4 +1,4 @@
-import { Button } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../services/api'
@@ -29,13 +29,13 @@ export default function ArchiveControls({ projectKey, number, archived }: Props)
   const run = () => !change.isPending && change.mutate()
 
   return (
-    <div className="archive-controls">
+    <Stack align="flex-start">
       {archived ? (
         <SaveButton key="unarchive" type="button" autoFocus={acted} pending={change.isPending} onClick={run}>
           Unarchive
         </SaveButton>
       ) : confirming ? (
-        <div role="group" aria-label="Delete issue" className="actions">
+        <Group role="group" aria-label="Delete issue">
           <span>Delete this issue? It moves to Archived, where it can be brought back.</span>
           <SaveButton type="button" color="red" pending={change.isPending} onClick={run}>
             Delete issue
@@ -53,7 +53,7 @@ export default function ArchiveControls({ projectKey, number, archived }: Props)
           >
             Cancel
           </Button>
-        </div>
+        </Group>
       ) : (
         <Button
           key="delete"
@@ -71,6 +71,6 @@ export default function ArchiveControls({ projectKey, number, archived }: Props)
         </Button>
       )}
       <ErrorMessage error={change.error} />
-    </div>
+    </Stack>
   )
 }

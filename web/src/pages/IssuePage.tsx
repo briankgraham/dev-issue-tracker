@@ -1,3 +1,4 @@
+import { Group, Paper, Text } from '@mantine/core'
 import { useIsMutating, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
@@ -15,6 +16,7 @@ import PageHeading from '../components/PageHeading'
 import StatusControl from '../components/StatusControl'
 import { useReturnFocus } from '../hooks/useReturnFocus'
 import Loading from '../components/Loading'
+import classes from './IssuePage.module.css'
 
 export default function IssuePage() {
   const { key = '', number = '' } = useParams()
@@ -53,15 +55,15 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
   const archived = !!issue.deleted_at
 
   return (
-    <div className="issue-page">
-      <div className="crumbs">
+    <div className={classes.page}>
+      <Text component="div" c="dimmed" fz={13}>
         <Link to="/">Projects</Link> / <Link to={`/projects/${key}${typeof list === 'string' ? list : ''}`}>{key}</Link> / {key}-{issue.number}
-      </div>
+      </Text>
       <ErrorMessage error={error} onRetry={() => refetch()} />
       <Notice>{saved && 'Changes saved.'}</Notice>
-      <div className="issue-grid">
+      <div className={classes.grid}>
         {editing ? (
-          <div className="issue-body">
+          <div className={classes.body}>
             <EditIssueForm
               projectKey={key}
               number={number}
@@ -74,10 +76,10 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
           </div>
         ) : (
           <>
-            <div className="issue-body">
+            <div className={classes.body}>
               <PageHeading title={`${key}-${issue.number} ${issue.title}`}>{issue.title}</PageHeading>
-              {archived && <p className="card">This issue is archived. It is read-only until unarchived.</p>}
-              <div className="issue-actions">
+              {archived && <Paper component="p">This issue is archived. It is read-only until unarchived.</Paper>}
+              <Group align="flex-start">
                 {!archived && (
                   <>
                     {canWrite ? (
@@ -106,11 +108,13 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
                 ) : (
                   <BlockedButton label="Delete" reason="Only admins can delete issues." />
                 )}
-              </div>
+              </Group>
               <h2>Description</h2>
-              <p className={issue.description ? 'description' : 'muted'}>{issue.description || 'No description.'}</p>
+              <Text component="p" c={issue.description ? undefined : 'dimmed'} style={{ whiteSpace: 'pre-wrap' }}>
+                {issue.description || 'No description.'}
+              </Text>
             </div>
-            <aside className="details card">
+            <Paper component="aside" className={classes.details}>
               <h2>Details</h2>
               <dl>
                 <dt>Status</dt>
@@ -130,16 +134,20 @@ function IssueView({ projectKey: key, number }: { projectKey: string; number: st
                   <Assignee user={issue.assignee} />
                 </dd>
               </dl>
-            </aside>
+            </Paper>
           </>
         )}
         {/* Outside the choice above, so a draft survives switching into edit mode. */}
-        <Comments projectKey={key} number={number} archived={archived} />
-        {canViewHistory ? (
-          <History projectKey={key} number={number} />
-        ) : (
-          <BlockedButton className="history-section" label="History" reason="Only admins can view an issue's history." />
-        )}
+        <div className={classes.comments}>
+          <Comments projectKey={key} number={number} archived={archived} />
+        </div>
+        <div className={classes.history}>
+          {canViewHistory ? (
+            <History projectKey={key} number={number} />
+          ) : (
+            <BlockedButton label="History" reason="Only admins can view an issue's history." />
+          )}
+        </div>
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-import { Button, NativeSelect, Paper, TextInput, Textarea } from '@mantine/core'
+import { Button, Group, NativeSelect, Paper, TextInput, Textarea } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, isConflict, PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, STATUSES, type Issue, type User } from '../services/api'
@@ -155,7 +155,7 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
       <FormError error={save.error} fields={['title', 'description', 'status', 'priority', 'assignee']} />
       {conflicted ? (
         <>
-          <section ref={explanation} tabIndex={-1} aria-label="Current values" className="conflict">
+          <section ref={explanation} tabIndex={-1} aria-label="Current values" className={classes.conflict}>
             <p>
               The issue now reads as follows.{' '}
               {Object.keys(changes).length > 0
@@ -166,7 +166,7 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
               <dt>Title</dt>
               <dd>{issue.title}</dd>
               <dt>Description</dt>
-              <dd className="description">{issue.description || 'No description.'}</dd>
+              <dd style={{ whiteSpace: 'pre-wrap' }}>{issue.description || 'No description.'}</dd>
               <dt>Status</dt>
               <dd>
                 <StatusBadge status={issue.status} />
@@ -181,7 +181,7 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
               </dd>
             </dl>
           </section>
-          <div className="actions">
+          <Group>
             {/* Uses the version shown above, so a still newer change conflicts again. */}
             <SaveButton
               type="button"
@@ -193,15 +193,15 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
             <Button type="button" variant="default" disabled={save.isPending} onClick={() => onDone()}>
               Discard mine
             </Button>
-          </div>
+          </Group>
         </>
       ) : (
-        <div className="actions">
+        <Group>
           <SaveButton pending={save.isPending}>Save</SaveButton>
           <Button type="button" variant="default" disabled={save.isPending} onClick={() => onDone()}>
             Cancel
           </Button>
-        </div>
+        </Group>
       )}
     </Paper>
   )

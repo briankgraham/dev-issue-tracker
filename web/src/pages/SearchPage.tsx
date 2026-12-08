@@ -1,3 +1,4 @@
+import { Paper, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
 import { api, type SearchResults } from '../services/api'
@@ -26,18 +27,24 @@ export default function SearchPage() {
     <>
       <PageHeading title="Search results" />
       {text === '' ? (
-        <p className="card empty">Type a title or an issue key in the search box.</p>
+        <Paper component="p" p={28} c="dimmed" ta="center">
+          Type a title or an issue key in the search box.
+        </Paper>
       ) : (
-        <p className="muted">Issues in every project matching “{text}”</p>
+        <Text component="p" c="dimmed">
+          Issues in every project matching “{text}”
+        </Text>
       )}
       <ErrorMessage error={results.error} onRetry={() => results.refetch()} />
       {results.isLoading && <Loading />}
       {data?.issues.length === 0 && (
-        <p className="card empty">{data.total > 0 ? 'Nothing on this page.' : 'No issues match.'}</p>
+        <Paper component="p" p={28} c="dimmed" ta="center">
+          {data.total > 0 ? 'Nothing on this page.' : 'No issues match.'}
+        </Paper>
       )}
       {!!data?.issues.length && (
         <>
-          <h2 id="issues-heading" className="section-title">
+          <h2 id="issues-heading" style={{ fontSize: 20 }}>
             Matches
           </h2>
           <IssueCards issues={data.issues} busy={results.isPlaceholderData} />

@@ -1,4 +1,4 @@
-import { Textarea } from '@mantine/core'
+import { Box, Group, Paper, Textarea } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { api, type Comment } from '../services/api'
@@ -13,6 +13,7 @@ import classes from './forms.module.css'
 import { refused } from '../utils/refused'
 import Loading from './Loading'
 import { formatTime } from '../utils/formatTime'
+import styles from './Comments.module.css'
 
 type Props = { projectKey: string; number: string; archived: boolean }
 
@@ -51,13 +52,13 @@ export default function Comments({ projectKey, number, archived }: Props) {
   const list = comments.data?.comments
 
   return (
-    <section ref={section} tabIndex={-1} aria-labelledby="comments-heading" className="comments-section">
+    <section ref={section} tabIndex={-1} aria-labelledby="comments-heading" className={styles.section}>
       <h2 id="comments-heading">Comments</h2>
       <ErrorMessage error={comments.error} onRetry={() => comments.refetch()} />
       {comments.isPending && <Loading label="Loading comments…" />}
       {list?.length === 0 && <p>No comments yet.</p>}
       <Notice>{deleted && 'Comment deleted.'}</Notice>
-      <ol className="comments">
+      <ol className={styles.comments}>
         {list?.map((comment) => {
           // With seconds, so two comments in one minute still have different button names.
           const name = `Delete comment by ${comment.user.name}, ${new Date(comment.created_at).toLocaleString()}`
@@ -67,7 +68,9 @@ export default function Comments({ projectKey, number, archived }: Props) {
               <div>
                 <strong>{comment.user.name}</strong>{' '}
                 <time dateTime={comment.created_at}>{formatTime(comment.created_at)}</time>
-                <p className="description card">{comment.body}</p>
+                <Paper component="p" p={12} mt={6} style={{ whiteSpace: 'pre-wrap' }}>
+                  {comment.body}
+                </Paper>
                 {archived ? null : canDelete ? (
                   <DeleteComment
                     name={name}
@@ -86,7 +89,9 @@ export default function Comments({ projectKey, number, archived }: Props) {
                     }}
                   />
                 ) : (
-                  <BlockedButton size="compact-xs" className="comment-actions" label="Delete" name={name} reason="Only admins can delete comments." />
+                  <Box mt={6}>
+                    <BlockedButton size="compact-xs" label="Delete" name={name} reason="Only admins can delete comments." />
+                  </Box>
                 )}
               </div>
             </li>
@@ -106,9 +111,9 @@ export default function Comments({ projectKey, number, archived }: Props) {
             rows={4}
           />
           <FormError error={post.error} fields={['body']} />
-          <div className="actions">
+          <Group>
             <SaveButton pending={post.isPending}>Comment</SaveButton>
-          </div>
+          </Group>
           <Notice>{posted && 'Comment posted.'}</Notice>
         </form>
       )}

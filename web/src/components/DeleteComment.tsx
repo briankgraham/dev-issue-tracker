@@ -1,4 +1,4 @@
-import { Button } from '@mantine/core'
+import { Button, Group, Stack } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { api, ApiError, type Comment } from '../services/api'
@@ -42,9 +42,9 @@ export default function DeleteComment({ name, path, id, queryKey, onStart, onDel
   })
 
   return (
-    <div ref={box} className="comment-actions">
+    <Stack ref={box} gap={8} mt={6} align="flex-start">
       {confirming ? (
-        <div role="group" aria-label={name} className="actions">
+        <Group role="group" aria-label={name}>
           <span>Delete this comment? This can't be undone.</span>
           <SaveButton
             type="button"
@@ -69,7 +69,7 @@ export default function DeleteComment({ name, path, id, queryKey, onStart, onDel
           >
             Cancel
           </Button>
-        </div>
+        </Group>
       ) : (
         <Button
           ref={opener}
@@ -87,6 +87,6 @@ export default function DeleteComment({ name, path, id, queryKey, onStart, onDel
         </Button>
       )}
       <ErrorMessage error={remove.error} />
-    </div>
+    </Stack>
   )
 }

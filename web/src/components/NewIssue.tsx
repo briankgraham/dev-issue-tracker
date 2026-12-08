@@ -1,4 +1,4 @@
-import { Button, NativeSelect, Paper, TextInput, Textarea } from '@mantine/core'
+import { Button, Group, NativeSelect, Paper, TextInput, Textarea } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -114,12 +114,12 @@ function NewIssueForm({ projectKey, onCreated, onCancel }: Props) {
         ))}
       </NativeSelect>
       <FormError error={create.error} fields={['title', 'description', 'priority']} />
-      <div className="actions">
+      <Group>
         <SaveButton pending={create.isPending}>Create issue</SaveButton>
         <Button type="button" variant="default" disabled={create.isPending} onClick={onCancel}>
           Cancel
         </Button>
-      </div>
+      </Group>
     </Paper>
   )
 }

@@ -1,3 +1,4 @@
+import { Paper, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
@@ -55,14 +56,16 @@ export default function ProjectPage() {
 
   return (
     <>
-      <div className="crumbs">
+      <Text component="div" c="dimmed" fz={13}>
         <Link to="/">Projects</Link> / {key}
-      </div>
+      </Text>
       <PageHeading title={project.data.project.name} />
-      <p className="muted">Your team's issue tracking workspace</p>
+      <Text component="p" c="dimmed">
+        Your team's issue tracking workspace
+      </Text>
       <ErrorMessage error={project.error} onRetry={() => project.refetch()} />
       <StatusSummary status={status} counts={seen?.key === key ? seen.counts : undefined} />
-      <h2 id="issues-heading" className="section-title">
+      <h2 id="issues-heading" style={{ fontSize: 20 }}>
         Recent issues
       </h2>
       {canWrite ? (
@@ -81,7 +84,9 @@ export default function ProjectPage() {
       <StatusTabs status={status} />
       <ErrorMessage error={issues.error} onRetry={() => issues.refetch()} />
       {issues.isLoading && <Loading />}
-      {issues.data?.issues.length === 0 && <p className="card empty">{emptyText(status, issues.data.total)}</p>}
+      {issues.data?.issues.length === 0 && <Paper component="p" p={28} c="dimmed" ta="center">
+          {emptyText(status, issues.data.total)}
+        </Paper>}
       {!!issues.data?.issues.length && (
         <IssueCards
           projectKey={key}

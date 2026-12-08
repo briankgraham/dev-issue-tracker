@@ -1,0 +1,22 @@
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projects a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.projects a:hover {
+  border-color: var(--accent);
+}

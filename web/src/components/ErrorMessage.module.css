@@ -1,0 +1,26 @@
+.root {
+  padding: 12px 14px;
+  background: var(--mantine-color-red-9);
+  border: 1px solid var(--mantine-color-red-8);
+  border-radius: 8px;
+}
+
+.message {
+  color: var(--mantine-color-red-2);
+}
+
+.message > p {
+  font-weight: 600;
+}
+
+.message ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+/* Long and unbroken, so let it wrap on a phone. */
+.message > p.requestId {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 400;
+}

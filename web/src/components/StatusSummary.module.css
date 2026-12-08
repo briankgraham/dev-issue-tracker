@@ -1,0 +1,42 @@
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary a {
+  display: block;
+  height: 100%;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.summary a:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.summary a[aria-current] {
+  border-color: var(--accent);
+}
+
+.count {
+  display: block;
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 779px) {
+  .summary {
+    gap: 8px;
+  }
+}

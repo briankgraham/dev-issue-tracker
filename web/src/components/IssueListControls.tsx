@@ -3,6 +3,7 @@ import { STATUS_LABELS, STATUSES } from '../services/api'
 import { useCan } from '../context/currentUser'
 import { listSearch } from '../utils/listSearch'
 import Loading from './Loading'
+import classes from './IssueListControls.module.css'
 
 // Links, not buttons: the choice lives in the URL, so refresh, bookmarks and Back work.
 export function StatusTabs({ status }: { status: string | null }) {
@@ -10,7 +11,7 @@ export function StatusTabs({ status }: { status: string | null }) {
   const archived = useCan('delete_issues') ? ['archived' as const] : []
 
   return (
-    <nav aria-label="Filter by status" className="tabs">
+    <nav aria-label="Filter by status" className={classes.tabs}>
       {[null, ...STATUSES, ...archived].map((value) => (
         // A new status starts again at page 1.
         <Link
@@ -33,8 +34,8 @@ export function Pager({ search, page, perPage, total, busy }: Props) {
   const to = (number: number) => ({ search: search(String(number)) })
 
   return (
-    <nav aria-label="Pages" className="pager">
-      <span className="muted">
+    <nav aria-label="Pages" className={classes.pager}>
+      <span>
         Page {page} of {pages} · {total} {total === 1 ? 'issue' : 'issues'}
       </span>
       {/* Beside Next and Previous, which is where the press was. */}

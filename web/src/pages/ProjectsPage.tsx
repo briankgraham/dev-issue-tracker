@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api, type Project } from '../services/api'
-import { ProjectIcon } from '../components/Badges'
+import { IssueKey, ProjectIcon } from '../components/Badges'
 import BlockedButton from '../components/BlockedButton'
 import { useCan } from '../context/currentUser'
 import ErrorMessage from '../components/ErrorMessage'
@@ -14,6 +14,7 @@ import PageHeading from '../components/PageHeading'
 import { refused } from '../utils/refused'
 import { useProjects } from '../hooks/useProjects'
 import Loading from '../components/Loading'
+import styles from './ProjectsPage.module.css'
 
 export default function ProjectsPage() {
   const canManage = useCan('manage_projects')
@@ -24,16 +25,16 @@ export default function ProjectsPage() {
       <PageHeading title="Projects" />
       <ErrorMessage error={projects.error} onRetry={() => projects.refetch()} />
       {projects.isPending && <Loading />}
-      <ul className="projects">
+      <ul className={styles.projects}>
         {projects.data?.projects.map((project) => (
           <li key={project.id}>
-            <Link to={`/projects/${project.key}`} className="card">
+            <Paper component={Link} to={`/projects/${project.key}`}>
               <ProjectIcon project={project} />
               <span>
-                <span className="issue-key">{project.key}</span>
+                <IssueKey block>{project.key}</IssueKey>
                 {project.name}
               </span>
-            </Link>
+            </Paper>
           </li>
         ))}
       </ul>

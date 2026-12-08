@@ -1,6 +1,8 @@
+import { Alert } from '@mantine/core'
 import { useState } from 'react'
 import { ApiError } from '../services/api'
 import { SaveButton } from './SaveButton'
+import classes from './ErrorMessage.module.css'
 
 // `assignee_id` and `lock_version` are names from the API, not words for people.
 const words = (field: string) => {
@@ -21,7 +23,7 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
   const requestId = error instanceof ApiError && error.status >= 500 ? error.requestId : undefined
 
   return (
-    <div role="alert" className="error">
+    <Alert role="alert" classNames={classes}>
       <p>{error.message}</p>
       {details.length > 0 && (
         <ul>
@@ -33,7 +35,7 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
         </ul>
       )}
       {requestId && (
-        <p className="request-id">
+        <p className={classes.requestId}>
           Request ID: <code>{requestId}</code>
         </p>
       )}
@@ -41,6 +43,7 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
         <SaveButton
           type="button"
           variant="default"
+          mt={8}
           pending={retrying}
           onClick={async (event) => {
             if (retrying) return
@@ -55,6 +58,6 @@ export default function ErrorMessage({ error, onRetry }: { error: Error | null; 
           Try again
         </SaveButton>
       )}
-    </div>
+    </Alert>
   )
 }
