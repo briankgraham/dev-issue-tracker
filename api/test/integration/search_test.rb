@@ -96,8 +96,8 @@ class SearchTest < ActionDispatch::IntegrationTest
     assert_equal %w[id number priority project status title], body["issues"].first.keys.sort
   end
 
-  test "refuses a search that is blank, too long or on a bad page" do
-    [ {}, { q: "" }, { q: "   " }, { q: "x" * 101 }, { q: "\0\0\0" } ].each do |params|
+  test "refuses a blank search or a bad page" do
+    [ {}, { q: "" }, { q: "   " }, { q: "\0\0\0" } ].each do |params|
       search(**params)
       assert_response :unprocessable_content, params.inspect
       assert response.parsed_body.dig("error", "details", "search"), params.inspect
@@ -105,6 +105,14 @@ class SearchTest < ActionDispatch::IntegrationTest
 
     search(q: "bug", page: "0")
     assert_response :unprocessable_content
+  end
+
+  test "a search over 100 characters finds nothing, without an error" do
+    @web.issues.create!(title: "x" * 150)
+
+    assert_equal %w[WEB-1], names("x" * 100)
+    assert_equal [], names("x" * 101)
+    assert_equal 0, response.parsed_body["total"]
   end
 
   test "needs a user" do

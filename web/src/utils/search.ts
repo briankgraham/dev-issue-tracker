@@ -1,4 +1,4 @@
-// The API's limit, copied so that the box cannot hold more than it accepts.
+// The API's limit, copied so that the box cannot hold a search that finds nothing.
 export const MAX_LENGTH = 100
 
 // The query string of the results page, and of the API call behind it.

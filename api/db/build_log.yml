@@ -1306,3 +1306,14 @@
   comments:
     - at: "2026-12-08T01:55:04Z"
       body: "search - if i search \"b ui ld -\" i get this error: Validation failed\n\nSearch needs a word of at least 3 characters - we shouldnt limit people this way"
+
+- title: "A search should never answer with a validation error"
+  status: done
+  priority: low
+  found: "2026-12-08T01:59:28Z"
+  description: >-
+    Requested by Brian. A search over 100 characters, possible only through the URL or the API,
+    now finds nothing instead of failing validation.
+  comments:
+    - at: "2026-12-08T01:59:28Z"
+      body: "fine but thats not a validation error, seems confusing to a user. i would opt for no results instead of error."

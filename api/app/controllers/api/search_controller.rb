@@ -7,17 +7,15 @@ module Api
       page = params.fetch(:page, "1").to_s
 
       errors = {}
-      if text.blank?
-        errors[:search] = [ "can't be blank" ]
-      elsif text.length > Issue::MAX_SEARCH_LENGTH
-        errors[:search] = [ "must be at most #{Issue::MAX_SEARCH_LENGTH} characters" ]
-      end
+      errors[:search] = [ "can't be blank" ] if text.blank?
       errors[:page] = [ "must be a whole number from 1" ] unless page.match?(IssuesController::PAGE_FORMAT)
       return render_validation_error(errors) if errors.any?
 
       page = page.to_i
       per_page = IssuesController::PER_PAGE
-      matches = Issue.kept.matching(text)
+      # Too long matches nothing rather than being an error, and is never queried:
+      # each word is another condition.
+      matches = text.length > Issue::MAX_SEARCH_LENGTH ? Issue.none : Issue.kept.matching(text)
 
       render json: {
         # Only what a result shows: a description can be 20,000 characters.
