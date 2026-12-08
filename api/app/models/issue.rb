@@ -5,8 +5,6 @@ class Issue < ApplicationRecord
   STATUSES = %w[open in_progress done canceled].freeze
   PRIORITIES = %w[low medium high].freeze
   MAX_DESCRIPTION_LENGTH = 20_000
-  # Shorter words give the trigram index nothing to look up.
-  MIN_SEARCH_WORD = 3
   MAX_SEARCH_LENGTH = 100
   # Kept in history with the old and new value. The description is only noted as changed.
   RECORDED_VALUES = %w[title status priority].freeze

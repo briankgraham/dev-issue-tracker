@@ -12,9 +12,9 @@ const options = () => {
 }
 const urls = (searches: { url: string }[]) => searches.map((sent) => sent.url)
 
-test('asks once for a typed word, not once a letter, and not before 3 characters', async () => {
+test('asks once for a typed word, not once a letter, and nothing for spaces', async () => {
   const { searches } = open('/')
-  await search('lo')
+  await search('   ')
   await pause()
   expect(searches).toEqual([])
 
@@ -27,6 +27,14 @@ test('asks once for a typed word, not once a letter, and not before 3 characters
   expect(options()[0].textContent).toContain('API-1Login bug 1Open')
   expect(screen.getByText('10 results')).toBeDefined()
   expect(urls(searches)).toEqual(['/api/issues?q=login'])
+})
+
+test('searches for a single character', async () => {
+  const { searches } = open('/')
+  await search('b')
+
+  await waitFor(() => expect(options()).toHaveLength(9))
+  expect(urls(searches)).toEqual(['/api/issues?q=b'])
 })
 
 test('cancels a search that the typing has overtaken', async () => {

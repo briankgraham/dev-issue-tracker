@@ -90,7 +90,7 @@ paths:
         - name: q
           in: query
           required: true
-          description: At least one word of 3 characters, 100 characters at most
+          description: Not blank, 100 characters at most
           schema: { type: string }
         - { $ref: "#/components/parameters/Page" }
       responses:

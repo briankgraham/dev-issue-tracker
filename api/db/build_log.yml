@@ -1295,3 +1295,14 @@
   comments:
     - at: "2026-12-08T01:53:02Z"
       body: "better but theres a weird opening loading indicator with it."
+
+- title: "Search refuses short words"
+  status: done
+  priority: medium
+  found: "2026-12-08T01:55:04Z"
+  description: >-
+    Reported by Brian. Claude's rule: a search needed a word of at least 3 characters, so that
+    the trigram index could always be used. The minimum is gone; only a blank search is refused.
+  comments:
+    - at: "2026-12-08T01:55:04Z"
+      body: "search - if i search \"b ui ld -\" i get this error: Validation failed\n\nSearch needs a word of at least 3 characters - we shouldnt limit people this way"

@@ -25,7 +25,15 @@ class SearchTest < ActionDispatch::IntegrationTest
     @web.issues.create!(title: "Login is slow")
 
     assert_equal %w[WEB-1], names("safari login")
-    assert_equal %w[WEB-1], names("login  on"), "a short word is fine beside a longer one"
+  end
+
+  test "accepts words of any length" do
+    @web.issues.create!(title: "Fix UI build - again")
+    @web.issues.create!(title: "Slow page")
+
+    assert_equal %w[WEB-1], names("ui")
+    assert_equal %w[WEB-1], names("b ui ld -")
+    assert_equal %w[WEB-2], names("w")
   end
 
   test "an issue's name finds it, listed before titles that mention it" do
@@ -88,8 +96,8 @@ class SearchTest < ActionDispatch::IntegrationTest
     assert_equal %w[id number priority project status title], body["issues"].first.keys.sort
   end
 
-  test "refuses a search that is too short, too long or on a bad page" do
-    [ {}, { q: "" }, { q: "ab" }, { q: "ab cd" }, { q: "x" * 101 }, { q: "\0\0\0" } ].each do |params|
+  test "refuses a search that is blank, too long or on a bad page" do
+    [ {}, { q: "" }, { q: "   " }, { q: "x" * 101 }, { q: "\0\0\0" } ].each do |params|
       search(**params)
       assert_response :unprocessable_content, params.inspect
       assert response.parsed_body.dig("error", "details", "search"), params.inspect

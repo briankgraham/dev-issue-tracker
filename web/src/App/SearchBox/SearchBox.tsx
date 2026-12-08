@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { api, type SearchResult, type SearchResults } from '@/services/api'
 import { useDebounced } from './useDebounced'
-import { MAX_LENGTH, searchable, searchQuery } from '@/utils/search'
+import { MAX_LENGTH, searchQuery } from '@/utils/search'
 import { IssueKey, StatusBadge } from '@/components/Badges/Badges'
 import classes from './SearchBox.module.css'
 
@@ -34,12 +34,12 @@ export default function SearchBox() {
 
   const typed = text.trim()
   const settled = useDebounced(typed, DEBOUNCE_MS)
-  const wanted = searchable(typed)
+  const wanted = typed !== ''
   const { data, error, isPlaceholderData } = useQuery({
     queryKey: ['search', settled, '1'],
     // The signal cancels the request once the text has moved on.
     queryFn: ({ signal }) => api<SearchResults>(`/issues${searchQuery(settled)}`, undefined, 'GET', signal),
-    enabled: expanded && wanted && searchable(settled),
+    enabled: expanded && wanted && settled !== '',
     // The last suggestions stay while the next ones load, so the list does not flicker.
     placeholderData: keepPreviousData,
     // The next keystroke is a better retry.

@@ -7,10 +7,10 @@ module Api
       page = params.fetch(:page, "1").to_s
 
       errors = {}
-      if text.length > Issue::MAX_SEARCH_LENGTH
+      if text.blank?
+        errors[:search] = [ "can't be blank" ]
+      elsif text.length > Issue::MAX_SEARCH_LENGTH
         errors[:search] = [ "must be at most #{Issue::MAX_SEARCH_LENGTH} characters" ]
-      elsif text.split.none? { it.length >= Issue::MIN_SEARCH_WORD }
-        errors[:search] = [ "needs a word of at least #{Issue::MIN_SEARCH_WORD} characters" ]
       end
       errors[:page] = [ "must be a whole number from 1" ] unless page.match?(IssuesController::PAGE_FORMAT)
       return render_validation_error(errors) if errors.any?
