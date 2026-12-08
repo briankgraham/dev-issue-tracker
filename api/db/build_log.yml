@@ -1122,11 +1122,11 @@
 - title: "The whole app is downloaded as one script and one stylesheet"
   status: open
   priority: low
-  found: "2026-12-08T00:40:00Z"
+  found: "2026-12-08T00:46:47Z"
   description: >-
     No code splitting. Measured: loading pages separately saves 3 to 6 kB of about 122
     gzipped; importing only the Mantine styles in use would take CSS from 43 kB to about 9.
     Not decided.
   comments:
-    - at: "2026-12-08T00:40:00Z"
+    - at: "2026-12-08T00:46:47Z"
       body: "code splitting?"
