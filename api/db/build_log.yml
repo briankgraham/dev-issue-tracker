@@ -1273,3 +1273,14 @@
   comments:
     - at: "2026-12-08T01:46:21Z"
       body: "next - fix the home page. i want more of a grid layout that shows the projects, open issues, things like that. And a button to create a new project. Like a + button."
+
+- title: "The new project button jumps on its first press"
+  status: done
+  priority: medium
+  found: "2026-12-08T01:50:34Z"
+  description: >-
+    Reported by Brian. Claude's mistake: the placeholder shown while the dialog loads became a
+    third item in the heading row, which pushed the button toward the middle.
+  comments:
+    - at: "2026-12-08T01:50:34Z"
+      body: "Weird quirk when hitting the new project button. It moves when clicked the first time"

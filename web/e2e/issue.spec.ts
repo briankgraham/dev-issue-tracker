@@ -120,6 +120,30 @@ test('the dialog is fetched on the first press, and its absence is reported', as
   expect(asked).toBe(1)
 })
 
+// The file is held back, as on a slow network: the placeholder shown meanwhile must not
+// move anything. A component test cannot see this, because jsdom has no layout.
+test('pressing New project moves neither the button nor the cards', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/assets/NewProjectDialog-*.js', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Viewing as' }).selectOption({ index: 0 })
+  const button = page.getByRole('button', { name: 'New project' })
+  const cards = page.getByRole('list', { name: 'All projects' })
+  await expect(cards).toBeVisible()
+  const before = [await button.boundingBox(), await cards.boundingBox()]
+
+  await button.click()
+  await expect(page.getByText('Opening…')).toBeVisible()
+  expect([await button.boundingBox(), await cards.boundingBox()]).toEqual(before)
+
+  release()
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
 // Only the built image has the server that compresses.
 test('the built app gzips its script and the API', async ({ request }) => {
   const html = await (await request.get('/', { headers: { Accept: 'text/html' } })).text()

@@ -1,0 +1,11 @@
+.root {
+  position: relative;
+}
+
+/* Hangs below the button, out of the layout, so the cards do not move while the dialog loads. */
+.opening {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  white-space: nowrap;
+}

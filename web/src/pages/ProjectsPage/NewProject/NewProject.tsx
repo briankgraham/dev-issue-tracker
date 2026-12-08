@@ -7,6 +7,7 @@ import { useCan } from '@/context/currentUser'
 import { Notice } from '@/components/forms/forms'
 import Loading from '@/components/Loading/Loading'
 import LoadBoundary from './LoadBoundary/LoadBoundary'
+import classes from './NewProject.module.css'
 
 // Its own file in the build, fetched on the first press: few people open it.
 const NewProjectDialog = lazy(() => import('./NewProjectDialog/NewProjectDialog'))
@@ -27,30 +28,36 @@ export default function NewProject({ projects }: { projects: Project[] }) {
 
   const close = () => setOpen(false)
 
+  // One element: the page's heading row spreads its children apart, so a second one
+  // appearing would push the button along.
   return (
-    <>
-      <div>
-        <Button
-          type="button"
-          onClick={() => {
-            setCreated(undefined)
-            setWanted(true)
-            setOpen(true)
-          }}
-        >
-          {PLUS}New project
-        </Button>
-        <Notice>
-          {created && (
-            <>
-              Created <Link to={`/projects/${created.key}`}>{created.key} {created.name}</Link>
-            </>
-          )}
-        </Notice>
-      </div>
+    <div className={classes.root}>
+      <Button
+        type="button"
+        onClick={() => {
+          setCreated(undefined)
+          setWanted(true)
+          setOpen(true)
+        }}
+      >
+        {PLUS}New project
+      </Button>
+      <Notice>
+        {created && (
+          <>
+            Created <Link to={`/projects/${created.key}`}>{created.key} {created.name}</Link>
+          </>
+        )}
+      </Notice>
       {wanted && (
         <LoadBoundary>
-          <Suspense fallback={<Loading label="Opening…" />}>
+          <Suspense
+            fallback={
+              <div className={classes.opening}>
+                <Loading label="Opening…" />
+              </div>
+            }
+          >
             <NewProjectDialog
               opened={open}
               projects={projects}
@@ -63,6 +70,6 @@ export default function NewProject({ projects }: { projects: Project[] }) {
           </Suspense>
         </LoadBoundary>
       )}
-    </>
+    </div>
   )
 }
