@@ -2,8 +2,9 @@ class Project < ApplicationRecord
   # Route constraints may not contain anchors, so the unanchored form is separate.
   KEY_FORMAT_IN_URL = /[A-Z][A-Z0-9]{1,9}/
   KEY_FORMAT = /\A#{KEY_FORMAT_IN_URL}\z/
-  # An issue name such as WEB-12, or WEB- for all of a project's, in any case.
-  ISSUE_NAME_FORMAT = /\A(#{KEY_FORMAT_IN_URL.source})-(\d{1,9})?\z/i
+  # An issue name such as WEB-12, in any case. The number may be only its first
+  # digits, or left out. Numbers never start with 0.
+  ISSUE_NAME_FORMAT = /\A(#{KEY_FORMAT_IN_URL.source})-([1-9]\d{0,8})?\z/i
   MAX_NAME_LENGTH = 100
 
   has_many :issues

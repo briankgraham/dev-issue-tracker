@@ -37,7 +37,7 @@ begin
 
   # "WEB-" matches a fifth of the rows by project, not by title.
   key = Project.order(:id).pick(:key)
-  queries = { "common word" => "login", "rare word" => "zebrafish", "no match" => "qqqzzz", "project key" => "#{key}-" }.flat_map do |name, text|
+  queries = { "common word" => "login", "rare word" => "zebrafish", "no match" => "qqqzzz", "project key" => "#{key}-", "key and digit" => "#{key}-1" }.flat_map do |name, text|
     matches = Issue.kept.matching(text)
     [
       [ "#{name}, page 1", matches.best_first(text).select(:id, :project_id, :number, :title, :status, :priority).limit(25).to_sql ],

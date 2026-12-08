@@ -46,6 +46,18 @@ class SearchTest < ActionDispatch::IntegrationTest
     assert_equal [], names("NOPE-")
   end
 
+  test "a key and part of a number finds every number starting with it, the exact one first" do
+    [ 1, 2, 10, 19, 21, 100 ].each_with_index do |number, age|
+      Issue.insert!({ project_id: @web.id, number: number, title: "Crash", updated_at: age.days.ago })
+    end
+    @api.issues.create!(title: "Other project")
+
+    assert_equal %w[WEB-1 WEB-10 WEB-19 WEB-100], names("web-1")
+    assert_equal %w[WEB-2 WEB-21], names("WEB-2")
+    assert_equal %w[WEB-19], names("web-19")
+    assert_equal [], names("web-0")
+  end
+
   test "treats LIKE wildcards as ordinary characters" do
     @web.issues.create!(title: "100% CPU")
     @web.issues.create!(title: "1000 CPUs")

@@ -29,34 +29,48 @@ class Issue < ApplicationRecord
   scope :visible_to, ->(user) { user.can?(:delete_issues) ? all : kept }
 
   # Search: every word somewhere in the title, in any order and any case; or the
-  # issue the text names ("WEB-12"), or the project's issues ("WEB-").
+  # issues the text names: "WEB-" is the project's, "WEB-1" those numbered 1, 10-19,
+  # 100-199 and so on.
   def self.matching(text)
     in_title = text.split.reduce(all) do |scope, word|
       # "%" and "_" typed by a person mean themselves.
       scope.where(arel_table[:title].matches("%#{sanitize_sql_like(word)}%"))
     end
-    named = named_by(text)
+    named, _exact = named_by(text)
     named ? in_title.or(all.where(named)) : in_title
   end
 
-  # What the text names first, then the most recently updated.
+  # The exact name first, then the others named, then the most recently updated.
   def self.best_first(text)
-    named = named_by(text)
-    scope = named ? order(Arel::Nodes::Grouping.new(named).desc) : all
+    scope = named_by(text).to_a.compact.reduce(all) do |ordered, condition|
+      ordered.order(Arel::Nodes::Grouping.new(condition).desc)
+    end
     scope.order(updated_at: :desc, id: :desc)
   end
 
-  # The condition for "WEB-12" or "WEB-", or nil. The project is looked up first so that both
-  # halves of the OR are on issues, where each can use an index.
+  # Two conditions, for the issues named and for the exact one (nil without a number);
+  # or nil. The project is looked up first so that both halves of the OR are on
+  # issues, where each can use an index.
   def self.named_by(text)
     key, number = text.match(Project::ISSUE_NAME_FORMAT)&.captures
     project_id = key && Project.where(key: key.upcase).pick(:id)
     return unless project_id
 
     in_project = arel_table[:project_id].eq(project_id)
-    number ? in_project.and(arel_table[:number].eq(number.to_i)) : in_project
+    return [ in_project, nil ] unless number
+
+    starting = number_ranges(number.to_i).map { arel_table[:number].between(it) }.reduce(:or)
+    [ in_project.and(starting), in_project.and(arel_table[:number].eq(number.to_i)) ]
   end
   private_class_method :named_by
+
+  # The numbers that start with these digits, as ranges an index can search:
+  # 1 gives 1, 10..19, 100..199 up to nine digits.
+  def self.number_ranges(start)
+    (0..8).map { 10**it }.take_while { start * it <= 999_999_999 }
+          .map { (start * it)..((start + 1) * it - 1) }
+  end
+  private_class_method :number_ranges
 
   validates :title, presence: true, length: { maximum: 200 }
   validates :description, length: { maximum: MAX_DESCRIPTION_LENGTH }

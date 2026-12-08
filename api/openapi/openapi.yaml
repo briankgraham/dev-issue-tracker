@@ -85,7 +85,7 @@ paths:
       summary: Search issues in every project
       description: >-
         Every word must be in the title, in any order and case. A name such as
-        `WEB-12` also finds that issue, and `WEB-` every issue in that project. Archived issues are never returned.
+        `WEB-` also finds every issue in that project, and `WEB-1` those whose number starts with 1. Archived issues are never returned.
       parameters:
         - name: q
           in: query
@@ -95,7 +95,7 @@ paths:
         - { $ref: "#/components/parameters/Page" }
       responses:
         "200":
-          description: The issues named by key first, then the most recently updated
+          description: The exact name first, then others named by key, then the most recently updated
           content:
             application/json:
               schema:
