@@ -1059,7 +1059,7 @@
       body: "yes of course build-1 should match 10, 19, etc."
 
 - title: "Check that the database indexes fit the queries"
-  status: in_progress
+  status: done
   priority: medium
   found: "2026-12-08T00:13:11Z"
   description: >-
