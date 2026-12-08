@@ -1082,12 +1082,15 @@
       body: "yes"
 
 - title: "Review how many Puma processes the app runs"
-  status: in_progress
+  status: done
   priority: medium
   found: "2026-12-08T00:17:00Z"
   description: >-
     One process with 3 threads. When all three are stuck, health checks wait too. Measure
-    more processes and agree a change before making it.
+    more processes and agree a change before making it. Compose now runs two: measured, then
+    checked in the rebuilt app and by the browser tests.
   comments:
     - at: "2026-12-08T00:13:11Z"
       body: "yes lets go through that and verify. we will review Puma next."
+    - at: "2026-12-08T00:24:30Z"
+      body: "sure update it"

@@ -20,7 +20,8 @@ Everything the app reads from the environment. Development needs only `MOCK_AUTH
 | `DB_HOST`, `DB_PORT` | `localhost`, `5433` | the database, in development and test |
 | `DB_STATEMENT_TIMEOUT`, `DB_LOCK_TIMEOUT` | `5s`, `3s` | longest query and lock wait; `0` for none |
 | `DB_METADATA_TABLE` | `true` | `false` only in Compose (see `config/database.yml`) |
-| `RAILS_MAX_THREADS` | `3` | request threads, and database connections |
+| `RAILS_MAX_THREADS` | `3` | request threads, and database connections, per process |
+| `WEB_CONCURRENCY` | unset (one process); `2` in Compose | Puma processes |
 | `PORT` | `3000` | where Puma listens |
 | `RAILS_LOG_LEVEL` | `info` | production log level |
 | `APP_PORT`, `DB_PUBLISHED_PORT` | `8080`, `5433` | ports Compose publishes on this machine |
@@ -217,7 +218,7 @@ As **Ada Admin**, open **Users** and make Vic a member. Switch to Vic: the Edit 
 
 ## Load
 
-On the Docker image with 100k issues (one process, 3 threads), the issue list serves 340 to 500 requests a second and 500 concurrent requests cause no errors. The assumed peak is 10 a second. Database statements are cancelled after 5s and lock waits after 3s (reads are retried once). Details in `WALKTHROUGH.md`.
+On the Docker image with 100k issues (one process, 3 threads), the issue list served 340 to 500 requests a second and 500 concurrent requests caused no errors. Compose now runs two processes, which roughly doubled list throughput in a later, smaller test. The assumed peak is 10 a second. Database statements are cancelled after 5s and lock waits after 3s (reads are retried once). Details in `WALKTHROUGH.md`.
 
 ## Test it
 

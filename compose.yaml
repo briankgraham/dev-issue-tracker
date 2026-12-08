@@ -40,6 +40,8 @@ services:
       MOCK_AUTH: "true"
       APP_HOSTS: localhost,127.0.0.1 # so no other site can pose as this one
       FORCE_SSL: "false"
+      # Two Puma processes, so three stuck requests no longer hold up every other one.
+      WEB_CONCURRENCY: "2"
       SECRET_KEY_BASE: local-only-not-a-secret
     ports:
       - "127.0.0.1:${APP_PORT:-8080}:3000"
