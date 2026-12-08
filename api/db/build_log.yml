@@ -1329,3 +1329,14 @@
   comments:
     - at: "2026-12-08T02:14:18Z"
       body: "yes fix"
+
+- title: "The README has too much detail"
+  status: done
+  priority: low
+  found: "2026-12-08T02:18:16Z"
+  description: >-
+    Requested by Brian. The README is now high level: tools, how to run, settings and the demo
+    scripts. The endpoint list went, since Swagger covers it.
+  comments:
+    - at: "2026-12-08T02:18:16Z"
+      body: "I dont love the readme. lots of detail in there, and we have swagger to show you the API. Just keep high level details. Configurable vars that can be\n  adjusted, how to boot it up, what tools it involves. Mention the demo scripts briefly"
