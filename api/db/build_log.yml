@@ -1174,3 +1174,17 @@
     After the last Mantine change, one of three browser tests failed waiting for something
     to be visible, then passed seven runs in a row. Claude filtered the output, so which
     test and why are unknown, and Claude committed despite the failure.
+
+- title: "Mantine still needs separate CSS files; consider Material UI"
+  status: open
+  priority: medium
+  found: "2026-12-08T01:14:09Z"
+  description: >-
+    Mantine styles hover and responsive rules in CSS module files, so styles do not live in
+    the component and loading is unchanged. Claude did not make this clear when the library
+    was chosen. Not decided.
+  comments:
+    - at: "2026-12-08T01:14:09Z"
+      body: "lets still talk. how does this improve by having seperate css modules? makes me  like material ui more. I used to serve code only as needed including css"
+    - at: "2026-12-08T01:17:57Z"
+      body: "both. so...why the module files for css again with  mantine?"
