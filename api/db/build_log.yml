@@ -1113,7 +1113,7 @@
       body: "check previous work to ensure complete"
 
 - title: "Look into server-side rendering or hybrid approaches"
-  status: open
+  status: in_progress
   priority: medium
   found: "2026-12-08T00:29:00Z"
   description: >-
@@ -1122,6 +1122,8 @@
   comments:
     - at: "2026-12-08T00:29:00Z"
       body: "lets go with mantine. also add a step to look into server side rendering or hybrid approaches."
+    - at: "2026-12-08T01:20:00Z"
+      body: "next step on our list"
 
 - title: "The whole app is downloaded as one script and one stylesheet"
   status: done
@@ -1174,3 +1176,31 @@
     After the last Mantine change, one of three browser tests failed waiting for something
     to be visible, then passed seven runs in a row. Claude filtered the output, so which
     test and why are unknown, and Claude committed despite the failure.
+
+- title: "The production build sends everything uncompressed"
+  status: open
+  priority: high
+  found: "2026-12-08T01:20:30Z"
+  description: >-
+    Step 17. Files are minified, but the script and styles go out as 550 kB where 158 kB
+    gzipped would do, and API answers are not compressed either. On an emulated slow
+    phone network a first visit took 3.7s, against 1.7s with the files compressed.
+  comments:
+    - at: "2026-12-08T01:21:40Z"
+      body: "also, ensure we have a prod build that minifies and has a solid build if you get my drift. add to list if that isnt happening"
+
+- title: "The production image is missing usual hardening"
+  status: open
+  priority: medium
+  found: "2026-12-08T01:23:00Z"
+  description: >-
+    Step 17. No bootsnap precompile, jemalloc or Content-Security-Policy; tests and
+    scripts are copied into the image; and no test, lint or scan has to pass to build it.
+
+- title: "The issue list waits for the project before loading"
+  status: open
+  priority: low
+  found: "2026-12-08T01:20:30Z"
+  description: >-
+    The project page asks for the project, then for its issues. Asking for both at once
+    would save one round trip.
