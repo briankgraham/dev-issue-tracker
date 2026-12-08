@@ -1,5 +1,16 @@
-import { Button, createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core'
+import {
+  Button,
+  createTheme,
+  Input,
+  NativeSelect,
+  Paper,
+  Textarea,
+  type CSSVariablesResolver,
+  type MantineColorsTuple,
+} from '@mantine/core'
+import { createElement } from 'react'
 import buttonClasses from './Button.module.css'
+import inputClasses from './Input.module.css'
 
 // Dark only. The app's colours are named here once.
 const colors = {
@@ -37,6 +48,13 @@ const red: MantineColorsTuple = [
   '#f57676', '#d95c60', '#a8545c', '#7a343b', '#33191c',
 ]
 
+// One down arrow for dropdowns. Mantine's default is a pair, up and down.
+const chevron = createElement(
+  'svg',
+  { 'aria-hidden': true, width: 12, height: 8, fill: 'none', stroke: colors.muted, strokeWidth: 1.8 },
+  createElement('path', { d: 'M1.5 1.5 6 6l4.5-4.5', strokeLinecap: 'round', strokeLinejoin: 'round' }),
+)
+
 export const theme = createTheme({
   colors: { accent, dark, red },
   primaryColor: 'accent',
@@ -49,12 +67,21 @@ export const theme = createTheme({
   fontSizes: { md: '0.875rem' },
   lineHeights: { md: '1.5' },
   defaultRadius: '0.375rem',
-  components: { Button: Button.extend({ classNames: buttonClasses }) },
+  components: {
+    Button: Button.extend({ classNames: buttonClasses }),
+    Input: Input.extend({ classNames: { wrapper: inputClasses.wrapper, input: inputClasses.input } }),
+    InputWrapper: Input.Wrapper.extend({ classNames: { label: inputClasses.label, error: inputClasses.error } }),
+    NativeSelect: NativeSelect.extend({ defaultProps: { rightSection: chevron } }),
+    // A card: the raised surface that forms and lists sit on.
+    Paper: Paper.extend({ defaultProps: { withBorder: true, radius: 10, p: 20, bg: 'var(--surface)' } }),
+    Textarea: Textarea.extend({ defaultProps: { resize: 'vertical' } }),
+  },
 })
 
 // The old stylesheet reads these names (--bg and so on) until it is gone.
 export const cssVariables: CSSVariablesResolver = () => ({
   variables: Object.fromEntries(Object.entries(colors).map(([name, value]) => [`--${name}`, value])),
   light: {},
-  dark: {},
+  // Mantine's own pick is too dim to read as an error.
+  dark: { '--mantine-color-error': red[4] },
 })

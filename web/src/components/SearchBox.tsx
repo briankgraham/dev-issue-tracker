@@ -1,3 +1,4 @@
+import { TextInput } from '@mantine/core'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCombobox } from 'downshift'
 import { useState } from 'react'
@@ -100,7 +101,7 @@ export default function SearchBox() {
       <label {...getLabelProps()} className="hidden">
         Search issues
       </label>
-      <input
+      <TextInput
         {...getInputProps({
           'aria-expanded': open,
           // At once: Downshift reports typing a render later, which loses letters.

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { api, isConflict, STATUS_LABELS, STATUSES, type Issue } from '../services/api'
@@ -51,7 +52,7 @@ export default function StatusControl({ projectKey, number, issue }: { projectKe
     <>
       {/* Saved by a button, not on change: arrow keys can change a closed select. */}
       <div className="status-control">
-        <select
+        <NativeSelect
           ref={select}
           aria-label="Status"
           value={status}
@@ -67,7 +68,7 @@ export default function StatusControl({ projectKey, number, issue }: { projectKe
               {STATUS_LABELS[value]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         {choice && status !== issue.status && (
           <SaveButton ref={update} type="button" pending={save.isPending} onClick={() => !save.isPending && save.mutate(choice)}>
             Update

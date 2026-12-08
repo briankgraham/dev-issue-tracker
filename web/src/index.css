@@ -113,9 +113,9 @@ a:hover {
 }
 
 .viewer label {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* Search box and its suggestions */
@@ -280,108 +280,6 @@ th {
   text-transform: uppercase;
 }
 
-/* Forms */
-
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-form.card {
-  max-width: 640px;
-}
-
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-input,
-textarea,
-select {
-  width: 100%;
-  padding: 8px 10px;
-  background: var(--field);
-  color: var(--text);
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 400;
-}
-
-textarea {
-  resize: vertical;
-}
-
-/* The built-in arrow sits against the border and padding does not move it, so draw our own. */
-select {
-  appearance: none;
-  padding-right: 34px;
-  background: var(--field)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a2a6b2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E")
-    no-repeat right 12px center;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-
-select:disabled {
-  cursor: default;
-}
-
-/* High contrast modes drop background images, which would leave no arrow. */
-@media (forced-colors: active) {
-  select {
-    appearance: auto;
-  }
-}
-
-input:read-only,
-textarea:read-only,
-select:disabled {
-  color: var(--muted);
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-[aria-invalid='true'] {
-  border-color: #ff8f8f;
-}
-
-.field-error {
-  color: #ffc2c2;
-  font-size: 12px;
-}
-
-/* Room for an error before there is one. The longest wraps to two lines in a narrow field. */
-.field {
-  container-type: inline-size;
-}
-
-.error-slot {
-  min-height: 1lh;
-  font-size: 12px;
-}
-
-@container (max-width: 419px) {
-  .error-slot {
-    min-height: 2lh;
-  }
-}
-
-.viewer select {
-  width: auto;
-}
-
 /* Out of the layout while empty, so it adds no gap, but still there for screen readers. */
 .notice:empty {
   position: absolute;
@@ -418,10 +316,6 @@ main:focus,
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.status-control select {
-  width: auto;
 }
 
 .details dd .error,

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { api, ApiError, type User } from '../services/api'
@@ -89,7 +90,7 @@ function UserRow({ user, isSelf }: { user: User; isSelf: boolean }) {
           </>
         ) : (
           <div className="status-control">
-            <select
+            <NativeSelect
               ref={select}
               aria-label={`Role of ${user.name}`}
               value={role}
@@ -105,7 +106,7 @@ function UserRow({ user, isSelf }: { user: User; isSelf: boolean }) {
                   {label(value)}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
             {role !== user.role && (
               <SaveButton ref={update} type="button" pending={save.isPending} onClick={() => !save.isPending && save.mutate(role)}>
                 Update

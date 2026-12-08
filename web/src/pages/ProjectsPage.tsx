@@ -1,3 +1,4 @@
+import { Paper, TextInput } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
@@ -6,7 +7,9 @@ import { ProjectIcon } from '../components/Badges'
 import BlockedButton from '../components/BlockedButton'
 import { useCan } from '../context/currentUser'
 import ErrorMessage from '../components/ErrorMessage'
-import { Field, FormError, Notice, SaveButton } from '../components/forms'
+import { FormError, Notice, SaveButton } from '../components/forms'
+import { fieldError } from '../utils/fieldError'
+import classes from '../components/forms.module.css'
 import PageHeading from '../components/PageHeading'
 import { refused } from '../utils/refused'
 import { useProjects } from '../hooks/useProjects'
@@ -91,45 +94,39 @@ function NewProjectForm({ projects }: { projects: Project[] }) {
   }
 
   return (
-    <form onSubmit={submit} className="card">
+    <Paper component="form" onSubmit={submit} className={classes.form} maw={640}>
       <h2>New project</h2>
-      <Field
+      <TextInput
         label="Key"
-        reserve
-        error={refused(create.error, 'key', create.variables?.key === key) ?? (left.key ? keyProblem(key, projects) : undefined)}
-      >
-        {(described) => (
-          <input
-            {...described}
-            value={key}
-            readOnly={create.isPending}
-            onChange={(e) => {
-              setKey(e.target.value.toUpperCase())
-              setTyped((current) => ({ ...current, key: true }))
-            }}
-            onBlur={leave('key')}
-            maxLength={10}
-          />
+        wrapperProps={{ 'data-reserve': true }}
+        {...fieldError(
+          'Key',
+          refused(create.error, 'key', create.variables?.key === key) ?? (left.key ? keyProblem(key, projects) : undefined),
         )}
-      </Field>
-      <Field
+        value={key}
+        readOnly={create.isPending}
+        onChange={(e) => {
+          setKey(e.target.value.toUpperCase())
+          setTyped((current) => ({ ...current, key: true }))
+        }}
+        onBlur={leave('key')}
+        maxLength={10}
+      />
+      <TextInput
         label="Name"
-        reserve
-        error={refused(create.error, 'name', create.variables?.name === name) ?? (left.name ? nameProblem(name) : undefined)}
-      >
-        {(described) => (
-          <input
-            {...described}
-            value={name}
-            readOnly={create.isPending}
-            onChange={(e) => {
-              setName(e.target.value)
-              setTyped((current) => ({ ...current, name: true }))
-            }}
-            onBlur={leave('name')}
-          />
+        wrapperProps={{ 'data-reserve': true }}
+        {...fieldError(
+          'Name',
+          refused(create.error, 'name', create.variables?.name === name) ?? (left.name ? nameProblem(name) : undefined),
         )}
-      </Field>
+        value={name}
+        readOnly={create.isPending}
+        onChange={(e) => {
+          setName(e.target.value)
+          setTyped((current) => ({ ...current, name: true }))
+        }}
+        onBlur={leave('name')}
+      />
       <FormError error={create.error} fields={['key', 'name']} />
       <SaveButton pending={create.isPending}>Create project</SaveButton>
       <Notice>
@@ -139,6 +136,6 @@ function NewProjectForm({ projects }: { projects: Project[] }) {
           </>
         )}
       </Notice>
-    </form>
+    </Paper>
   )
 }

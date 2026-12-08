@@ -1,3 +1,4 @@
+import { Textarea } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState, type FormEvent } from 'react'
 import { api, type Comment } from '../services/api'
@@ -6,7 +7,9 @@ import BlockedButton from './BlockedButton'
 import { useCan } from '../context/currentUser'
 import DeleteComment from './DeleteComment'
 import ErrorMessage from './ErrorMessage'
-import { Field, FormError, Notice, SaveButton } from './forms'
+import { FormError, Notice, SaveButton } from './forms'
+import { fieldError } from '../utils/fieldError'
+import classes from './forms.module.css'
 import { refused } from '../utils/refused'
 import Loading from './Loading'
 import { formatTime } from '../utils/formatTime'
@@ -92,19 +95,16 @@ export default function Comments({ projectKey, number, archived }: Props) {
       </ol>
       {/* Hidden, not removed from state, so a draft is still there after unarchiving. */}
       {!archived && (
-        <form onSubmit={submit}>
-          <Field label="Add a comment" name="Comment" error={refused(post.error, 'body', post.variables === draft)}>
-            {(described) => (
-              // Read-only while posting: anything typed then would be cleared.
-              <textarea
-                {...described}
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                readOnly={post.isPending}
-                rows={4}
-              />
-            )}
-          </Field>
+        <form onSubmit={submit} className={classes.form}>
+          {/* Read-only while posting: anything typed then would be cleared. */}
+          <Textarea
+            label="Add a comment"
+            {...fieldError('Comment', refused(post.error, 'body', post.variables === draft))}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            readOnly={post.isPending}
+            rows={4}
+          />
           <FormError error={post.error} fields={['body']} />
           <div className="actions">
             <SaveButton pending={post.isPending}>Comment</SaveButton>

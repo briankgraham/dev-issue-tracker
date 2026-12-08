@@ -1,9 +1,11 @@
-import { Button } from '@mantine/core'
+import { Button, NativeSelect, Paper, TextInput, Textarea } from '@mantine/core'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { api, isConflict, PRIORITIES, PRIORITY_LABELS, STATUS_LABELS, STATUSES, type Issue, type User } from '../services/api'
 import { Assignee, Priority, StatusBadge } from './Badges'
-import { Field, FormError, SaveButton } from './forms'
+import { FormError, SaveButton } from './forms'
+import { fieldError } from '../utils/fieldError'
+import classes from './forms.module.css'
 import { refused } from '../utils/refused'
 import { useSavedIssue } from '../hooks/useSavedIssue'
 
@@ -89,82 +91,67 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
     refused(save.error, key, save.variables?.changes[field] === draft[field])
 
   return (
-    <form onSubmit={submit} className="card">
+    <Paper component="form" onSubmit={submit} className={classes.form} maw={640}>
       <h1>
         Edit {projectKey}-{base.number}
       </h1>
-      <Field label="Title" error={errorFor('title')}>
-        {(described) => (
-          <input
-            {...described}
-            autoFocus
-            value={draft.title}
-            readOnly={save.isPending}
-            onChange={(e) => set('title', e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Description" error={errorFor('description')}>
-        {(described) => (
-          <textarea
-            {...described}
-            value={draft.description}
-            readOnly={save.isPending}
-            onChange={(e) => set('description', e.target.value)}
-            rows={6}
-          />
-        )}
-      </Field>
-      <Field label="Status" error={errorFor('status')}>
-        {(described) => (
-          <select
-            {...described}
-            value={draft.status}
-            disabled={save.isPending}
-            onChange={(e) => set('status', e.target.value as Issue['status'])}
-          >
-            {STATUSES.map((value) => (
-              <option key={value} value={value}>
-                {STATUS_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      <Field label="Priority" error={errorFor('priority')}>
-        {(described) => (
-          <select
-            {...described}
-            value={draft.priority}
-            disabled={save.isPending}
-            onChange={(e) => set('priority', e.target.value as Issue['priority'])}
-          >
-            {PRIORITIES.map((value) => (
-              <option key={value} value={value}>
-                {PRIORITY_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
+      <TextInput
+        label="Title"
+        {...fieldError('Title', errorFor('title'))}
+        autoFocus
+        value={draft.title}
+        readOnly={save.isPending}
+        onChange={(e) => set('title', e.target.value)}
+      />
+      <Textarea
+        label="Description"
+        {...fieldError('Description', errorFor('description'))}
+        value={draft.description}
+        readOnly={save.isPending}
+        onChange={(e) => set('description', e.target.value)}
+        rows={6}
+      />
+      <NativeSelect
+        label="Status"
+        {...fieldError('Status', errorFor('status'))}
+        value={draft.status}
+        disabled={save.isPending}
+        onChange={(e) => set('status', e.target.value as Issue['status'])}
+      >
+        {STATUSES.map((value) => (
+          <option key={value} value={value}>
+            {STATUS_LABELS[value]}
+          </option>
+        ))}
+      </NativeSelect>
+      <NativeSelect
+        label="Priority"
+        {...fieldError('Priority', errorFor('priority'))}
+        value={draft.priority}
+        disabled={save.isPending}
+        onChange={(e) => set('priority', e.target.value as Issue['priority'])}
+      >
+        {PRIORITIES.map((value) => (
+          <option key={value} value={value}>
+            {PRIORITY_LABELS[value]}
+          </option>
+        ))}
+      </NativeSelect>
       {/* The API names the association, not the column. */}
-      <Field label="Assignee" error={errorFor('assignee_id', 'assignee')}>
-        {(described) => (
-          <select
-            {...described}
-            value={draft.assignee_id ?? ''}
-            disabled={save.isPending}
-            onChange={(e) => set('assignee_id', e.target.value ? Number(e.target.value) : null)}
-          >
-            <option value="">Unassigned</option>
-            {users.data?.users.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.name}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
+      <NativeSelect
+        label="Assignee"
+        {...fieldError('Assignee', errorFor('assignee_id', 'assignee'))}
+        value={draft.assignee_id ?? ''}
+        disabled={save.isPending}
+        onChange={(e) => set('assignee_id', e.target.value ? Number(e.target.value) : null)}
+      >
+        <option value="">Unassigned</option>
+        {users.data?.users.map((user) => (
+          <option key={user.id} value={user.id}>
+            {user.name}
+          </option>
+        ))}
+      </NativeSelect>
       <FormError error={save.error} fields={['title', 'description', 'status', 'priority', 'assignee']} />
       {conflicted ? (
         <>
@@ -216,7 +203,7 @@ export default function EditIssueForm({ projectKey, number, issue, onDone }: Pro
           </Button>
         </div>
       )}
-    </form>
+    </Paper>
   )
 }
 

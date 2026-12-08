@@ -1,9 +1,11 @@
-import { Button } from '@mantine/core'
+import { Button, NativeSelect, Paper, TextInput, Textarea } from '@mantine/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api, PRIORITIES, PRIORITY_LABELS, type Issue } from '../services/api'
-import { Field, FormError, Notice, SaveButton } from './forms'
+import { FormError, Notice, SaveButton } from './forms'
+import { fieldError } from '../utils/fieldError'
+import classes from './forms.module.css'
 import { refused } from '../utils/refused'
 import { useReturnFocus } from '../hooks/useReturnFocus'
 
@@ -80,46 +82,37 @@ function NewIssueForm({ projectKey, onCreated, onCancel }: Props) {
   const sent = create.variables
 
   return (
-    <form onSubmit={submit} className="card" aria-label="New issue">
+    <Paper component="form" onSubmit={submit} className={classes.form} maw={640} aria-label="New issue">
       <h2>New issue</h2>
-      <Field label="Title" error={refused(create.error, 'title', sent?.title === title)}>
-        {(described) => (
-          <input
-            {...described}
-            autoFocus
-            value={title}
-            readOnly={create.isPending}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        )}
-      </Field>
-      <Field label="Description" error={refused(create.error, 'description', sent?.description === description)}>
-        {(described) => (
-          <textarea
-            {...described}
-            value={description}
-            readOnly={create.isPending}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={4}
-          />
-        )}
-      </Field>
-      <Field label="Priority" error={refused(create.error, 'priority', sent?.priority === priority)}>
-        {(described) => (
-          <select
-            {...described}
-            value={priority}
-            disabled={create.isPending}
-            onChange={(e) => setPriority(e.target.value as Issue['priority'])}
-          >
-            {PRIORITIES.map((value) => (
-              <option key={value} value={value}>
-                {PRIORITY_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
+      <TextInput
+        label="Title"
+        {...fieldError('Title', refused(create.error, 'title', sent?.title === title))}
+        autoFocus
+        value={title}
+        readOnly={create.isPending}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      <Textarea
+        label="Description"
+        {...fieldError('Description', refused(create.error, 'description', sent?.description === description))}
+        value={description}
+        readOnly={create.isPending}
+        onChange={(e) => setDescription(e.target.value)}
+        rows={4}
+      />
+      <NativeSelect
+        label="Priority"
+        {...fieldError('Priority', refused(create.error, 'priority', sent?.priority === priority))}
+        value={priority}
+        disabled={create.isPending}
+        onChange={(e) => setPriority(e.target.value as Issue['priority'])}
+      >
+        {PRIORITIES.map((value) => (
+          <option key={value} value={value}>
+            {PRIORITY_LABELS[value]}
+          </option>
+        ))}
+      </NativeSelect>
       <FormError error={create.error} fields={['title', 'description', 'priority']} />
       <div className="actions">
         <SaveButton pending={create.isPending}>Create issue</SaveButton>
@@ -127,6 +120,6 @@ function NewIssueForm({ projectKey, onCreated, onCancel }: Props) {
           Cancel
         </Button>
       </div>
-    </form>
+    </Paper>
   )
 }

@@ -1,3 +1,4 @@
+import { NativeSelect } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router'
@@ -62,16 +63,14 @@ export default function App() {
         {current && <SearchBox />}
         {current && (
           <div className="viewer">
-            <label>
-              Viewing as
-              <select value={current.id} onChange={(event) => setChosenId(Number(event.target.value))}>
-                {list?.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.name} ({user.role})
-                  </option>
-                ))}
-              </select>
-            </label>
+            <label htmlFor="viewer">Viewing as</label>
+            <NativeSelect id="viewer" value={current.id} onChange={(event) => setChosenId(Number(event.target.value))}>
+              {list?.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.name} ({user.role})
+                </option>
+              ))}
+            </NativeSelect>
             <Avatar user={current} />
           </div>
         )}

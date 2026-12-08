@@ -1,0 +1,18 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  container-type: inline-size;
+}
+
+/* Room for an error before there is one: label, input and one line of error. */
+.form [data-reserve] {
+  min-height: 84px;
+}
+
+/* The longest error wraps to two lines in a narrow field. */
+@container (max-width: 419px) {
+  .form [data-reserve] {
+    min-height: 102px;
+  }
+}
