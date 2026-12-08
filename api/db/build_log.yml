@@ -1340,3 +1340,15 @@
   comments:
     - at: "2026-12-08T02:18:16Z"
       body: "I dont love the readme. lots of detail in there, and we have swagger to show you the API. Just keep high level details. Configurable vars that can be\n  adjusted, how to boot it up, what tools it involves. Mention the demo scripts briefly"
+
+- title: "Keep test coverage measurement in the project"
+  status: done
+  priority: medium
+  found: "2026-12-08T02:27:54Z"
+  description: >-
+    Requested by Brian. SimpleCov for the API and Vitest's coverage for the UI, with minimums
+    enforced in CI. One setup mistake of Claude's was caught before commit: a file named
+    coverage.rb hid Ruby's own library of that name.
+  comments:
+    - at: "2026-12-08T02:27:54Z"
+      body: "i want a coverage tool to stay with the project whats the best way"

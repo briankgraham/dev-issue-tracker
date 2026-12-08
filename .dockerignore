@@ -9,6 +9,7 @@ api/coverage
 api/vendor/bundle
 web/node_modules
 web/dist
+web/coverage
 web/test-results
 # Not needed to run: tests, measuring scripts, the API docs (development only)
 # and the tools that check the code.

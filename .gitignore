@@ -6,6 +6,7 @@ api/config/*.key
 api/vendor/bundle/
 web/node_modules/
 web/dist/
+web/coverage/
 web/test-results/
 CLAUDE.md
 WALKTHROUGH.md

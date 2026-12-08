@@ -21,5 +21,16 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['test/**/*.test.{ts,tsx}'],
     setupFiles: ['test/setup.ts'],
+    coverage: {
+      enabled: true,
+      // Every source file, so one that no test imports counts as uncovered.
+      include: ['src/**/*.{ts,tsx}'],
+      reporter: ['text-summary', 'html'],
+      // Only in CI, which runs every test. A single file run locally would always
+      // be under the minimum.
+      thresholds: process.env.CI
+        ? { lines: 90, statements: 90, branches: 85, functions: 85 }
+        : undefined,
+    },
   },
 })
