@@ -1094,3 +1094,14 @@
       body: "yes lets go through that and verify. we will review Puma next."
     - at: "2026-12-08T00:24:30Z"
       body: "sure update it"
+
+- title: "Move the styling to an existing style library"
+  status: open
+  priority: medium
+  found: "2026-12-08T00:26:00Z"
+  description: >-
+    All styling is one hand-written global stylesheet of about 1,250 lines. Compare
+    libraries and agree one before changing anything.
+  comments:
+    - at: "2026-12-08T00:26:00Z"
+      body: "i want us to move to a more maintable CSS approach. i think we should use an existing style library. give me some recommendations."
