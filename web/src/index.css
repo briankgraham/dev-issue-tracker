@@ -61,192 +61,6 @@ a:hover {
   flex-direction: column;
 }
 
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  background: var(--bar);
-  border-bottom: 1px solid var(--line);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--text);
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.brand:hover {
-  color: var(--text);
-}
-
-.brand rect {
-  fill: var(--brand);
-}
-
-.brand path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.workspace {
-  margin-left: auto;
-  padding: 2px 12px;
-  border-radius: 999px;
-  background: #1f3327;
-  color: #6fd383;
-  font-weight: 500;
-}
-
-.viewer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.viewer label {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-/* Search box and its suggestions */
-
-.search {
-  position: relative;
-  flex: 1 1 240px;
-  max-width: 440px;
-  margin-left: 12px;
-}
-
-.search-popup {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  z-index: 2;
-  max-height: 70vh;
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
-}
-
-.search-popup ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.search-popup li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  cursor: pointer;
-}
-
-/* One highlight for the mouse and the arrow keys, with a bar so colour is not the only sign. */
-.search-popup li.highlighted {
-  background: var(--raised);
-  box-shadow: inset 3px 0 var(--accent);
-}
-
-.search-popup .title {
-  flex: 1;
-  min-width: 0;
-}
-
-.search-popup .all {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.search-popup p:not(.hidden):not(:empty) {
-  padding: 8px 12px;
-}
-
-/* For screen readers only. */
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.layout {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1;
-}
-
-.sidebar {
-  flex: 1 0 220px;
-  max-width: 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 20px 12px;
-  background: var(--bar);
-  border-right: 1px solid var(--line);
-}
-
-.sidebar nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.sidebar nav + nav {
-  margin-top: 18px;
-}
-
-.sidebar h2 {
-  padding: 0 10px 8px;
-}
-
-.sidebar a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.sidebar a:hover {
-  background: var(--surface);
-  color: var(--text);
-}
-
-.sidebar a.active {
-  background: var(--active);
-  color: var(--text);
-  font-weight: 600;
-}
-
-main {
-  flex: 999 1 560px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 20px;
-  padding: 28px 32px;
-}
-
 .crumbs {
   color: var(--muted);
   font-size: 13px;
@@ -271,7 +85,6 @@ main {
   color: var(--muted);
 }
 
-.sidebar h2,
 th {
   color: var(--muted);
   font-size: 11px;
@@ -307,7 +120,6 @@ th {
 }
 
 /* Focused only by script, as a starting point; a ring round the whole page says nothing. */
-main:focus,
 .comments-section:focus {
   outline: none;
 }
@@ -931,80 +743,19 @@ dd {
 /* Narrow screens: the sidebar no longer fits beside the page, so it becomes a bar above it.
    780px is the two flex bases added together (220 + 560), where the layout wraps. */
 @media (max-width: 779px) {
-  /* A row of its own, under the name and "Viewing as". */
-  .search {
-    order: 1;
-    flex-basis: 100%;
-    max-width: none;
-    margin-left: 0;
-  }
-
-  .layout {
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
-
-  .sidebar,
-  main {
-    flex: none;
-    max-width: none;
-  }
-
-  /* One row each, scrolled sideways, however many there are. */
-  .sidebar {
-    flex-direction: row;
-    align-items: center;
-    overflow-x: auto;
-    /* Keeps the hidden headings inside the scrolling bar, or they widen the page. */
-    position: relative;
-    padding: 8px 10px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .sidebar nav {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .sidebar nav + nav {
-    margin-top: 0;
-    margin-left: 8px;
-  }
-
-  .sidebar h2 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
   .tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
   }
 
-  /* The reason on one line, so it does not make the bar tall. */
-  .sidebar .blocked {
-    flex: none;
-    white-space: nowrap;
-  }
-
-  .sidebar a,
   .tabs a {
     flex: none;
     white-space: nowrap;
   }
 
   /* A ring outside the link would be cut off by the scrolling row. */
-  .sidebar a:focus-visible,
   .tabs a:focus-visible {
     outline-offset: -2px;
-  }
-
-  main {
-    padding: 20px 16px;
   }
 
   .summary {

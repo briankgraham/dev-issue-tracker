@@ -1,0 +1,78 @@
+.search {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 440px;
+  margin-left: 12px;
+}
+
+/* A row of its own, under the name and "Viewing as". */
+@media (max-width: 779px) {
+  .search {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+}
+
+.popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.popup ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.popup li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+/* One highlight for the mouse and the arrow keys, with a bar so colour is not the only sign. */
+.popup li.highlighted {
+  background: var(--raised);
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+}
+
+.all {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.message {
+  color: var(--muted);
+}
+
+.message:not(:empty) {
+  padding: 8px 12px;
+}
+
+/* For screen readers only: the count need not be seen, the list is there. */
+.countOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

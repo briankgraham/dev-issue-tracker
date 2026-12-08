@@ -13,6 +13,7 @@ import ProjectsPage from './pages/ProjectsPage'
 import SearchBox from './components/SearchBox'
 import SearchPage from './pages/SearchPage'
 import { SeenPath } from './context/seenPath'
+import classes from './App.module.css'
 import Sidebar from './components/Sidebar'
 import UsersPage from './pages/UsersPage'
 import Loading from './components/Loading'
@@ -40,7 +41,7 @@ export default function App() {
       {/* The first stop for the Tab key. Handled here, so the URL keeps no "#main". */}
       <a
         href="#main"
-        className="skip"
+        className={classes.skip}
         onClick={(event) => {
           event.preventDefault()
           main.current?.focus()
@@ -48,21 +49,27 @@ export default function App() {
       >
         Skip to content
       </a>
-      <header className="topbar">
-        <Link to="/" className="brand">
+      <header className={classes.topbar}>
+        <Link to="/" className={classes.brand}>
           {/* A bug on a tile. */}
           <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32">
-            <rect width="32" height="32" rx="8" />
-            <path d="M12.5 12a3.5 3.5 0 0 1 7 0M11 13h10v5a5 5 0 0 1-10 0zM16 14v9M11 16H7.5M21 16h3.5M11.5 20.5L8.5 23M20.5 20.5l3 2.5M12.5 10l-2-2M19.5 10l2-2" />
+            <rect width="32" height="32" rx="8" fill="var(--brand)" />
+            <path
+              fill="none"
+              stroke="#fff"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M12.5 12a3.5 3.5 0 0 1 7 0M11 13h10v5a5 5 0 0 1-10 0zM16 14v9M11 16H7.5M21 16h3.5M11.5 20.5L8.5 23M20.5 20.5l3 2.5M12.5 10l-2-2M19.5 10l2-2" />
           </svg>
           DevTrack
         </Link>
         {/* True while identity is mocked; remove it with the "Viewing as" list. */}
-        <span className="workspace">Demo workspace</span>
+        <span className={classes.workspace}>Demo workspace</span>
         {/* Like the sidebar, only once there is a user to send. */}
         {current && <SearchBox />}
         {current && (
-          <div className="viewer">
+          <div className={classes.viewer}>
             <label htmlFor="viewer">Viewing as</label>
             <NativeSelect id="viewer" value={current.id} onChange={(event) => setChosenId(Number(event.target.value))}>
               {list?.map((user) => (
@@ -75,10 +82,10 @@ export default function App() {
           </div>
         )}
       </header>
-      <div className="layout">
+      <div className={classes.layout}>
         {/* Only once there is a user: its request needs the identity header. */}
         {current && <Sidebar canManageUsers={current.permissions.includes('manage_users')} />}
-        <main id="main" ref={main} tabIndex={-1}>
+        <main id="main" ref={main} tabIndex={-1} className={classes.main}>
         <ErrorMessage error={users.error} onRetry={() => users.refetch()} />
         {users.isPending && <Loading />}
         {list?.length === 0 && <p>No users yet. Run the database seeds.</p>}

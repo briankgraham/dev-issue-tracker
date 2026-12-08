@@ -3,12 +3,13 @@ import { ProjectIcon } from './Badges'
 import BlockedButton from './BlockedButton'
 import { useProjects } from '../hooks/useProjects'
 import Loading from './Loading'
+import classes from './Sidebar.module.css'
 
 export default function Sidebar({ canManageUsers }: { canManageUsers: boolean }) {
   const projects = useProjects()
 
   return (
-    <div className="sidebar">
+    <div className={classes.sidebar}>
       <nav aria-label="Projects">
         <h2>Projects</h2>
         {projects.isPending && <Loading label="Loading projects…" />}

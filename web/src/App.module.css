@@ -1,0 +1,93 @@
+.skip {
+  position: absolute;
+  top: -100px;
+  left: 8px;
+  z-index: 1;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.skip:focus {
+  top: 8px;
+  color: var(--on-accent);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand,
+.brand:hover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.workspace {
+  margin-left: auto;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #1f3327;
+  color: #6fd383;
+  font-weight: 500;
+}
+
+.viewer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.viewer label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.main {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 20px;
+  padding: 28px 32px;
+}
+
+/* Focused only by script, as a starting point; a ring round the whole page says nothing. */
+.main:focus {
+  outline: none;
+}
+
+/* Narrow screens: the sidebar no longer fits beside the page, so it becomes a bar above it.
+   780px is the two flex bases added together (220 + 560), where the layout wraps. */
+@media (max-width: 779px) {
+  .layout {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .main {
+    flex: none;
+    padding: 20px 16px;
+  }
+}

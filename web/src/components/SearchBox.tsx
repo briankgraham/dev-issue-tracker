@@ -1,4 +1,4 @@
-import { TextInput } from '@mantine/core'
+import { TextInput, VisuallyHidden } from '@mantine/core'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useCombobox } from 'downshift'
 import { useState } from 'react'
@@ -7,6 +7,7 @@ import { api, type SearchResult, type SearchResults } from '../services/api'
 import { useDebounced } from '../hooks/useDebounced'
 import { MAX_LENGTH, searchable, searchQuery } from '../utils/search'
 import { StatusBadge } from './Badges'
+import classes from './SearchBox.module.css'
 
 const SUGGESTIONS = 8
 // A pause in typing, so a word costs one request rather than one per letter.
@@ -90,7 +91,7 @@ export default function SearchBox() {
   return (
     <form
       role="search"
-      className="search"
+      className={classes.search}
       onSubmit={(event) => {
         event.preventDefault()
         if (!typed) return
@@ -98,9 +99,9 @@ export default function SearchBox() {
         showAll()
       }}
     >
-      <label {...getLabelProps()} className="hidden">
+      <VisuallyHidden component="label" {...getLabelProps()}>
         Search issues
-      </label>
+      </VisuallyHidden>
       <TextInput
         {...getInputProps({
           'aria-expanded': open,
@@ -118,23 +119,23 @@ export default function SearchBox() {
         placeholder="Search titles or WEB-12"
         maxLength={MAX_LENGTH}
       />
-      <div className="search-popup" hidden={!open}>
+      <div className={classes.popup} hidden={!open}>
         <ul {...getMenuProps()}>
           {open &&
             options.map((option, index) => (
               <li
                 key={option === 'all' ? 'all' : option.id}
                 {...getItemProps({ item: option, index })}
-                className={highlightedIndex === index ? 'highlighted' : undefined}
+                className={highlightedIndex === index ? classes.highlighted : undefined}
               >
                 {option === 'all' ? (
-                  <span className="all">See all results</span>
+                  <span className={classes.all}>See all results</span>
                 ) : (
                   <>
                     <span className="issue-key">
                       {option.project.key}-{option.number}
                     </span>
-                    <span className="title">{option.title}</span>
+                    <span className={classes.title}>{option.title}</span>
                     <StatusBadge status={option.status} />
                   </>
                 )}
@@ -142,7 +143,7 @@ export default function SearchBox() {
             ))}
         </ul>
         {/* Read out as it changes; the count need not be seen, the list is there. */}
-        <p role="status" className={options.length && !error ? 'hidden' : 'muted'}>
+        <p role="status" className={options.length && !error ? classes.countOnly : classes.message}>
           {status}
         </p>
       </div>

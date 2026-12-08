@@ -16,6 +16,7 @@ import '@mantine/core/styles/Button.layer.css'
 import '@mantine/core/styles/Loader.layer.css'
 import '@mantine/core/styles/Paper.layer.css'
 import '@mantine/core/styles/Input.layer.css'
+import '@mantine/core/styles/VisuallyHidden.layer.css'
 import './index.css'
 
 const queryClient = new QueryClient({
