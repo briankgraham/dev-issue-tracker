@@ -219,7 +219,7 @@ As **Ada Admin**, open **Users** and make Vic a member. Switch to Vic: the Edit 
 
 ## Load
 
-On the Docker image with 100k issues (one process, 3 threads), the issue list served 340 to 500 requests a second and 500 concurrent requests caused no errors. Compose now runs two processes, which roughly doubled list throughput in a later, smaller test. The assumed peak is 10 a second. Database statements are cancelled after 5s and lock waits after 3s (reads are retried once). Details in `WALKTHROUGH.md`.
+On the Docker image with 100k issues (one process, 3 threads), the issue list served 340 to 500 requests a second and 500 concurrent requests caused no errors. Compose now runs two processes, which roughly doubled list throughput in a later, smaller test. The assumed peak is 10 a second. Database statements are cancelled after 5s and lock waits after 3s (reads are retried once).
 
 ## Test it
 
