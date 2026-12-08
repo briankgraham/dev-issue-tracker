@@ -81,6 +81,26 @@ test('search for an issue from another page, by keyboard', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: `Search ${word}` })).toBeVisible()
 })
 
+// The dialog adds styles as it opens, which the policy could refuse.
+test('leave the new project dialog with Escape, then create a project in it', async ({ page }) => {
+  await page.goto('/')
+  // The first user is who the page starts as.
+  await page.getByRole('combobox', { name: 'Viewing as' }).selectOption({ index: 0 })
+  const open = page.getByRole('button', { name: 'New project' })
+  await open.click()
+  await expect(page.getByRole('textbox', { name: 'Key' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(open).toBeFocused()
+
+  await open.click()
+  await page.getByRole('textbox', { name: 'Key' }).fill('E2E')
+  await page.getByRole('textbox', { name: 'Name' }).fill('Browser test')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('main').getByRole('link', { name: 'E2E Browser test' }).first()).toBeVisible()
+})
+
 // Only the built image has the server that compresses.
 test('the built app gzips its script and the API', async ({ request }) => {
   const html = await (await request.get('/', { headers: { Accept: 'text/html' } })).text()

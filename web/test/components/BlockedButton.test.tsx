@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { open, switchTo } from '../support/rolesApi'
 
 test.each([
-  { page: '/', userId: 2, button: 'Create project', note: 'Only admins can create projects.' },
+  { page: '/', userId: 2, button: 'New project', note: 'Only admins can create projects.' },
   { page: '/projects/WEB', userId: 3, button: 'New issue', note: "Viewers can't create issues." },
   { page: '/projects/WEB/issues/1', userId: 3, button: 'Edit', note: "Viewers can't edit issues." },
 ])('$page blocks "$button" and says why when pressed', async ({ page, userId, button, note }) => {

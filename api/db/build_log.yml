@@ -1229,3 +1229,14 @@
   description: >-
     Claude's mistake: precompiling as root and then changing the owner copied 39 MB into a
     second layer. Fixed by precompiling as the app's user.
+
+- title: "The home page is a card grid with the new project form always open"
+  status: done
+  priority: medium
+  found: "2026-12-08T01:39:00Z"
+  description: >-
+    Requested by Brian. Show the projects as a list, which holds up better as it grows,
+    and move creating a project into a dialog behind a + button.
+  comments:
+    - at: "2026-12-08T01:39:00Z"
+      body: "Our home page is a little strange. Its a card list of projects which could become large one day, and the new project form. Lets make the home page dispaly a list of projects a user can view. Then add a + button to create a new project. That can be a modal the user can use."

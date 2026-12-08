@@ -1,22 +1,46 @@
-.projects {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+/* The button stays at the top right; its message hangs below without moving the title. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
+}
+
+.header > div {
+  margin-left: auto;
+  text-align: right;
+}
+
+.projects {
   margin: 0;
-  padding: 0;
   list-style: none;
+}
+
+.projects li + li {
+  border-top: 1px solid var(--line);
 }
 
 .projects a {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 100%;
+  padding: 12px 16px;
   color: var(--text);
   font-size: 15px;
   font-weight: 600;
 }
 
+/* Keys differ in length; a fixed column lines the names up. */
+.projects a > :nth-child(2) {
+  flex: none;
+  min-width: 11ch;
+}
+
+.projects a > :last-child {
+  min-width: 0;
+}
+
 .projects a:hover {
-  border-color: var(--accent);
+  background: var(--raised);
 }

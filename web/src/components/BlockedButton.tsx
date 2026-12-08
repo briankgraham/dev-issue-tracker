@@ -1,9 +1,9 @@
 import { Button, Text } from '@mantine/core'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 // Stands where a button the user may not use would be, and says why when pressed.
 // aria-disabled, not disabled: a disabled button ignores clicks and cannot be focused.
-type Props = { label: string; reason: string; name?: string; size?: string }
+type Props = { label: ReactNode; reason: string; name?: string; size?: string }
 
 // name: for telling apart several buttons with the same label.
 export default function BlockedButton({ label, reason, name, size }: Props) {

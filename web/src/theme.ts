@@ -3,6 +3,7 @@ import {
   createTheme,
   Group,
   Input,
+  Modal,
   NativeSelect,
   Paper,
   Textarea,
@@ -73,6 +74,9 @@ export const theme = createTheme({
     Group: Group.extend({ defaultProps: { gap: 8 } }),
     Input: Input.extend({ classNames: { wrapper: inputClasses.wrapper, input: inputClasses.input } }),
     InputWrapper: Input.Wrapper.extend({ classNames: { label: inputClasses.label, error: inputClasses.error } }),
+    // A dialog is built on Paper, so it picks up the card's padding and colour below. Its
+    // header and body have padding of their own, and the header must match.
+    Modal: Modal.extend({ styles: { content: { padding: 0 }, header: { background: 'var(--surface)' } } }),
     NativeSelect: NativeSelect.extend({ defaultProps: { rightSection: chevron } }),
     // A card: the raised surface that forms and lists sit on.
     Paper: Paper.extend({ defaultProps: { withBorder: true, radius: 10, p: 20, bg: 'var(--surface)' } }),
