@@ -1118,3 +1118,15 @@
   comments:
     - at: "2026-12-08T00:29:00Z"
       body: "lets go with mantine. also add a step to look into server side rendering or hybrid approaches."
+
+- title: "The whole app is downloaded as one script and one stylesheet"
+  status: open
+  priority: low
+  found: "2026-12-08T00:40:00Z"
+  description: >-
+    No code splitting. Measured: loading pages separately saves 3 to 6 kB of about 122
+    gzipped; importing only the Mantine styles in use would take CSS from 43 kB to about 9.
+    Not decided.
+  comments:
+    - at: "2026-12-08T00:40:00Z"
+      body: "code splitting?"
