@@ -2,8 +2,8 @@ import { MantineProvider } from '@mantine/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import App from '../../src/App'
-import { theme } from '../../src/theme'
+import App from '@/App/App'
+import { theme } from '@/theme/theme'
 
 export const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status })
 

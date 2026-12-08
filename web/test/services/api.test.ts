@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest'
-import { api, TimeoutError } from '../../src/services/api'
-import { retry } from '../../src/services/retry'
+import { api, TimeoutError } from '@/services/api'
+import { retry } from '@/services/retry'
 
 afterEach(() => vi.restoreAllMocks())
 

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Permission, User } from '../services/api'
+import type { Permission, User } from '@/services/api'
 
 export const CurrentUser = createContext<User | null>(null)
 

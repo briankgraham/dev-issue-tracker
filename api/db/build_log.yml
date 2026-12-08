@@ -1240,3 +1240,14 @@
   comments:
     - at: "2026-12-08T01:39:00Z"
       body: "Our home page is a little strange. Its a card list of projects which could become large one day, and the new project form. Lets make the home page dispaly a list of projects a user can view. Then add a + button to create a new project. That can be a modal the user can use."
+
+- title: "Files are grouped by kind, so a component's own code is spread across folders"
+  status: done
+  priority: medium
+  found: "2026-12-08T01:46:00Z"
+  description: >-
+    Requested by Brian. Give each component its own folder, and keep styles, hooks and
+    child components that nothing else uses beside the code that uses them.
+  comments:
+    - at: "2026-12-08T01:46:00Z"
+      body: "next - we need to organize the css module files. they need to be purposefully added into directories that make sense. For example, any component that has specific styles, should always be in a components directory like /src/components/button/cssfile. Actually, all code should follow this. for example what if they have unshared hooks, maybe colocating is better"

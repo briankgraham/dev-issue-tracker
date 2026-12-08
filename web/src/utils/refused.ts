@@ -1,4 +1,4 @@
-import { ApiError } from '../services/api'
+import { ApiError } from '@/services/api'
 
 // What the server said about one field, shown only while the field still holds what was refused.
 export function refused(error: Error | null, field: string, unchanged: boolean) {

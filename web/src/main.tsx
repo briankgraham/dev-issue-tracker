@@ -4,8 +4,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { retry } from './services/retry'
-import App from './App.tsx'
-import { cssVariables, theme } from './theme'
+import App from './App/App.tsx'
+import { cssVariables, theme } from './theme/theme'
 // Mantine's CSS, one file per component in use: add its file here with a new component, or it
 // shows unstyled. The layered builds, so our CSS overrides them.
 import '@mantine/core/styles/baseline.layer.css'

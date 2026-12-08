@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { api, type Project } from '../services/api'
+import { api, type Project } from '@/services/api'
 
 // One query for the sidebar and the projects page, so they make one request.
 export function useProjects() {

@@ -1,6 +1,6 @@
 import { MantineProvider } from '@mantine/core'
 import type { ReactNode } from 'react'
-import { theme } from '../../src/theme'
+import { theme } from '@/theme/theme'
 
 // For tests that render one component rather than the app.
 export const Mantine = ({ children }: { children: ReactNode }) => (
