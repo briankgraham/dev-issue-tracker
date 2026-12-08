@@ -65,6 +65,8 @@ Everything except reading users needs `X-User-Id`.
 
 Health checks sit outside the API and need no user: `GET /up` (Rails' built-in) says the process is alive and touches nothing else; `GET /ready` runs `SELECT 1` and answers 503 if the database cannot be reached. Point restarts at `/up` and traffic routing at `/ready`.
 
+Full reference with request and response shapes: `http://localhost:3000/api-docs` while the development API is running (not in production). Press **Authorize** and enter a user id; "Try it out" changes your development database. The source is `api/openapi/openapi.yaml`, written by hand; tests fail if a route is missing from it or a response does not match.
+
 ## Roles and permissions
 
 | May | viewer | member | admin |

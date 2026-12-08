@@ -5,6 +5,12 @@ Rails.application.routes.draw do
   get "up", to: "rails/health#show", as: :rails_health_check
   get "ready", to: "readiness#show"
 
+  # API docs, not in production. The spec first: it sits under the page's path.
+  if Rails.env.local?
+    mount Rswag::Api::Engine => "/api-docs/spec"
+    mount Rswag::Ui::Engine => "/api-docs"
+  end
+
   namespace :api do
     resources :users, only: %i[index update], constraints: { id: /\d+/ }
     # Search across projects. One issue is still addressed under its project.

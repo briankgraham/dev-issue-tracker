@@ -37,4 +37,15 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
+
+  # Serve openapi.yaml and Swagger UI at /api-docs. Not installed in production.
+  gem "rswag-api"
+  gem "rswag-ui"
+  # rswag-ui needs it without saying so, and Ruby 4.0 no longer includes it.
+  gem "ostruct"
+end
+
+group :test do
+  # Checks the tests' requests and responses against openapi.yaml.
+  gem "openapi_first", "~> 3.2"
 end

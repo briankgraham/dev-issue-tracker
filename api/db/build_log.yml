@@ -1005,3 +1005,33 @@
   found: "2026-12-07T23:36:06Z"
   description: >-
     Opening /search sent a second request for a list nobody had opened. Found by a component test while building step 12. Fixed.
+
+- title: "API docs for developers (Swagger)"
+  status: done
+  priority: medium
+  found: "2026-12-07T23:59:19Z"
+  description: >-
+    A hand-written OpenAPI file shown by Swagger UI at /api-docs, in development only.
+    Tests fail if a route is missing from it or a response does not match.
+  comments:
+    - at: "2026-12-07T23:57:52Z"
+      body: "oh so use rswag instead?"
+    - at: "2026-12-07T23:59:19Z"
+      body: "yes bvuild ur recommendation swagger"
+
+- title: "The app would not start with the docs gem added"
+  status: done
+  priority: low
+  found: "2026-12-08T00:00:49Z"
+  description: >-
+    rswag-ui needs the ostruct library without declaring it, and Ruby 4.0 no longer includes
+    it. Found on the first test run. Added to the Gemfile.
+
+- title: "The docs page showed no field for the project key"
+  status: done
+  priority: medium
+  found: "2026-12-08T00:02:22Z"
+  description: >-
+    Claude declared path parameters once per path, which the bundled Swagger UI does not show,
+    so most requests could not be tried. The tests passed. Found in Chrome, then fixed and
+    checked by sending a request.

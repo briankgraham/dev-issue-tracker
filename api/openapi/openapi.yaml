@@ -1,0 +1,627 @@
+# The API contract, written by hand. Served at /api-docs in development.
+# test/openapi_test.rb fails if a route is missing here, and every integration
+# test checks its responses against it. Change it in the same commit as the API.
+openapi: 3.1.0
+info:
+  title: DevTrack API
+  version: "1"
+  description: |
+    JSON in and out. To try a request, press **Authorize** and enter a user id
+    from `GET /api/users` (the app must be running with `MOCK_AUTH=true`).
+    "Try it out" changes your development database.
+
+    Every error has one shape, with a `request_id` that finds its log lines.
+    Besides what each operation lists, any of them can answer 500 (`internal_error`).
+
+    Checks happen in this order: 401, 403, 404, then 409 or 422.
+servers:
+  - url: /
+security:
+  - mockUser: []
+tags:
+  - name: Users
+  - name: Projects
+  - name: Issues
+  - name: Comments
+  - name: Health
+
+paths:
+  /api/users:
+    get:
+      tags: [Users]
+      summary: List users
+      description: Needs no user, because it is how you choose one. 401 unless `MOCK_AUTH=true`.
+      security: []
+      responses:
+        "200":
+          description: All users, with what each may do
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [users]
+                properties:
+                  users:
+                    type: array
+                    items: { $ref: "#/components/schemas/ListedUser" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /api/users/{id}:
+    patch:
+      tags: [Users]
+      summary: Change a user's role
+      description: Admins only. The last admin cannot be demoted.
+      parameters:
+        - { $ref: "#/components/parameters/UserId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { $ref: "#/components/schemas/Role" }
+      responses:
+        "200":
+          description: The user
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [user]
+                properties:
+                  user: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+
+  /api/issues:
+    get:
+      tags: [Issues]
+      summary: Search issues in every project
+      description: >-
+        Every word must be in the title, in any order and case. A name such as
+        `WEB-12` also finds that issue. Archived issues are never returned.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: At least one word of 3 characters, 100 characters at most
+          schema: { type: string }
+        - { $ref: "#/components/parameters/Page" }
+      responses:
+        "200":
+          description: The named issue first, then the most recently updated
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [issues, page, per_page, total]
+                properties:
+                  issues:
+                    type: array
+                    items: { $ref: "#/components/schemas/SearchResult" }
+                  page: { type: integer }
+                  per_page: { type: integer }
+                  total: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/Invalid" }
+
+  /api/projects:
+    get:
+      tags: [Projects]
+      summary: List projects
+      responses:
+        "200":
+          description: All projects, by key
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [projects]
+                properties:
+                  projects:
+                    type: array
+                    items: { $ref: "#/components/schemas/Project" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [Projects]
+      summary: Create a project
+      description: Admins only. The key never changes afterwards.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, name]
+              properties:
+                key: { type: string, pattern: "^[A-Z][A-Z0-9]{1,9}$", examples: [OPS] }
+                name: { type: string, maxLength: 100, examples: [Operations] }
+      responses:
+        "201": { $ref: "#/components/responses/OneProject" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /api/projects/{key}:
+    get:
+      tags: [Projects]
+      summary: Show a project
+      parameters:
+        - { $ref: "#/components/parameters/Key" }
+      responses:
+        "200": { $ref: "#/components/responses/OneProject" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/projects/{project_key}/issues:
+    get:
+      tags: [Issues]
+      summary: List a project's issues
+      description: Newest number first, 25 to a page.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - name: status
+          in: query
+          description: Leave out for all. `archived` lists deleted issues and is for admins only.
+          schema: { type: string, enum: [open, in_progress, done, canceled, archived] }
+        - { $ref: "#/components/parameters/Page" }
+      responses:
+        "200":
+          description: One page, with counts per status for the whole project
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [issues, page, per_page, total, counts]
+                properties:
+                  issues:
+                    type: array
+                    items: { $ref: "#/components/schemas/Issue" }
+                  page: { type: integer }
+                  per_page: { type: integer }
+                  total: { type: integer }
+                  counts:
+                    type: object
+                    description: Archived issues are not counted
+                    additionalProperties: false
+                    required: [open, in_progress, done, canceled]
+                    properties:
+                      open: { type: integer }
+                      in_progress: { type: integer }
+                      done: { type: integer }
+                      canceled: { type: integer }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    post:
+      tags: [Issues]
+      summary: Create an issue
+      description: Members and admins. The number is assigned by the server.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title: { type: string, maxLength: 200, examples: [Login button does nothing] }
+                description: { type: [string, "null"], maxLength: 20000 }
+                priority: { $ref: "#/components/schemas/Priority" }
+      responses:
+        "201": { $ref: "#/components/responses/OneIssue" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /api/projects/{project_key}/issues/{number}:
+    get:
+      tags: [Issues]
+      summary: Show an issue
+      description: An archived issue is a 404 for anyone but an admin.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - { $ref: "#/components/parameters/IssueNumber" }
+      responses:
+        "200": { $ref: "#/components/responses/OneIssue" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [Issues]
+      summary: Edit an issue
+      description: >-
+        Members and admins. Send only what changes, plus the `lock_version` you
+        read. If the issue has changed since, the answer is 409 `conflict`; an
+        archived issue is 409 `archived`.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - { $ref: "#/components/parameters/IssueNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lock_version]
+              properties:
+                lock_version: { type: integer, minimum: 0 }
+                title: { type: string, maxLength: 200 }
+                description: { type: [string, "null"], maxLength: 20000 }
+                priority: { $ref: "#/components/schemas/Priority" }
+                status: { $ref: "#/components/schemas/Status" }
+                assignee_id: { type: [integer, "null"], description: "`null` unassigns" }
+      responses:
+        "200": { $ref: "#/components/responses/OneIssue" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      tags: [Issues]
+      summary: Archive an issue
+      description: Admins only. A soft delete; repeating it changes nothing.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - { $ref: "#/components/parameters/IssueNumber" }
+      responses:
+        "204": { description: Archived }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/projects/{project_key}/issues/{number}/unarchive:
+    post:
+      tags: [Issues]
+      summary: Unarchive an issue
+      description: Admins only.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - { $ref: "#/components/parameters/IssueNumber" }
+      responses:
+        "200": { $ref: "#/components/responses/OneIssue" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/projects/{project_key}/issues/{issue_number}/history:
+    get:
+      tags: [Issues]
+      summary: Show an issue's history
+      description: Admins only. Oldest first.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - { $ref: "#/components/parameters/NestedIssueNumber" }
+      responses:
+        "200":
+          description: What happened to the issue
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [events]
+                properties:
+                  events:
+                    type: array
+                    items: { $ref: "#/components/schemas/Event" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/projects/{project_key}/issues/{issue_number}/comments:
+    get:
+      tags: [Comments]
+      summary: List an issue's comments
+      description: Oldest first, not paginated.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - { $ref: "#/components/parameters/NestedIssueNumber" }
+      responses:
+        "200":
+          description: The comments
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [comments]
+                properties:
+                  comments:
+                    type: array
+                    items: { $ref: "#/components/schemas/Comment" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [Comments]
+      summary: Add a comment
+      description: Any signed-in user. The author is the signed-in user.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - { $ref: "#/components/parameters/NestedIssueNumber" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, maxLength: 10000, examples: [I can reproduce this.] }
+      responses:
+        "201":
+          description: The new comment
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [comment]
+                properties:
+                  comment: { $ref: "#/components/schemas/Comment" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /api/projects/{project_key}/issues/{issue_number}/comments/{id}:
+    delete:
+      tags: [Comments]
+      summary: Delete a comment
+      description: Admins only. Permanent.
+      parameters:
+        - { $ref: "#/components/parameters/ProjectKey" }
+        - { $ref: "#/components/parameters/NestedIssueNumber" }
+        - { $ref: "#/components/parameters/CommentId" }
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /up:
+    get:
+      tags: [Health]
+      summary: Is the process alive?
+      description: Does not touch the database. HTML unless JSON is asked for.
+      security: []
+      responses:
+        "200":
+          description: Alive
+          content:
+            text/html:
+              schema: { type: string }
+            application/json:
+              schema:
+                type: object
+                required: [status, timestamp]
+                properties:
+                  status: { type: string }
+                  timestamp: { type: string, format: date-time }
+  /ready:
+    get:
+      tags: [Health]
+      summary: Can it serve requests?
+      description: Runs a query, so it fails when the database is down.
+      security: []
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [status]
+                properties:
+                  status: { const: ready }
+        "503":
+          description: "`database_unavailable`"
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+components:
+  securitySchemes:
+    mockUser:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: Mock identity, for local use. A user id from GET /api/users.
+
+  # Listed on each operation, not once per path: the bundled Swagger UI does not
+  # show path-level parameters.
+  parameters:
+    UserId:
+      { name: id, in: path, required: true, schema: { type: integer }, example: 1 }
+    Key:
+      { name: key, in: path, required: true, schema: { type: string }, example: WEB }
+    CommentId:
+      { name: id, in: path, required: true, schema: { type: integer }, example: 1 }
+    ProjectKey:
+      { name: project_key, in: path, required: true, schema: { type: string }, example: WEB }
+    IssueNumber:
+      { name: number, in: path, required: true, schema: { type: integer }, example: 1 }
+    NestedIssueNumber:
+      { name: issue_number, in: path, required: true, schema: { type: integer }, example: 1 }
+    Page:
+      { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 999999, default: 1 } }
+
+  responses:
+    OneProject:
+      description: The project
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [project]
+            properties:
+              project: { $ref: "#/components/schemas/Project" }
+    OneIssue:
+      description: The issue
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [issue]
+            properties:
+              issue: { $ref: "#/components/schemas/Issue" }
+    BadRequest:
+      description: "`bad_request`: the body is not valid JSON"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: "`unauthorized`: no known user"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Forbidden:
+      description: "`forbidden`: the user's role does not allow this"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: "`not_found`"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: "`conflict` (changed since you read it) or `archived`"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Invalid:
+      description: "`validation_failed`, with messages per field in `details`"
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    # additionalProperties: false, so a field added to the API without being
+    # added here fails the tests.
+    Error:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, details, request_id]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details:
+              type: object
+              additionalProperties: { type: array, items: { type: string } }
+            request_id: { type: string }
+    Role: { type: string, enum: [viewer, member, admin] }
+    Status: { type: string, enum: [open, in_progress, done, canceled] }
+    Priority: { type: string, enum: [low, medium, high] }
+    Permission:
+      type: string
+      enum: [comment, delete_comments, write_issues, manage_projects, manage_users, view_history, delete_issues]
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, role, permissions]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        permissions: { type: array, items: { $ref: "#/components/schemas/Permission" } }
+    ListedUser:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, role, permissions, assignable_roles]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/Role" }
+        permissions: { type: array, items: { $ref: "#/components/schemas/Permission" } }
+        assignable_roles: { type: array, items: { $ref: "#/components/schemas/Role" } }
+    Person:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    Project:
+      type: object
+      additionalProperties: false
+      required: [id, key, name]
+      properties:
+        id: { type: integer }
+        key: { type: string }
+        name: { type: string }
+    Issue:
+      type: object
+      additionalProperties: false
+      required: [id, number, title, description, status, priority, assignee, lock_version, created_at, updated_at, deleted_at]
+      properties:
+        id: { type: integer }
+        number: { type: integer, description: Unique within its project }
+        title: { type: string }
+        description: { type: string }
+        status: { $ref: "#/components/schemas/Status" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        assignee:
+          oneOf:
+            - { $ref: "#/components/schemas/Person" }
+            - { type: "null" }
+        lock_version: { type: integer }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        deleted_at: { type: [string, "null"], format: date-time, description: Set while archived }
+    SearchResult:
+      type: object
+      additionalProperties: false
+      required: [id, number, title, status, priority, project]
+      properties:
+        id: { type: integer }
+        number: { type: integer }
+        title: { type: string }
+        status: { $ref: "#/components/schemas/Status" }
+        priority: { $ref: "#/components/schemas/Priority" }
+        project: { $ref: "#/components/schemas/Project" }
+    Comment:
+      type: object
+      additionalProperties: false
+      required: [id, body, user, created_at]
+      properties:
+        id: { type: integer }
+        body: { type: string }
+        user: { $ref: "#/components/schemas/Person" }
+        created_at: { type: string, format: date-time }
+    Event:
+      type: object
+      additionalProperties: false
+      required: [id, action, details, user, created_at]
+      properties:
+        id: { type: integer }
+        action: { type: string, enum: [created, updated, deleted, unarchived, comment_deleted] }
+        details: { type: object, description: "What changed, such as `{ \"status\": { \"from\": \"open\", \"to\": \"done\" } }`" }
+        user:
+          oneOf:
+            - { $ref: "#/components/schemas/Person" }
+            - { type: "null" }
+        created_at: { type: string, format: date-time }
