@@ -109,7 +109,7 @@ Offset pagination keeps page numbers, but page 800 takes about 24 ms against 0.0
 
 ## Search
 
-Titles are searched with a Postgres trigram index (`pg_trgm`), so part of a word is enough: every word typed must appear, in any order, and `WEB-12` goes straight to that issue. Deleted issues are left out. Suggestions wait for a 200 ms pause and cancel overtaken requests. On 100,000 issues a rare word takes under 1 ms and a word matching 20,000 about 28 ms. There is no relevance ranking or typo tolerance; Elasticsearch would add both, and a second copy of the data to keep in step.
+Titles are searched with a Postgres trigram index (`pg_trgm`), so part of a word is enough: every word typed must appear, in any order, `WEB-12` finds that issue, and `WEB-` lists everything in that project. Deleted issues are left out. Suggestions wait for a 200 ms pause and cancel overtaken requests. On 100,000 issues a rare word takes under 1 ms and a word matching 20,000 about 28 ms. There is no relevance ranking or typo tolerance; Elasticsearch would add both, and a second copy of the data to keep in step.
 
 ## Run it
 

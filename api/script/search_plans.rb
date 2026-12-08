@@ -35,7 +35,9 @@ begin
   db.add_index(:issues, :id, unique: true)
   db.add_index(:issues, %i[project_id number], unique: true)
 
-  queries = { "common word" => "login", "rare word" => "zebrafish", "no match" => "qqqzzz" }.flat_map do |name, text|
+  # "WEB-" matches a fifth of the rows by project, not by title.
+  key = Project.order(:id).pick(:key)
+  queries = { "common word" => "login", "rare word" => "zebrafish", "no match" => "qqqzzz", "project key" => "#{key}-" }.flat_map do |name, text|
     matches = Issue.kept.matching(text)
     [
       [ "#{name}, page 1", matches.best_first(text).select(:id, :project_id, :number, :title, :status, :priority).limit(25).to_sql ],

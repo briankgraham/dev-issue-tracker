@@ -1035,3 +1035,14 @@
     Claude declared path parameters once per path, which the bundled Swagger UI does not show,
     so most requests could not be tried. The tests passed. Found in Chrome, then fixed and
     checked by sending a request.
+
+- title: "Searching a project key and a dash finds nothing"
+  status: done
+  priority: medium
+  found: "2026-12-08T00:06:27Z"
+  description: >-
+    "BUILD-" returned no issues: search looked only at titles and a full name such as BUILD-12.
+    A key and a dash now lists that project's issues.
+  comments:
+    - at: "2026-12-08T00:06:27Z"
+      body: "issue with search - if i type \"buil\" i get a list of \"build-1, build-2\" etc. - but if i do \"build-\" i essentially get one result but i should get back many"

@@ -37,6 +37,15 @@ class SearchTest < ActionDispatch::IntegrationTest
     assert_equal [], names("NOPE-1")
   end
 
+  test "a key and a dash lists that project's issues, before titles that mention it" do
+    @web.issues.create!(title: "Crash", updated_at: 2.days.ago)
+    @web.issues.create!(title: "Slow page", updated_at: 1.day.ago)
+    @api.issues.create!(title: "Move the web- prefix")
+
+    assert_equal %w[WEB-2 WEB-1 API-1], names("web-")
+    assert_equal [], names("NOPE-")
+  end
+
   test "treats LIKE wildcards as ordinary characters" do
     @web.issues.create!(title: "100% CPU")
     @web.issues.create!(title: "1000 CPUs")

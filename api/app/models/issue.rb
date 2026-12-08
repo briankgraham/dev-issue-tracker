@@ -29,7 +29,7 @@ class Issue < ApplicationRecord
   scope :visible_to, ->(user) { user.can?(:delete_issues) ? all : kept }
 
   # Search: every word somewhere in the title, in any order and any case; or the
-  # issue the text names.
+  # issue the text names ("WEB-12"), or the project's issues ("WEB-").
   def self.matching(text)
     in_title = text.split.reduce(all) do |scope, word|
       # "%" and "_" typed by a person mean themselves.
@@ -39,19 +39,22 @@ class Issue < ApplicationRecord
     named ? in_title.or(all.where(named)) : in_title
   end
 
-  # The named issue first, then the most recently updated.
+  # What the text names first, then the most recently updated.
   def self.best_first(text)
     named = named_by(text)
     scope = named ? order(Arel::Nodes::Grouping.new(named).desc) : all
     scope.order(updated_at: :desc, id: :desc)
   end
 
-  # The condition for "WEB-12", or nil. The project is looked up first so that both
+  # The condition for "WEB-12" or "WEB-", or nil. The project is looked up first so that both
   # halves of the OR are on issues, where each can use an index.
   def self.named_by(text)
     key, number = text.match(Project::ISSUE_NAME_FORMAT)&.captures
     project_id = key && Project.where(key: key.upcase).pick(:id)
-    arel_table[:project_id].eq(project_id).and(arel_table[:number].eq(number.to_i)) if project_id
+    return unless project_id
+
+    in_project = arel_table[:project_id].eq(project_id)
+    number ? in_project.and(arel_table[:number].eq(number.to_i)) : in_project
   end
   private_class_method :named_by
 
