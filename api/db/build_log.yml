@@ -1165,3 +1165,12 @@
   description: >-
     Mantine's defaults, noticed in screenshots while moving the forms. Both put back as
     they were.
+
+- title: "A browser test failed once and has not failed again"
+  status: open
+  priority: medium
+  found: "2026-12-08T01:17:15Z"
+  description: >-
+    After the last Mantine change, one of three browser tests failed waiting for something
+    to be visible, then passed seven runs in a row. Claude filtered the output, so which
+    test and why are unknown, and Claude committed despite the failure.
