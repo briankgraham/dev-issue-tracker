@@ -1192,12 +1192,16 @@
       body: "also, ensure we have a prod build that minifies and has a solid build if you get my drift. add to list if that isnt happening"
 
 - title: "The production image is missing usual hardening"
-  status: open
+  status: done
   priority: medium
   found: "2026-12-08T01:23:00Z"
   description: >-
-    Step 17. No bootsnap precompile, jemalloc or Content-Security-Policy; tests and
-    scripts are copied into the image; and no test, lint or scan has to pass to build it.
+    Step 17. No bootsnap precompile, jemalloc or Content-Security-Policy, and tests and
+    scripts were copied into the image. All added. Loading Rails went from 1.07s to 0.54s;
+    memory fell only about 6%.
+  comments:
+    - at: "2026-12-08T01:31:00Z"
+      body: "lets do that except for the bad build until i setup github remote"
 
 - title: "The issue list waits for the project before loading"
   status: done
@@ -1206,3 +1210,22 @@
   description: >-
     The project page asks for the project, then for its issues. Asking for both at once
     would save one round trip.
+
+- title: "Nothing stops a build when tests fail"
+  status: open
+  priority: medium
+  found: "2026-12-08T01:23:00Z"
+  description: >-
+    No test, lint or scan has to pass to build the image, and CI has never run. Waiting
+    for a GitHub remote.
+  comments:
+    - at: "2026-12-08T01:31:00Z"
+      body: "lets do that except for the bad build until i setup github remote"
+
+- title: "The boot cache was stored twice in the image"
+  status: done
+  priority: low
+  found: "2026-12-08T01:33:00Z"
+  description: >-
+    Claude's mistake: precompiling as root and then changing the owner copied 39 MB into a
+    second layer. Fixed by precompiling as the app's user.

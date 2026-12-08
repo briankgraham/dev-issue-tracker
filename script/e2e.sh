@@ -12,6 +12,14 @@ $compose up --build --detach --wait || {
   $compose logs
   exit 1
 }
+# What the browser cannot see: nothing for development is in the image, and
+# jemalloc is in use (a wrong path only prints a warning).
+$compose exec -T app sh -c '
+  for path in test script openapi; do
+    [ ! -e "$path" ] || { echo "$path is in the image"; exit 1; }
+  done
+  grep -q jemalloc /proc/self/maps || { echo "jemalloc is not loaded"; exit 1; }'
+
 cd web && npx playwright test || {
   $compose logs app
   exit 1

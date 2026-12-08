@@ -27,6 +27,15 @@ class SpaTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the page allows only the app's own scripts" do
+    get "/", headers: BROWSER
+
+    policy = response.headers["Content-Security-Policy"]
+    assert_includes policy, "default-src 'self'"
+    assert_includes policy, "script-src 'self';"
+    assert_includes policy, "object-src 'none'"
+  end
+
   test "unknown API routes, missing files and non-browsers still get a 404" do
     [ [ "/api", BROWSER ], [ "/api/nope", BROWSER ], [ "/assets/old-abc123.js", BROWSER ],
       [ "/projects/WEB", { "Accept" => "application/json" } ] ].each do |path, headers|

@@ -1,5 +1,30 @@
 import { expect, test } from '@playwright/test'
 
+// The Content-Security-Policy exists only in the built app, so a library or change that
+// breaks it shows up nowhere else. The browser reports each refusal on the console.
+let refused: string[] = []
+test.beforeEach(({ page }) => {
+  refused = []
+  page.on('console', (message) => {
+    if (message.text().includes('Content Security Policy')) refused.push(message.text())
+  })
+})
+test.afterEach(() => expect(refused).toEqual([]))
+
+test('the page refuses a script that is not the app\'s own', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    const script = document.createElement('script')
+    script.textContent = 'window.injected = true'
+    document.body.append(script)
+  })
+
+  expect(await page.evaluate(() => 'injected' in window)).toBe(false)
+  // This refusal was the point.
+  await expect.poll(() => refused.length).toBeGreaterThan(0)
+  refused = []
+})
+
 // One path through every layer: the built app, the API and Postgres. It catches
 // what the component tests cannot, such as the two sides disagreeing about a field.
 test('create an issue, comment on it, change its status, and reload', async ({ page }) => {

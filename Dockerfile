@@ -30,15 +30,23 @@ COPY api/Gemfile api/Gemfile.lock api/.ruby-version ./
 RUN bundle install && rm -rf "$BUNDLE_PATH"/cache
 
 FROM base
-RUN apt-get update -qq && apt-get install --no-install-recommends -y libpq5 && rm -rf /var/lib/apt/lists/*
+# jemalloc: a memory allocator that keeps a threaded Ruby process smaller. The link
+# gives it one path on both Intel and ARM, for LD_PRELOAD.
+RUN apt-get update -qq && apt-get install --no-install-recommends -y libpq5 libjemalloc2 && rm -rf /var/lib/apt/lists/* \
+  && ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so
+ENV LD_PRELOAD=/usr/local/lib/libjemalloc.so
 COPY --from=gems /usr/local/bundle /usr/local/bundle
 COPY api/ ./
 COPY --from=web /web/dist/ public/
 # index.html is served by SpaController, which stops browsers caching it.
 RUN mkdir spa && mv public/index.html spa/
 # Not root, and able to write only where Rails needs to.
-RUN useradd --system --uid 1000 --create-home rails && mkdir -p tmp log && chown -R rails tmp log
+RUN useradd --system --uid 1000 --create-home rails && mkdir -p tmp log && chown rails tmp log
 USER rails
+# Compile the Ruby of the gems and the app now, not at each container's start. As
+# rails, so the cache is its own: a chown afterwards would store it a second time.
+# -j 1: parallel compiling can hang when building for another processor type.
+RUN bundle exec bootsnap precompile -j 1 --gemfile app/ lib/
 EXPOSE 3000
 ENTRYPOINT ["bin/docker-entrypoint"]
 # Thruster listens on HTTP_PORT, gzips what it sends, and passes requests to Puma

@@ -42,6 +42,9 @@ module IssueTracker
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # Left out by api_only. Sends the policy that SpaController declares for the page.
+    config.middleware.use ActionDispatch::ContentSecurityPolicy::Middleware
+
     # Every error response is JSON with one shape. Rails routes unhandled
     # exceptions (unknown route, bad request body, crash) through exceptions_app.
     config.exceptions_app = ->(env) { JsonErrors.call(env) }

@@ -26,7 +26,7 @@ services:
       watch:
         - { action: rebuild, path: ./web, ignore: [test/, e2e/] }
         # Not migrations: a restart runs them, and a half-written one must not run on save.
-        - { action: rebuild, path: ./api, ignore: [test/, script/, db/migrate/] }
+        - { action: rebuild, path: ./api, ignore: [test/, script/, openapi/, db/migrate/] }
         - { action: rebuild, path: ./Dockerfile }
         - { action: rebuild, path: ./.nvmrc }
     depends_on:

@@ -9,3 +9,15 @@ api/vendor/bundle
 web/node_modules
 web/dist
 web/test-results
+# Not needed to run: tests, measuring scripts, the API docs (development only)
+# and the tools that check the code.
+api/test
+api/script
+api/openapi
+api/.rubocop.yml
+api/config/bundler-audit.yml
+api/bin/brakeman
+api/bin/bundler-audit
+api/bin/dev
+api/bin/rubocop
+api/bin/setup
