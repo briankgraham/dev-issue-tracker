@@ -60,7 +60,7 @@ test('search for an issue from another page, by keyboard', async ({ page }) => {
   await page.getByRole('button', { name: 'New issue' }).click()
   await page.getByLabel('Title').fill(`Search ${word}`)
   await page.getByRole('button', { name: 'Create issue' }).click()
-  await expect(page.getByRole('link', { name: `Search ${word}` })).toBeVisible()
+  await expect(page.getByRole('link', { name: `Search ${word}`, exact: true })).toBeVisible()
 
   await page.goto('/')
   const box = page.getByRole('combobox', { name: 'Search issues' })

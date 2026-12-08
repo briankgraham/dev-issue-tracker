@@ -1317,3 +1317,15 @@
   comments:
     - at: "2026-12-08T01:59:28Z"
       body: "fine but thats not a validation error, seems confusing to a user. i would opt for no results instead of error."
+
+- title: "The search browser test failed on CI"
+  status: done
+  priority: medium
+  found: "2026-12-08T02:10:55Z"
+  description: >-
+    Found on the first CI run. The test looked for a link by part of its name, which also
+    matched the confirmation shown after creating an issue. It had passed locally because it
+    only fails when both links are on screen as it checks. It now matches the name exactly.
+  comments:
+    - at: "2026-12-08T02:14:18Z"
+      body: "yes fix"
