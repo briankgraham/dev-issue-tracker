@@ -2,7 +2,7 @@
 
 A small full-stack issue tracker: React and TypeScript, a Rails 8 JSON API, and PostgreSQL.
 
-**Current state:** projects and issues can be listed, created and viewed, issues can be edited, listed by status, 25 a page, and searched across projects, people can comment on them, and roles limit who may do what, changed by admins on a Users page. The UI is dark mode only, plain CSS, works by keyboard and at phone width, and an issue's status can be changed without opening the edit form. It runs in Docker as one image.
+**Current state:** projects and issues can be listed, created and viewed, issues can be edited, listed by status, 25 a page, and searched across projects, people can comment on them, and roles limit who may do what, changed by admins on a Users page. The UI is dark mode only, moving from plain CSS to Mantine, works by keyboard and at phone width, and an issue's status can be changed without opening the edit form. It runs in Docker as one image.
 
 There is no login. A "Viewing as" dropdown sends an `X-User-Id` header, which the API trusts only when `MOCK_AUTH=true`. It is for local use only.
 

@@ -1096,7 +1096,7 @@
       body: "sure update it"
 
 - title: "Move the styling to an existing style library"
-  status: open
+  status: in_progress
   priority: medium
   found: "2026-12-08T00:26:00Z"
   description: >-
@@ -1105,3 +1105,16 @@
   comments:
     - at: "2026-12-08T00:26:00Z"
       body: "i want us to move to a more maintable CSS approach. i think we should use an existing style library. give me some recommendations."
+    - at: "2026-12-08T00:29:00Z"
+      body: "lets go with mantine. also add a step to look into server side rendering or hybrid approaches."
+
+- title: "Look into server-side rendering or hybrid approaches"
+  status: open
+  priority: medium
+  found: "2026-12-08T00:29:00Z"
+  description: >-
+    Step 16. The app renders entirely in the browser. Compare that with server-side and
+    hybrid rendering, and agree a direction before building anything.
+  comments:
+    - at: "2026-12-08T00:29:00Z"
+      body: "lets go with mantine. also add a step to look into server side rendering or hybrid approaches."
